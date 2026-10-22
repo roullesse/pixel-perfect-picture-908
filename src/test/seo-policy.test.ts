@@ -5,7 +5,7 @@ import { sitemapXML } from "@/lib/sitemap";
 
 describe("SEO product and ambassador policies", () => {
   it.each([["region", 15], ["departement", 25], ["pays", 35], ["subscription", 5.5]])("publishes the correct %s offer price", (kind, price) => {
-    expect(productSchema(String(kind), "").offers).toMatchObject({ price, priceCurrency: "EUR" });
+    expect(productSchema(String(kind), "")["offers"]).toMatchObject({ price, priceCurrency: "EUR" });
   });
   it("creates an ambassador link on the public site with the selected destination and code", () => {
     expect(couponLink(" julien20 ", "/cartes/departement")).toBe("https://urbexmaps.online/cartes/departement?code=JULIEN20");
