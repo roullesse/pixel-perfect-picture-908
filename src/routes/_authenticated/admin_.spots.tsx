@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 import { parseSpotsCsv, STATUS_LABEL, type Spot } from "@/lib/spots";
 
-export const Route = createFileRoute("/_authenticated/admin/spots")({
+export const Route = createFileRoute("/_authenticated/admin_/spots")({
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (!data) throw redirect({ to: "/compte" });

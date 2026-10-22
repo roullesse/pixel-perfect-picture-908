@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 import { useAuth } from "@/hooks/use-auth";
+import { useServerFn } from "@tanstack/react-start";
+import { savePostalCode } from "@/lib/geo.functions";
 
 export const Route = createFileRoute("/_authenticated/compte")({
   head: () => ({
@@ -24,6 +26,8 @@ function Compte() {
   const navigate = useNavigate();
   const [postal, setPostal] = useState("");
   const [saved, setSaved] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const savePc = useServerFn(savePostalCode);
 
   useEffect(() => {
     if (!user) return;
@@ -33,8 +37,9 @@ function Compte() {
 
   const save = async () => {
     if (!user) return;
-    await supabase.from("profiles").update({ postal_code: postal.trim() }).eq("id", user.id);
-    setSaved(true);
+    setErr(null);
+    try { await savePc({ data: { postalCode: postal } }); setSaved(true); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Erreur"); }
   };
 
   const logout = async () => {
@@ -49,6 +54,8 @@ function Compte() {
         <h1 className="mt-4 text-5xl">Bienvenue</h1>
         <p className="mt-3 text-muted-foreground">{user?.email}</p>
         <div className="gold-rule mt-8" />
+
+        <Link to="/carte" className="btn-primary mt-10">Ouvrir ma carte</Link>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           <div className="border border-border bg-card p-8">
@@ -70,6 +77,7 @@ function Compte() {
             <input value={postal} onChange={(e) => { setPostal(e.target.value); setSaved(false); }} placeholder="75001" className="border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
             <button onClick={save} className="btn-primary">{saved ? "Enregistré" : "Enregistrer"}</button>
           </div>
+          {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
         </div>
 
         <div className="mt-12 flex flex-wrap gap-4">
