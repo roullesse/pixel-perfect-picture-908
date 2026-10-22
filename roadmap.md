@@ -1,7 +1,7 @@
 # UrbexMaps roadmap
 - [x] SEO : métadonnées par page, schémas, sitemap/robots, contenu fidèle, images et préparation blog ; vérifier en aperçu.
-- [ ] Ajouter une option de lien personnel ambassadeur, puis livrer une nouvelle archive du code source complet.
-- [ ] Publier les améliorations SEO et les liens ambassadeurs sur urbexmaps.online.
+- [x] Ajouter une option de lien personnel ambassadeur, puis livrer une nouvelle archive du code source complet.
+- [x] Publier les améliorations SEO et les liens ambassadeurs sur urbexmaps.online.
 - [x] Étape 1 : design old money, accueil, tarifs, abonnement, pages légales
 - [x] Étape 2 : comptes (Lovable Cloud), espace membre, rôle admin (pub.phantomblack@gmail.com)
 - [x] Étape 3 : spots, carte interactive filtrée par accès, import CSV
