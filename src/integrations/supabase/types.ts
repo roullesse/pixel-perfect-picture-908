@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      orders: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          kind: string
+          method: string
+          postal_code: string | null
+          reference: string | null
+          status: string
+          territory_id: string | null
+          user_id: string
+          validated_at: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          kind: string
+          method: string
+          postal_code?: string | null
+          reference?: string | null
+          status?: string
+          territory_id?: string | null
+          user_id: string
+          validated_at?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          method?: string
+          postal_code?: string | null
+          reference?: string | null
+          status?: string
+          territory_id?: string | null
+          user_id?: string
+          validated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_territory_id_fkey"
+            columns: ["territory_id"]
+            isOneToOne: false
+            referencedRelation: "territories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -213,6 +263,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_order: { Args: { _order_id: string }; Returns: undefined }
       can_view_spot: {
         Args: {
           _country: string
@@ -222,6 +273,10 @@ export type Database = {
           _region: string
         }
         Returns: boolean
+      }
+      create_order: {
+        Args: { _kind: string; _method: string; _territory_id: string }
+        Returns: string
       }
       has_role: {
         Args: {
