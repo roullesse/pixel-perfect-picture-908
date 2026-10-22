@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "@/hooks/use-auth";
 
 const nav = [
@@ -46,8 +47,8 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
-      {open && (
-        <div className="fixed inset-x-0 bottom-0 top-[65px] z-50 flex flex-col overflow-y-auto bg-background px-6 pb-10 pt-6 lg:hidden">
+      {open && createPortal(
+        <div className="fixed inset-x-0 bottom-0 top-[69px] z-[60] flex flex-col overflow-y-auto bg-background px-6 pb-10 pt-6 lg:hidden">
           <nav className="flex flex-col">
             {nav.map((n) => (
               <Link key={n.label} {...(n as any)} onClick={() => setOpen(false)} className="border-b border-border py-5 font-serif text-3xl">
@@ -60,7 +61,7 @@ export function SiteHeader() {
             <Link to="/paiement" search={{ produit: "subscription" }} onClick={() => setOpen(false)} className="btn-gold w-full">S'abonner — 5,50 €/mois</Link>
             <Link to={user ? "/compte" : "/auth"} onClick={() => setOpen(false)} className="btn-outline w-full">{user ? "Mon espace" : "Connexion"}</Link>
           </div>
-        </div>
+        </div>, document.body
       )}
     </header>
   );
