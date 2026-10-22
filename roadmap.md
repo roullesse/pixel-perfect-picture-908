@@ -1,4 +1,5 @@
 # UrbexMaps roadmap
+- [ ] SEO : métadonnées par page, schémas, sitemap/robots, contenu fidèle, images et préparation blog ; vérifier en aperçu.
 - [x] Étape 1 : design old money, accueil, tarifs, abonnement, pages légales
 - [x] Étape 2 : comptes (Lovable Cloud), espace membre, rôle admin (pub.phantomblack@gmail.com)
 - [x] Étape 3 : spots, carte interactive filtrée par accès, import CSV
