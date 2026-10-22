@@ -7,6 +7,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useLocation,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -121,8 +122,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const search = useLocation({ select: location => location.searchStr });
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("code");
+    const code = new URLSearchParams(search).get("code");
     if (!code) return;
     storeCoupon(code);
     const k = "urbex_click_" + code.toUpperCase();
@@ -130,7 +132,7 @@ function RootComponent() {
       sessionStorage.setItem(k, "1");
       supabase.rpc("promo_click", { _code: code }).then(() => {});
     }
-  }, []);
+  }, [search]);
 
 
   return (
