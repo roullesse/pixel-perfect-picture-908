@@ -1,6 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/SiteLayout";
+import { Faq, Scarcity } from "@/components/Sales";
 import { COUNTRIES, PAYMENT_METHODS, PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
+import sanatorium from "@/assets/sanatorium.jpg";
+import chateau from "@/assets/chateau.jpg";
+import escalier from "@/assets/escalier.jpg";
+import carteAncienne from "@/assets/carte-ancienne.jpg";
+
+const IMG: Record<string, string> = { region: chateau, departement: escalier, pays: carteAncienne };
 
 export const Route = createFileRoute("/tarifs")({
   head: () => ({
@@ -18,40 +25,51 @@ export const Route = createFileRoute("/tarifs")({
 
 function Tarifs() {
   return (
-    <PageShell>
-      <section className="mx-auto max-w-5xl px-6 py-24 text-center">
-        <p className="eyebrow">Tarifs</p>
-        <h1 className="mt-5 text-5xl md:text-6xl">Choisissez votre territoire</h1>
-        <div className="gold-rule mx-auto mt-8" />
-
-        <div className="mt-16 border border-gold bg-card p-10 md:p-14">
-          <p className="eyebrow">Le plus prisé</p>
-          <h2 className="mt-4 text-4xl">Abonnement local</h2>
-          <p className="mt-4 text-muted-foreground">Rayon de {SUBSCRIPTION.radiusKm} km autour de votre code postal · renouvellement mensuel</p>
-          <p className="mt-8 font-serif text-5xl">{formatPrice(SUBSCRIPTION.price)}<span className="text-lg text-muted-foreground"> / mois</span></p>
-          <Link to="/paiement" search={{ produit: "subscription" }} className="btn-primary mt-8">S'abonner</Link>
+    <PageShell mobileCta>
+      <section className="mx-auto max-w-6xl px-6 py-14 md:py-24">
+        <div className="text-center">
+          <p className="eyebrow">Tarifs</p>
+          <h1 className="mt-4 text-4xl md:text-6xl">Choisissez votre territoire</h1>
+          <div className="gold-rule mx-auto mt-8" />
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <div className="mt-12 grid overflow-hidden border border-gold bg-card md:grid-cols-2">
+          <img src={sanatorium} alt="Couloir de sanatorium" loading="lazy" className="aspect-[4/3] h-full w-full object-cover md:aspect-auto" />
+          <div className="p-7 md:p-12">
+            <p className="eyebrow">Le plus prisé</p>
+            <h2 className="mt-3 text-4xl">Abonnement local</h2>
+            <p className="mt-4 text-muted-foreground">Rayon de {SUBSCRIPTION.radiusKm} km autour de votre code postal · sans carte · sans engagement</p>
+            <p className="mt-6 font-serif text-5xl">{formatPrice(SUBSCRIPTION.price)}<span className="text-lg text-muted-foreground"> / mois</span></p>
+            <Link to="/paiement" search={{ produit: "subscription" }} className="btn-gold mt-8 w-full sm:w-auto">S'abonner</Link>
+          </div>
+        </div>
+
+        <div className="mt-10"><Scarcity /></div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
           {PRODUCTS.map((p) => (
-            <div key={p.id} className="border border-border p-10">
-              <h3 className="text-2xl">{p.name}</h3>
-              <p className="mt-4 text-sm text-muted-foreground">{p.desc}</p>
-              <p className="mt-6 font-serif text-4xl">{formatPrice(p.price)}</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">paiement unique</p>
-              <Link to="/paiement" search={{ produit: p.id }} className="btn-outline mt-6">Acquérir</Link>
-            </div>
+            <article key={p.id} className="flex flex-col border border-border">
+              <img src={IMG[p.id]} alt={p.name} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+              <div className="flex flex-1 flex-col p-7 text-center">
+                <h3 className="text-3xl">{p.name}</h3>
+                <p className="mt-3 flex-1 text-sm text-muted-foreground">{p.desc}</p>
+                <p className="mt-6 font-serif text-4xl">{formatPrice(p.price)}</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">paiement unique · à vie</p>
+                <Link to="/cartes/$type" params={{ type: p.id }} className="btn-primary mt-6 w-full">Acheter</Link>
+              </div>
+            </article>
           ))}
         </div>
-        <p className="mt-8 text-sm text-muted-foreground">Pays disponibles : {COUNTRIES.join(" · ")}</p>
+        <p className="mt-8 text-center text-sm text-muted-foreground">Pays disponibles : {COUNTRIES.join(" · ")}</p>
 
-        <div className="mt-20">
-          <p className="eyebrow">Moyens de paiement</p>
-          <ol className="mt-6 flex flex-col items-center gap-2 font-serif text-xl">
+        <div className="mt-16 text-center">
+          <p className="eyebrow">Moyens de paiement acceptés</p>
+          <ol className="mt-5 flex flex-col items-center gap-2 font-serif text-xl">
             {PAYMENT_METHODS.map((m, i) => <li key={m.id}>{i + 1}. {m.label}</li>)}
           </ol>
         </div>
       </section>
+      <Faq />
     </PageShell>
   );
 }
