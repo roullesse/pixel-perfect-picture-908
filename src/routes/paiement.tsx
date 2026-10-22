@@ -86,7 +86,7 @@ function Paiement() {
   const selectedName = territories.find((t) => t.id === territory)?.name;
   const itemName = `UrbexMaps - ${LABEL[produit]}${territory ? " " + (territories.find((t) => t.id === territory)?.name ?? "") : ""}`;
   const paypalUrl = order && `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(PAYPAL_EMAIL)}&item_name=${encodeURIComponent(itemName)}&amount=${order.amount.toFixed(2)}&currency_code=EUR&invoice=${order.id}&no_shipping=1`;
-  const solAmount = solRate ? (PRICE[produit] / solRate).toFixed(4) : null;
+  const solAmount = solRate ? ((order?.amount ?? PRICE[produit]) / solRate).toFixed(4) : null;
 
   return (
     <PageShell>
