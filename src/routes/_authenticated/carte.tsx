@@ -39,9 +39,10 @@ function Carte() {
   const onSelect = useCallback((s: Spot) => setSel(s), []);
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex h-[100dvh] flex-col">
       <SiteHeader />
-      <div className="relative flex-1">
+      <div className="relative min-h-0 flex-1">
+        {spots === null && <div className="absolute inset-x-0 top-6 z-10 mx-auto w-fit border border-border bg-card px-5 py-3 text-sm">Chargement des spots…</div>}
         <SpotsMap spots={spots ?? []} onSelect={onSelect} />
         {spots && spots.length === 0 && (
           <div className="absolute inset-x-6 top-6 mx-auto max-w-md border border-border bg-card p-6 text-center">

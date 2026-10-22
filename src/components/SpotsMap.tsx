@@ -9,12 +9,14 @@ let loader: Promise<void> | null = null;
 function loadGoogle() {
   if (window.google?.maps) return Promise.resolve();
   if (loader) return loader;
-  loader = new Promise<void>((resolve) => {
+  loader = new Promise<void>((resolve, reject) => {
+    setTimeout(() => reject(new Error("timeout")), 15000);
     window.__urbexMapsReady = () => resolve();
     const env = import.meta.env as Record<string, string>;
     const s = document.createElement("script");
     s.src = `https://maps.googleapis.com/maps/api/js?key=${env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY"]}&loading=async&callback=__urbexMapsReady&channel=${env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID"]}`;
     s.async = true;
+    s.onerror = () => { loader = null; reject(new Error("load")); };
     document.head.appendChild(s);
   });
   return loader;
@@ -31,6 +33,7 @@ const STYLE = [
 export function SpotsMap({ spots, onSelect }: { spots: Spot[]; onSelect: (s: Spot) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<any>(null);
+  const [failed, setFailed] = useState(false);
   const markers = useRef<any[]>([]);
 
   useEffect(() => {
@@ -40,7 +43,7 @@ export function SpotsMap({ spots, onSelect }: { spots: Spot[]; onSelect: (s: Spo
         center: { lat: 46.6, lng: 2.4 }, zoom: 6, styles: STYLE, clickableIcons: false,
         mapTypeControl: false, streetViewControl: false,
       }));
-    });
+    }).catch(() => setFailed(true));
   }, []);
 
   const selectRef = useRef(onSelect);
@@ -63,5 +66,16 @@ export function SpotsMap({ spots, onSelect }: { spots: Spot[]; onSelect: (s: Spo
     if (spots.length === 1) map.setZoom(12);
   }, [map, spots]);
 
-  return <div ref={ref} className="h-full w-full bg-muted" />;
+  return (
+    <>
+      <div ref={ref} className="absolute inset-0 bg-muted" />
+      {failed && (
+        <div className="absolute inset-x-6 top-20 z-10 mx-auto max-w-md border border-border bg-card p-6 text-center">
+          <p className="font-serif text-2xl">La carte n'a pas pu se charger</p>
+          <p className="mt-2 text-sm text-muted-foreground">Vérifiez votre connexion puis rechargez la page.</p>
+          <button onClick={() => window.location.reload()} className="btn-primary mt-4">Recharger</button>
+        </div>
+      )}
+    </>
+  );
 }
