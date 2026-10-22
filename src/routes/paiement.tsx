@@ -12,7 +12,7 @@ const LABEL: Record<Produit, string> = { subscription: "Abonnement local", regio
 const PRICE: Record<Produit, number> = { subscription: 5.5, region: 15, departement: 25, pays: 35 };
 
 export const Route = createFileRoute("/paiement")({
-  validateSearch: (s: Record<string, unknown>): { produit: Produit; territoire?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { produit: Produit; territoire?: string | undefined } => ({
     produit: (["subscription", "region", "departement", "pays"].includes(String(s["produit"])) ? s["produit"] : "subscription") as Produit,
     territoire: typeof s["territoire"] === "string" ? s["territoire"] : undefined,
   }),
