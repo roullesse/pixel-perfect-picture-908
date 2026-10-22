@@ -7,5 +7,5 @@
 - [x] Correctifs : cartes achetables, mobile, images, tunnel de vente
 - [ ] Étape 5 : admin complet (utilisateurs, codes promo, stats, territoires)
 - [ ] Blog SEO (optionnel)
-- [ ] Vérifier le parcours PayPal
-- [ ] Ajouter des spots (bloqué : sources réelles à fournir)
+- [x] Vérifier le parcours PayPal (lien OK, PayPal bloque les robots : test réel à faire par l'utilisateur)
+- [x] 15 spots documentés ajoutés (à vérifier) — en ajouter via import CSV
