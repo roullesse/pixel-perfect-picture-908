@@ -12,6 +12,7 @@
 ## Project rules
 - Promo codes live in `ambassador_codes`; pricing, discount and commission are computed only in the database (`promo_apply`, `create_order`) — the client mirror in `src/lib/coupon.ts` is display-only, so prices can't be tampered with.
 - Buyers can only change `reference` on their own orders (trigger `orders_guard`), so tracking and commissions stay trustworthy.
+- The order guard grants PayPal territory access atomically on buyer declaration; order-linked purchases and a durable grant timestamp prevent duplicate grants or restoring access after admin revocation, while payment status remains independently verified.
 - The spot map uses Leaflet + OpenStreetMap tiles, not Google Maps: the managed Google key only works on Lovable domains, not urbexmaps.online.
 - Route heads use the shared SEO helper with leaf-only self-canonicals; public schemas reuse product and FAQ data to prevent contradictory claims.
 - Each route declares a required sitemap decision; the router-derived sitemap excludes private subtrees and expands supported product types without exposing spots.
