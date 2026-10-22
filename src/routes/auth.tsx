@@ -1,10 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { PageShell } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined } => {
+    const r = s["redirect"];
+    return { redirect: typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? r : undefined };
+  },
   head: () => ({
     meta: [
       { title: "Connexion — UrbexMaps" },
@@ -21,6 +25,12 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { redirect: back } = Route.useSearch();
+  const goBack = () => { if (back) window.location.assign(back); else navigate({ to: "/compte" }); };
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => { if (data.user) goBack(); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,9 +43,9 @@ function AuthPage() {
     if (mode === "login") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg("Identifiants incorrects ou e-mail non confirmé.");
-      else navigate({ to: "/compte" });
+      else goBack();
     } else if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/compte" } });
+      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + (back ?? "/compte") } });
       setMsg(error ? error.message : "Un e-mail de confirmation vous a été envoyé. Cliquez sur le lien pour activer votre compte.");
     } else {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/reset-password" });
@@ -45,10 +55,10 @@ function AuthPage() {
   };
 
   const google = async () => {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" + (back ? `?redirect=${encodeURIComponent(back)}` : "") });
     if (r.error) { setMsg("Connexion Google impossible."); return; }
     if (r.redirected) return;
-    navigate({ to: "/compte" });
+    goBack();
   };
 
   const title = mode === "login" ? "Connexion" : mode === "signup" ? "Créer un compte" : "Mot de passe oublié";

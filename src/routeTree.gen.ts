@@ -17,12 +17,13 @@ import { Route as CgvRouteImport } from './routes/cgv'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
+import { Route as PaiementRouteImport } from './routes/paiement'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCarteRouteImport } from './routes/_authenticated/carte'
 import { Route as AuthenticatedCompteRouteImport } from './routes/_authenticated/compte'
-import { Route as AuthenticatedPaiementRouteImport } from './routes/_authenticated/paiement'
+import { Route as CartesTypeRouteImport } from './routes/cartes.$type'
 import { Route as AuthenticatedAdminPaiementsRouteImport } from './routes/_authenticated/admin_.paiements'
 import { Route as AuthenticatedAdminSpotsRouteImport } from './routes/_authenticated/admin_.spots'
 
@@ -65,6 +66,11 @@ const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
   path: '/mentions-legales',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaiementRoute = PaiementRouteImport.update({
+  id: '/paiement',
+  path: '/paiement',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -90,10 +96,10 @@ const AuthenticatedCompteRoute = AuthenticatedCompteRouteImport.update({
   path: '/compte',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPaiementRoute = AuthenticatedPaiementRouteImport.update({
-  id: '/paiement',
-  path: '/paiement',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const CartesTypeRoute = CartesTypeRouteImport.update({
+  id: '/cartes/$type',
+  path: '/cartes/$type',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminPaiementsRoute =
   AuthenticatedAdminPaiementsRouteImport.update({
@@ -115,12 +121,13 @@ export interface FileRoutesByFullPath {
   '/confidentialite': typeof ConfidentialiteRoute
   '/disclaimer': typeof DisclaimerRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/paiement': typeof PaiementRoute
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
-  '/paiement': typeof AuthenticatedPaiementRoute
+  '/cartes/$type': typeof CartesTypeRoute
   '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/spots': typeof AuthenticatedAdminSpotsRoute
 }
@@ -132,12 +139,13 @@ export interface FileRoutesByTo {
   '/confidentialite': typeof ConfidentialiteRoute
   '/disclaimer': typeof DisclaimerRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/paiement': typeof PaiementRoute
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
-  '/paiement': typeof AuthenticatedPaiementRoute
+  '/cartes/$type': typeof CartesTypeRoute
   '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/spots': typeof AuthenticatedAdminSpotsRoute
 }
@@ -151,12 +159,13 @@ export interface FileRoutesById {
   '/confidentialite': typeof ConfidentialiteRoute
   '/disclaimer': typeof DisclaimerRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/paiement': typeof PaiementRoute
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/carte': typeof AuthenticatedCarteRoute
   '/_authenticated/compte': typeof AuthenticatedCompteRoute
-  '/_authenticated/paiement': typeof AuthenticatedPaiementRoute
+  '/cartes/$type': typeof CartesTypeRoute
   '/_authenticated/admin_/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/_authenticated/admin_/spots': typeof AuthenticatedAdminSpotsRoute
 }
@@ -170,12 +179,13 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/disclaimer'
     | '/mentions-legales'
+    | '/paiement'
     | '/reset-password'
     | '/tarifs'
     | '/admin'
     | '/carte'
     | '/compte'
-    | '/paiement'
+    | '/cartes/$type'
     | '/admin/paiements'
     | '/admin/spots'
   fileRoutesByTo: FileRoutesByTo
@@ -187,12 +197,13 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/disclaimer'
     | '/mentions-legales'
+    | '/paiement'
     | '/reset-password'
     | '/tarifs'
     | '/admin'
     | '/carte'
     | '/compte'
-    | '/paiement'
+    | '/cartes/$type'
     | '/admin/paiements'
     | '/admin/spots'
   id:
@@ -205,12 +216,13 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/disclaimer'
     | '/mentions-legales'
+    | '/paiement'
     | '/reset-password'
     | '/tarifs'
     | '/_authenticated/admin'
     | '/_authenticated/carte'
     | '/_authenticated/compte'
-    | '/_authenticated/paiement'
+    | '/cartes/$type'
     | '/_authenticated/admin_/paiements'
     | '/_authenticated/admin_/spots'
   fileRoutesById: FileRoutesById
@@ -224,8 +236,10 @@ export interface RootRouteChildren {
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   DisclaimerRoute: typeof DisclaimerRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
+  PaiementRoute: typeof PaiementRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TarifsRoute: typeof TarifsRoute
+  CartesTypeRoute: typeof CartesTypeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -286,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MentionsLegalesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/paiement': {
+      id: '/paiement'
+      path: '/paiement'
+      fullPath: '/paiement'
+      preLoaderRoute: typeof PaiementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -321,12 +342,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/paiement': {
-      id: '/_authenticated/paiement'
-      path: '/paiement'
-      fullPath: '/paiement'
-      preLoaderRoute: typeof AuthenticatedPaiementRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/cartes/$type': {
+      id: '/cartes/$type'
+      path: '/cartes/$type'
+      fullPath: '/cartes/$type'
+      preLoaderRoute: typeof CartesTypeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin_/paiements': {
       id: '/_authenticated/admin_/paiements'
@@ -349,7 +370,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCarteRoute: typeof AuthenticatedCarteRoute
   AuthenticatedCompteRoute: typeof AuthenticatedCompteRoute
-  AuthenticatedPaiementRoute: typeof AuthenticatedPaiementRoute
   AuthenticatedAdminPaiementsRoute: typeof AuthenticatedAdminPaiementsRoute
   AuthenticatedAdminSpotsRoute: typeof AuthenticatedAdminSpotsRoute
 }
@@ -358,7 +378,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCarteRoute: AuthenticatedCarteRoute,
   AuthenticatedCompteRoute: AuthenticatedCompteRoute,
-  AuthenticatedPaiementRoute: AuthenticatedPaiementRoute,
   AuthenticatedAdminPaiementsRoute: AuthenticatedAdminPaiementsRoute,
   AuthenticatedAdminSpotsRoute: AuthenticatedAdminSpotsRoute,
 }
@@ -375,8 +394,10 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidentialiteRoute: ConfidentialiteRoute,
   DisclaimerRoute: DisclaimerRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,
+  PaiementRoute: PaiementRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TarifsRoute: TarifsRoute,
+  CartesTypeRoute: CartesTypeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

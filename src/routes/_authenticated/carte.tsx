@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteLayout";
 import { SpotsMap } from "@/components/SpotsMap";
+import chapelle from "@/assets/chapelle.jpg";
 import { STATUS_LABEL, type Spot } from "@/lib/spots";
 
 export const Route = createFileRoute("/_authenticated/carte")({
@@ -46,7 +47,7 @@ function Carte() {
             <p className="eyebrow">{STATUS_LABEL[sel.status]}</p>
             <h2 className="mt-2 text-3xl">{sel.title}</h2>
             <p className="mt-1 text-xs text-muted-foreground">{[sel.departement, sel.region, sel.country].filter(Boolean).join(" · ")}</p>
-            {sel.photos[0] && <img src={sel.photos[0]} alt={sel.title} loading="lazy" className="mt-4 aspect-video w-full object-cover" />}
+            {<img src={sel.photos[0] ?? chapelle} alt={sel.title} loading="lazy" className="mt-4 aspect-video w-full object-cover" />}
             <p className="mt-4 text-sm"><span className="eyebrow">Difficulté</span> <span className="text-gold">{"●".repeat(sel.difficulty)}</span><span className="text-border">{"●".repeat(5 - sel.difficulty)}</span></p>
             {sel.description && <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{sel.description}</p>}
             {sel.access_tips && (<><p className="eyebrow mt-6">Conseils d'accès</p><p className="mt-2 text-sm leading-relaxed">{sel.access_tips}</p></>)}

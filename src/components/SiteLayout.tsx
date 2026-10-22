@@ -1,42 +1,67 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "@/hooks/use-auth";
 
 const nav = [
-  { to: "/tarifs", label: "Tarifs" },
+  { to: "/cartes/$type", params: { type: "region" }, label: "Cartes Région" },
+  { to: "/cartes/$type", params: { type: "departement" }, label: "Cartes Département" },
+  { to: "/cartes/$type", params: { type: "pays" }, label: "Cartes Pays" },
   { to: "/abonnement", label: "Abonnement local" },
-  { to: "/disclaimer", label: "Charte urbex" },
   { to: "/carte", label: "Ma carte" },
 ] as const;
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
   return (
-    <header className="border-b border-border bg-background/90 backdrop-blur sticky top-0 z-40">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Link to="/" className="font-serif text-2xl tracking-wide">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 md:px-6 md:py-4">
+        <Link to="/" className="shrink-0 font-serif text-2xl tracking-wide">
           Urbex<span className="italic text-gold">Maps</span>
         </Link>
-        <nav className="hidden gap-10 md:flex">
+        <nav className="hidden items-center gap-7 lg:flex">
           {nav.map((n) => (
-            <Link key={n.to} to={n.to} className="text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+            <Link key={n.label} {...(n as any)} className="text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground">
               {n.label}
             </Link>
           ))}
         </nav>
-        {user ? <Link to="/compte" className="btn-primary hidden md:inline-flex">Mon espace</Link> : <Link to="/auth" className="btn-primary hidden md:inline-flex">Connexion</Link>}
-        <button className="md:hidden text-xs uppercase tracking-[0.2em]" onClick={() => setOpen(!open)} aria-label="Menu">
-          {open ? "Fermer" : "Menu"}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link to={user ? "/compte" : "/auth"} className="btn-primary hidden !min-h-11 sm:inline-flex">
+            {user ? "Mon espace" : "Connexion"}
+          </Link>
+          <button
+            className="flex h-12 w-12 flex-col items-center justify-center gap-1.5 lg:hidden"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={open}
+          >
+            <span className={`h-px w-6 bg-foreground transition ${open ? "translate-y-[3.5px] rotate-45 origin-center" : ""}`} />
+            <span className={`h-px w-6 bg-foreground transition ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
+          </button>
+        </div>
       </div>
-      {open && (
-        <nav className="flex flex-col gap-5 border-t border-border px-6 py-6 md:hidden">
-          {nav.map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="text-xs uppercase tracking-[0.2em]">{n.label}</Link>
-          ))}
-          <Link to={user ? "/compte" : "/auth"} onClick={() => setOpen(false)} className="text-xs uppercase tracking-[0.2em] text-gold">{user ? "Mon espace" : "Connexion"}</Link>
-        </nav>
+      {open && createPortal(
+        <div className="fixed inset-x-0 bottom-0 top-[69px] z-[60] flex flex-col overflow-y-auto bg-background px-6 pb-10 pt-6 lg:hidden">
+          <nav className="flex flex-col">
+            {nav.map((n) => (
+              <Link key={n.label} {...(n as any)} onClick={() => setOpen(false)} className="border-b border-border py-5 font-serif text-3xl">
+                {n.label}
+              </Link>
+            ))}
+            <Link to="/tarifs" onClick={() => setOpen(false)} className="border-b border-border py-5 font-serif text-3xl">Tous les tarifs</Link>
+          </nav>
+          <div className="mt-8 flex flex-col gap-3">
+            <Link to="/paiement" search={{ produit: "subscription" }} onClick={() => setOpen(false)} className="btn-gold w-full">S'abonner — 5,50 €/mois</Link>
+            <Link to={user ? "/compte" : "/auth"} onClick={() => setOpen(false)} className="btn-outline w-full">{user ? "Mon espace" : "Connexion"}</Link>
+          </div>
+        </div>, document.body
       )}
     </header>
   );
@@ -44,34 +69,46 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-32 border-t border-border">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-3">
+    <footer className="mt-20 border-t border-border md:mt-32">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-3 md:py-16">
         <div>
           <p className="font-serif text-2xl">Urbex<span className="italic text-gold">Maps</span></p>
           <p className="mt-3 text-sm text-muted-foreground">L'exploration, avec discrétion.</p>
         </div>
-        <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-          <Link to="/tarifs">Tarifs</Link>
-          <Link to="/abonnement">Abonnement local</Link>
+        <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+          <Link to="/cartes/$type" params={{ type: "region" }} className="py-1.5">Cartes Région</Link>
+          <Link to="/cartes/$type" params={{ type: "departement" }} className="py-1.5">Cartes Département</Link>
+          <Link to="/cartes/$type" params={{ type: "pays" }} className="py-1.5">Cartes Pays</Link>
+          <Link to="/abonnement" className="py-1.5">Abonnement local</Link>
         </div>
-        <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-          <Link to="/cgv">Conditions générales de vente</Link>
-          <Link to="/mentions-legales">Mentions légales</Link>
-          <Link to="/confidentialite">Politique de confidentialité</Link>
-          <Link to="/disclaimer">Disclaimer urbex</Link>
+        <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+          <Link to="/cgv" className="py-1.5">Conditions générales de vente</Link>
+          <Link to="/mentions-legales" className="py-1.5">Mentions légales</Link>
+          <Link to="/confidentialite" className="py-1.5">Politique de confidentialité</Link>
+          <Link to="/disclaimer" className="py-1.5">Disclaimer urbex</Link>
         </div>
       </div>
-      <p className="pb-10 text-center text-xs tracking-[0.2em] text-muted-foreground">© {new Date().getFullYear()} URBEXMAPS</p>
+      <p className="pb-28 text-center text-xs tracking-[0.2em] text-muted-foreground md:pb-10">© {new Date().getFullYear()} URBEXMAPS</p>
     </footer>
   );
 }
 
-export function PageShell({ children }: { children: ReactNode }) {
+/** Barre d'achat fixe en bas d'écran, uniquement sur mobile. */
+export function MobileCta({ label = "S'abonner — 5,50 €/mois", produit = "subscription" as const }: { label?: string; produit?: "subscription" }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <Link to="/paiement" search={{ produit }} className="btn-gold w-full">{label}</Link>
+    </div>
+  );
+}
+
+export function PageShell({ children, mobileCta = false }: { children: ReactNode; mobileCta?: boolean }) {
   return (
     <div className="min-h-screen">
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />
+      {mobileCta && <MobileCta />}
     </div>
   );
 }
@@ -79,9 +116,9 @@ export function PageShell({ children }: { children: ReactNode }) {
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <PageShell>
-      <article className="mx-auto max-w-3xl px-6 py-24">
+      <article className="mx-auto max-w-3xl px-6 py-16 md:py-24">
         <p className="eyebrow">Informations</p>
-        <h1 className="mt-4 text-5xl">{title}</h1>
+        <h1 className="mt-4 text-4xl md:text-5xl">{title}</h1>
         <div className="gold-rule mt-8" />
         <div className="prose-legal mt-8">{children}</div>
       </article>
