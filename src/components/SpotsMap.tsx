@@ -22,7 +22,7 @@ export function SpotsMap({ spots, onSelect }: { spots: Spot[]; onSelect: (s: Spo
       await import("leaflet.markercluster");
       if (cancelled || !ref.current || mapRef.current) return;
       LRef.current = L;
-      const map = L.map(ref.current, { zoomControl: true }).setView([46.6, 2.4], 6);
+      const map = L.map(ref.current, { zoomControl: true, minZoom: 3, worldCopyJump: true }).setView([46.6, 2.4], 6);
       // OpenStreetMap tiles: free, no key, work on any domain (the previous CARTO tiles started requiring a key).
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19,
