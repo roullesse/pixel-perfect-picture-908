@@ -19,19 +19,174 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          lat: number | null
+          lng: number | null
           postal_code: string | null
         }
         Insert: {
           created_at?: string
           email: string
           id: string
+          lat?: number | null
+          lng?: number | null
           postal_code?: string | null
         }
         Update: {
           created_at?: string
           email?: string
           id?: string
+          lat?: number | null
+          lng?: number | null
           postal_code?: string | null
+        }
+        Relationships: []
+      }
+      purchases: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string | null
+          status: string
+          territory_id: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string | null
+          status?: string
+          territory_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string | null
+          status?: string
+          territory_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchases_territory_id_fkey"
+            columns: ["territory_id"]
+            isOneToOne: false
+            referencedRelation: "territories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spots: {
+        Row: {
+          access_tips: string | null
+          country: string
+          created_at: string
+          departement: string | null
+          description: string | null
+          difficulty: number
+          id: string
+          lat: number
+          lng: number
+          photos: string[]
+          region: string | null
+          status: Database["public"]["Enums"]["spot_status"]
+          title: string
+        }
+        Insert: {
+          access_tips?: string | null
+          country?: string
+          created_at?: string
+          departement?: string | null
+          description?: string | null
+          difficulty?: number
+          id?: string
+          lat: number
+          lng: number
+          photos?: string[]
+          region?: string | null
+          status?: Database["public"]["Enums"]["spot_status"]
+          title: string
+        }
+        Update: {
+          access_tips?: string | null
+          country?: string
+          created_at?: string
+          departement?: string | null
+          description?: string | null
+          difficulty?: number
+          id?: string
+          lat?: number
+          lng?: number
+          photos?: string[]
+          region?: string | null
+          status?: Database["public"]["Enums"]["spot_status"]
+          title?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          active_until: string
+          created_at: string
+          id: string
+          lat: number
+          lng: number
+          method: string | null
+          postal_code: string
+          user_id: string
+        }
+        Insert: {
+          active_until: string
+          created_at?: string
+          id?: string
+          lat: number
+          lng: number
+          method?: string | null
+          postal_code: string
+          user_id: string
+        }
+        Update: {
+          active_until?: string
+          created_at?: string
+          id?: string
+          lat?: number
+          lng?: number
+          method?: string | null
+          postal_code?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      territories: {
+        Row: {
+          active: boolean
+          code: string | null
+          country: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["territory_kind"]
+          name: string
+        }
+        Insert: {
+          active?: boolean
+          code?: string | null
+          country?: string
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["territory_kind"]
+          name: string
+        }
+        Update: {
+          active?: boolean
+          code?: string | null
+          country?: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["territory_kind"]
+          name?: string
         }
         Relationships: []
       }
@@ -58,6 +213,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_view_spot: {
+        Args: {
+          _country: string
+          _dep: string
+          _lat: number
+          _lng: number
+          _region: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -68,6 +233,8 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      spot_status: "verifie" | "a_verifier" | "ferme"
+      territory_kind: "pays" | "region" | "departement"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -196,6 +363,8 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      spot_status: ["verifie", "a_verifier", "ferme"],
+      territory_kind: ["pays", "region", "departement"],
     },
   },
 } as const
