@@ -1,4 +1,5 @@
 // Stores a promo code captured from a shared link (?code=XXX) so checkout can prefill it.
+export type AmbassadorDestination = "/tarifs" | "/abonnement" | "/cartes/region" | "/cartes/departement" | "/cartes/pays";
 const KEY = "urbex_coupon";
 
 export function getStoredCoupon(): string {
@@ -7,8 +8,10 @@ export function getStoredCoupon(): string {
 export function storeCoupon(code: string) {
   try { localStorage.setItem(KEY, code.trim().toUpperCase()); } catch { /* ignore */ }
 }
-export function couponLink(code: string) {
-  return `${window.location.origin}/tarifs?code=${encodeURIComponent(code)}`;
+export function couponLink(code: string, destination: AmbassadorDestination = "/tarifs") {
+  const url = new URL(destination, "https://urbexmaps.online");
+  url.searchParams.set("code", code.trim().toUpperCase());
+  return url.href;
 }
 
 export type DiscountType = "percent" | "fixed";

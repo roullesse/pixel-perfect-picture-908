@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,21 +6,12 @@ import { PageShell } from "@/components/SiteLayout";
 import { parseSpotsCsv, STATUS_LABEL, type Spot } from "@/lib/spots";
 
 export const Route = createFileRoute("/_authenticated/admin_/spots")({
+  staticData: { sitemap: false },
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (!data) throw redirect({ to: "/compte" });
   },
-  head: () => ({
-    meta: [
-      { title: "Gestion des spots — UrbexMaps" },
-      { name: "description", content: "Ajouter, modifier et importer des spots." },
-      { property: "og:title", content: "Gestion des spots — UrbexMaps" },
-      { property: "og:description", content: "Administration des spots." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ path: "/admin/spots", title: "Gestion des spots – UrbexMaps", description: "Administration et importation des lieux d’exploration urbaine.", noindex: true }),
   component: AdminSpots,
 });
 

@@ -1,0 +1,57 @@
+import { FAQ } from "@/lib/faq";
+import { PRODUCTS, SUBSCRIPTION } from "@/lib/products";
+
+export const SITE_URL = "https://urbexmaps.online";
+export const assetURL = (path: string) => new URL(path, SITE_URL).href;
+
+type Schema = Record<string, unknown>;
+type PageSEO = { path: string; title: string; description: string; image?: string; type?: string; noindex?: boolean; schemas?: Schema[]; preload?: string };
+
+export function pageHead({ path, title, description, image, type = "website", noindex = false, schemas = [], preload }: PageSEO) {
+  const url = new URL(path, SITE_URL).href;
+  return {
+    meta: [
+      { title }, { name: "description", content: description },
+      { property: "og:title", content: title }, { property: "og:description", content: description },
+      { property: "og:type", content: type }, { property: "og:url", content: url },
+      { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+      { name: "twitter:title", content: title }, { name: "twitter:description", content: description },
+      ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }] : []),
+      ...(noindex ? [{ name: "robots", content: "noindex, follow" }] : []),
+    ],
+    links: [
+      { rel: "canonical", href: url },
+      ...(preload ? [{ rel: "preload", as: "image", href: preload, fetchPriority: "high" as const }] : []),
+    ],
+    scripts: schemas.map(schema => ({ type: "application/ld+json", children: JSON.stringify(schema).replace(/</g, "\\u003c") })),
+  };
+}
+
+export const siteSchemas: Schema[] = [
+  { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "UrbexMaps", url: SITE_URL },
+  { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "UrbexMaps", url: SITE_URL, inLanguage: "fr", publisher: { "@id": `${SITE_URL}/#organization` } },
+];
+
+export const faqSchema: Schema = {
+  "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: FAQ.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+};
+
+export function productSchema(kind: string, description: string, image?: string): Schema {
+  const product = PRODUCTS.find(p => p.id === kind);
+  const subscription = kind === "subscription";
+  if (!product && !subscription) throw new Error("Unknown product");
+  const path = subscription ? "/abonnement" : `/cartes/${kind}`;
+  return {
+    "@context": "https://schema.org", "@type": "Product", "@id": `${SITE_URL}${path}#product`,
+    name: subscription ? "Abonnement local UrbexMaps" : product?.name,
+    description, url: `${SITE_URL}${path}`, ...(image ? { image } : {}),
+    brand: { "@type": "Brand", name: "UrbexMaps" },
+    offers: {
+      "@type": "Offer", url: `${SITE_URL}${path}`, priceCurrency: "EUR",
+      price: subscription ? SUBSCRIPTION.price : product?.price,
+      ...(subscription ? { priceSpecification: { "@type": "UnitPriceSpecification", price: SUBSCRIPTION.price, priceCurrency: "EUR", unitText: "mois", billingDuration: "P1M" } } : {}),
+      seller: { "@id": `${SITE_URL}/#organization` },
+    },
+  };
+}

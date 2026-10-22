@@ -1,27 +1,20 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 import { formatPrice } from "@/lib/products";
-import { couponLink, discountLabel, type DiscountType } from "@/lib/coupon";
+import { couponLink, discountLabel, type DiscountType, type AmbassadorDestination } from "@/lib/coupon";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin_/promos")({
+  staticData: { sitemap: false },
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (!data) throw redirect({ to: "/compte" });
   },
-  head: () => ({
-    meta: [
-      { title: "Codes promo & ambassadeurs — UrbexMaps" },
-      { name: "description", content: "Création des codes promo, suivi des ventes et commissions ambassadeurs." },
-      { property: "og:title", content: "Codes promo & ambassadeurs — UrbexMaps" },
-      { property: "og:description", content: "Suivi des ventes et commissions ambassadeurs." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ path: "/admin/promos", title: "Codes promo et ambassadeurs – UrbexMaps", description: "Créez vos codes et liens ambassadeurs, suivez les ventes et les commissions.", noindex: true }),
   component: AdminPromos,
 });
 
@@ -48,6 +41,8 @@ function AdminPromos() {
   const [f, setF] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [linkCode, setLinkCode] = useState<string | null>(null);
+  const [destination, setDestination] = useState<AmbassadorDestination>("/tarifs");
 
   const load = async () => {
     const [a, b] = await Promise.all([supabase.rpc("promo_stats"), supabase.rpc("promo_sales")]);
@@ -105,9 +100,13 @@ function AdminPromos() {
     const { error } = await supabase.from("ambassador_codes").delete().eq("id", c.id);
     if (error) toast.error(error.message); else load();
   };
-  const copy = async (c: Code) => {
-    await navigator.clipboard.writeText(couponLink(c.code));
-    toast.success("Lien de l'ambassadeur copié");
+  const copy = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(couponLink(code, destination));
+      toast.success("Lien de l'ambassadeur copié");
+    } catch {
+      toast.error("Copie indisponible : sélectionnez le lien pour le copier.");
+    }
   };
   const markPaid = async (key: string, label: string, due: number) => {
     if (!confirm(`Confirmer que vous avez versé ${formatPrice(due)} à ${label} ?`)) return;
@@ -200,11 +199,26 @@ function AdminPromos() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => copy(c)} className="min-h-11 border border-gold px-4 text-sm">Copier le lien</button>
+                    <Button variant="outline" onClick={() => setLinkCode(linkCode === c.code ? null : c.code)} className="min-h-11 border-gold" aria-expanded={linkCode === c.code}>Créer un lien perso</Button>
                     <button onClick={() => toggle(c)} className="min-h-11 border border-border px-4 text-sm">{c.active ? "Désactiver" : "Activer"}</button>
                     <button onClick={() => del(c)} className="min-h-11 border border-border px-4 text-sm text-destructive">Supprimer</button>
                   </div>
                 </div>
+                {linkCode === c.code && (
+                  <div className="mt-5 border-t border-border pt-5">
+                    <h3 className="font-serif text-2xl">Lien personnel de {c.ambassador_name || c.ambassador_email || c.code}</h3>
+                    <label className="mt-4 block"><span className="eyebrow">Page d’arrivée</span>
+                      <select value={destination} onChange={e => setDestination(e.target.value as AmbassadorDestination)} className={input}>
+                        <option value="/tarifs">Tous les tarifs</option><option value="/abonnement">Abonnement local</option>
+                        <option value="/cartes/region">Carte Région</option><option value="/cartes/departement">Carte Département</option><option value="/cartes/pays">Carte Pays</option>
+                      </select>
+                    </label>
+                    <label className="mt-4 block"><span className="eyebrow">Lien à partager</span>
+                      <input readOnly aria-label={`Lien personnel ${c.code}`} value={couponLink(c.code, destination)} onFocus={e => e.currentTarget.select()} className={input} />
+                    </label>
+                    <Button variant="outline" onClick={() => copy(c.code)} className="mt-4 min-h-11 border-gold">Copier le lien</Button>
+                  </div>
+                )}
                 <div className="mt-4 grid grid-cols-2 gap-3 text-sm md:grid-cols-5">
                   <div><p className="eyebrow">Visites du lien</p><p className="font-serif text-2xl">{c.clicks}</p></div>
                   <div><p className="eyebrow">Ventes validées</p><p className="font-serif text-2xl">{c.sales_paid}</p></div>

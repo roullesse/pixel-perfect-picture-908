@@ -1,3 +1,4 @@
+import { siteSchemas } from "@/lib/seo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -6,6 +7,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useLocation,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -77,15 +79,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "UrbexMaps" },
-      { name: "description", content: "Cartes exclusives de spots d'exploration urbaine." },
+      { property: "og:site_name", content: "UrbexMaps" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: siteSchemas.map(schema => ({ type: "application/ld+json", children: JSON.stringify(schema) })),
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -119,8 +122,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const search = useLocation({ select: location => location.searchStr });
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("code");
+    const code = new URLSearchParams(search).get("code");
     if (!code) return;
     storeCoupon(code);
     const k = "urbex_click_" + code.toUpperCase();
@@ -128,7 +132,7 @@ function RootComponent() {
       sessionStorage.setItem(k, "1");
       supabase.rpc("promo_click", { _code: code }).then(() => {});
     }
-  }, []);
+  }, [search]);
 
 
   return (

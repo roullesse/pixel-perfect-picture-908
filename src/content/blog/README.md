@@ -1,0 +1,3 @@
+# Future editorial content
+
+No placeholder articles or empty public blog are published. Add sourced French articles here when real editorial content is approved. Future `/blog` and `/blog/$slug` routes must have unique metadata, Article/BreadcrumbList schemas, public links and explicit sitemap decisions. Include only published articles; use significant page-specific update timestamps or omit lastmod. Never publish members-only spot locations.

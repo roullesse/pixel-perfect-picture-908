@@ -1,25 +1,23 @@
+import shareImage from "@/assets/sanatorium-share.webp.asset.json";
+import { pageHead, assetURL, faqSchema, productSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/SiteLayout";
 import { Faq, Scarcity } from "@/components/Sales";
 import { COUNTRIES, PAYMENT_METHODS, PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
-import sanatorium from "@/assets/sanatorium.jpg";
-import chateau from "@/assets/chateau.jpg";
-import escalier from "@/assets/escalier.jpg";
-import carteAncienne from "@/assets/carte-ancienne.jpg";
+import sanatoriumAsset from "@/assets/sanatorium.webp.asset.json";
+const sanatorium = sanatoriumAsset.url;
+import chateauAsset from "@/assets/chateau.webp.asset.json";
+const chateau = chateauAsset.url;
+import escalierAsset from "@/assets/escalier.webp.asset.json";
+const escalier = escalierAsset.url;
+import carteAncienneAsset from "@/assets/carte-ancienne.webp.asset.json";
+const carteAncienne = carteAncienneAsset.url;
 
 const IMG: Record<string, string> = { region: chateau, departement: escalier, pays: carteAncienne };
 
 export const Route = createFileRoute("/tarifs")({
-  head: () => ({
-    meta: [
-      { title: "Tarifs — UrbexMaps" },
-      { name: "description", content: "Cartes Région 15 €, Département 25 €, Pays 35 € à vie, ou abonnement local 5,50 €/mois." },
-      { property: "og:title", content: "Tarifs — UrbexMaps" },
-      { property: "og:description", content: "Cartes d'accès à vie et abonnement local." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead({ path: "/tarifs", title: "Tarifs des cartes urbex et abonnement local – UrbexMaps", description: "Comparez nos cartes urbex à vie : Région 15 €, Département 25 €, Pays 35 €. Abonnement local à 5,50 €/mois pour les spots autour de votre code postal.", image: assetURL(shareImage.url), schemas: [...PRODUCTS.map(p => productSchema(p.id, p.desc)), productSchema("subscription", "Abonnement local de 50 km à 5,50 € par mois."), faqSchema] }),
   component: Tarifs,
 });
 
@@ -29,12 +27,12 @@ function Tarifs() {
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-24">
         <div className="text-center">
           <p className="eyebrow">Tarifs</p>
-          <h1 className="mt-4 text-4xl md:text-6xl">Choisissez votre territoire</h1>
+          <h1 className="mt-4 text-4xl md:text-6xl">Tarifs des cartes urbex</h1>
           <div className="gold-rule mx-auto mt-8" />
         </div>
 
         <div className="mt-12 grid overflow-hidden border border-gold bg-card md:grid-cols-2">
-          <img src={sanatorium} alt="Couloir de sanatorium" loading="lazy" className="aspect-[4/3] h-full w-full object-cover md:aspect-auto" />
+          <img src={sanatorium} alt="Couloir lumineux d’un sanatorium abandonné" fetchPriority="high" className="aspect-[4/3] h-full w-full object-cover md:aspect-auto" />
           <div className="p-7 md:p-12">
             <p className="eyebrow">Le plus prisé</p>
             <h2 className="mt-3 text-4xl">Abonnement local</h2>
@@ -49,9 +47,9 @@ function Tarifs() {
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {PRODUCTS.map((p) => (
             <article key={p.id} className="flex flex-col border border-border">
-              <img src={IMG[p.id]} alt={p.name} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+              <img src={IMG[p.id]} alt={p.id === "region" ? "Salon d’un château abandonné" : p.id === "departement" ? "Escalier d’un manoir abandonné" : "Carte ancienne et objets d’exploration"} loading="lazy" className="aspect-[3/2] w-full object-cover" />
               <div className="flex flex-1 flex-col p-7 text-center">
-                <h3 className="text-3xl">{p.name}</h3>
+                <h2 className="text-3xl">{p.name}</h2>
                 <p className="mt-3 flex-1 text-sm text-muted-foreground">{p.desc}</p>
                 <p className="mt-6 font-serif text-4xl">{formatPrice(p.price)}</p>
                 <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">paiement unique · à vie</p>

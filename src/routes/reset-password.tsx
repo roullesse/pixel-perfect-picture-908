@@ -1,20 +1,12 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({
-    meta: [
-      { title: "Nouveau mot de passe — UrbexMaps" },
-      { name: "description", content: "Définissez un nouveau mot de passe." },
-      { property: "og:title", content: "Nouveau mot de passe — UrbexMaps" },
-      { property: "og:description", content: "Réinitialisation du mot de passe." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  staticData: { sitemap: false },
+  head: () => pageHead({ path: "/reset-password", title: "Réinitialiser votre mot de passe – UrbexMaps", description: "Définissez un nouveau mot de passe pour votre compte UrbexMaps.", noindex: true }),
   component: Reset,
 });
 
