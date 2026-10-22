@@ -3,9 +3,9 @@
 - [x] Étape 2 : comptes (Lovable Cloud), espace membre, rôle admin (pub.phantomblack@gmail.com)
 - [x] Étape 3 : spots, carte interactive filtrée par accès, import CSV
 - [x] Étape 4a : PayPal + SOL (validation manuelle admin)
-- [ ] Étape 4b : Stripe (activation mode test en cours)
+- [ ] Étape 4b : Stripe — laissé « Bientôt » à la demande de l'utilisateur
 - [x] Correctifs : cartes achetables, mobile, images, tunnel de vente
 - [ ] Étape 5 : admin complet (utilisateurs, codes promo, stats, territoires)
 - [ ] Blog SEO (optionnel)
-- [ ] Vérifier le parcours PayPal
-- [ ] Ajouter des spots (bloqué : sources réelles à fournir)
+- [x] Vérifier le parcours PayPal (lien OK, PayPal bloque les robots : test réel à faire par l'utilisateur)
+- [x] 15 spots documentés ajoutés (à vérifier) — en ajouter via import CSV
