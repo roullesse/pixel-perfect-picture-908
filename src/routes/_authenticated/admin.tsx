@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,21 +6,12 @@ import { PageShell } from "@/components/SiteLayout";
 import { GiftPanel } from "@/components/GiftPanel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (!data) throw redirect({ to: "/compte" });
   },
-  head: () => ({
-    meta: [
-      { title: "Administration — UrbexMaps" },
-      { name: "description", content: "Espace administrateur UrbexMaps." },
-      { property: "og:title", content: "Administration — UrbexMaps" },
-      { property: "og:description", content: "Gestion du site." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ path: "/admin", title: "Administration – UrbexMaps", description: "Gestion des membres et des accès UrbexMaps.", noindex: true }),
   component: Admin,
 });
 

@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,21 +6,12 @@ import { lovable } from "@/integrations/lovable/index";
 import { PageShell } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined } => {
     const r = s["redirect"];
     return { redirect: typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? r : undefined };
   },
-  head: () => ({
-    meta: [
-      { title: "Connexion — UrbexMaps" },
-      { name: "description", content: "Connectez-vous ou créez votre compte membre UrbexMaps." },
-      { property: "og:title", content: "Connexion — UrbexMaps" },
-      { property: "og:description", content: "Accédez à votre espace membre." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ path: "/auth", title: "Connexion à votre espace membre – UrbexMaps", description: "Connectez-vous ou créez votre compte UrbexMaps pour retrouver vos cartes et votre abonnement.", noindex: true }),
   component: AuthPage,
 });
 

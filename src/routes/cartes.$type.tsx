@@ -1,33 +1,35 @@
+import { pageHead, assetURL, faqSchema, productSchema } from "@/lib/seo";
+import chateauShare from "@/assets/chateau-share.webp.asset.json";
+import escalierShare from "@/assets/escalier-share.webp.asset.json";
+import paysShare from "@/assets/carte-ancienne-share.webp.asset.json";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 import { Faq, Scarcity, Testimonials } from "@/components/Sales";
 import { formatPrice } from "@/lib/products";
-import chateau from "@/assets/chateau.jpg";
-import escalier from "@/assets/escalier.jpg";
-import carteAncienne from "@/assets/carte-ancienne.jpg";
+import chateauAsset from "@/assets/chateau.webp.asset.json";
+const chateau = chateauAsset.url;
+import escalierAsset from "@/assets/escalier.webp.asset.json";
+const escalier = escalierAsset.url;
+import carteAncienneAsset from "@/assets/carte-ancienne.webp.asset.json";
+const carteAncienne = carteAncienneAsset.url;
 
 const TYPES = {
-  region: { title: "Carte Région", plural: "régions", price: 15, img: chateau, pitch: "Tous les spots d'une région entière, à vie. L'équilibre parfait entre étendue et précision." },
-  departement: { title: "Carte Département", plural: "départements", price: 25, img: escalier, pitch: "Une cartographie minutieuse de votre département : chaque lieu, chaque détail, pour toujours." },
-  pays: { title: "Carte Pays", plural: "pays", price: 35, img: carteAncienne, pitch: "La collection complète d'un pays. Pour les explorateurs qui ne veulent rien manquer." },
+  region: { title: "Carte urbex Région", share: chateauShare.url, alt: "Salon lumineux d’un château abandonné", plural: "régions", price: 15, img: chateau, pitch: "Tous les spots d'une région entière, à vie. L'équilibre parfait entre étendue et précision." },
+  departement: { title: "Carte urbex Département", share: escalierShare.url, alt: "Escalier monumental dans un manoir abandonné", plural: "départements", price: 25, img: escalier, pitch: "Une cartographie minutieuse de votre département : chaque lieu, chaque détail, pour toujours." },
+  pays: { title: "Carte urbex Pays", share: paysShare.url, alt: "Carte ancienne et objets d’exploration", plural: "pays", price: 35, img: carteAncienne, pitch: "La collection complète d'un pays. Pour les explorateurs qui ne veulent rien manquer." },
 } as const;
 type T = keyof typeof TYPES;
 
 export const Route = createFileRoute("/cartes/$type")({
+  staticData: { sitemap: true },
   beforeLoad: ({ params }) => { if (!(params.type in TYPES)) throw notFound(); },
   head: ({ params }) => {
     const t = TYPES[params.type as T];
-    const title = t ? `${t.title} ${formatPrice(t.price)} à vie — UrbexMaps` : "Cartes — UrbexMaps";
-    const desc = t ? t.pitch : "Cartes urbex à vie.";
-    return {
-      meta: [
-        { title }, { name: "description", content: desc },
-        { property: "og:title", content: title }, { property: "og:description", content: desc },
-        { property: "og:type", content: "product" }, { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
+    if (!t) return pageHead({ path: `/cartes/${encodeURIComponent(params.type)}`, title: "Carte introuvable – UrbexMaps", description: "Cette carte urbex n’existe pas.", noindex: true });
+    const description = `${t.pitch} Lieux abandonnés géolocalisés et spots urbex accessibles après validation du paiement. Consultez le statut de chaque lieu avant votre exploration urbaine.`;
+    return pageHead({ path: `/cartes/${params.type}`, title: `${t.title} – ${formatPrice(t.price)} à vie | UrbexMaps`, description, image: assetURL(t.share), type: "product", preload: t.img, schemas: [productSchema(params.type, description, assetURL(t.share)), faqSchema] });
   },
   component: CartesPage,
 });
@@ -51,7 +53,7 @@ function CartesPage() {
   return (
     <PageShell mobileCta>
       <section className="relative isolate flex min-h-[60svh] items-end overflow-hidden">
-        <img src={t.img} alt={t.title} width={1600} height={1008} className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <img src={t.img} alt={t.alt} fetchPriority="high" width={1600} height={1008} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
         <div className="mx-auto w-full max-w-6xl px-6 pb-12 text-primary-foreground md:pb-20">
           <p className="eyebrow">Accès à vie · paiement unique</p>
@@ -63,6 +65,8 @@ function CartesPage() {
 
       <section className="mx-auto max-w-6xl px-6 py-12 md:py-20">
         <Scarcity />
+        <h2 className="mt-10 text-3xl md:text-4xl">Les lieux abandonnés de votre territoire</h2>
+        <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">Votre {t.title.toLowerCase()} rassemble les spots urbex géolocalisés du territoire choisi. Les lieux restent invisibles sans accès. Chaque fiche indique son statut : Vérifié, À vérifier ou Fermé. Une carte n’autorise pas l’entrée sur une propriété privée : préparez votre exploration urbaine avec prudence et consultez <Link to="/disclaimer" className="underline">notre charte</Link>.</p>
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {["Tous les spots du territoire", "Nouveaux spots inclus à vie", "Carte interactive sur mobile"].map((x) => (
             <p key={x} className="border-l-2 border-gold pl-4 text-sm">{x}</p>

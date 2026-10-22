@@ -1,17 +1,10 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/confidentialite")({
-  head: () => ({
-    meta: [
-      { title: "Politique de confidentialité — UrbexMaps" },
-      { name: "description", content: "Comment UrbexMaps collecte et protège vos données personnelles." },
-      { property: "og:title", content: "Confidentialité — UrbexMaps" },
-      { property: "og:description", content: "Protection de vos données personnelles." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead({ path: "/confidentialite", title: "Politique de confidentialité – UrbexMaps", description: "Découvrez quelles données UrbexMaps utilise pour votre compte, vos cartes et vos paiements, ainsi que vos droits sur ces données." }),
   component: () => (
     <LegalPage title="Politique de confidentialité">
       <h2>Données collectées</h2>

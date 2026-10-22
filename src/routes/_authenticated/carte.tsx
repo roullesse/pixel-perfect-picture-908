@@ -1,23 +1,16 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteLayout";
 import { SpotsMap } from "@/components/SpotsMap";
-import chapelle from "@/assets/chapelle.jpg";
+import chapelleAsset from "@/assets/chapelle.webp.asset.json";
+const chapelle = chapelleAsset.url;
 import { STATUS_LABEL, type Spot } from "@/lib/spots";
 
 export const Route = createFileRoute("/_authenticated/carte")({
-  head: () => ({
-    meta: [
-      { title: "Ma carte — UrbexMaps" },
-      { name: "description", content: "Vos spots urbex débloqués." },
-      { property: "og:title", content: "Ma carte — UrbexMaps" },
-      { property: "og:description", content: "Vos spots urbex débloqués." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  staticData: { sitemap: false },
+  head: () => pageHead({ path: "/carte", title: "Ma carte de spots urbex – UrbexMaps", description: "Retrouvez uniquement les lieux débloqués par vos cartes ou votre abonnement.", noindex: true }),
   component: Carte,
 });
 

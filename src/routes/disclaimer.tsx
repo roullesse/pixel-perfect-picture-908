@@ -1,17 +1,10 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/disclaimer")({
-  head: () => ({
-    meta: [
-      { title: "Disclaimer & charte urbex — UrbexMaps" },
-      { name: "description", content: "Règles, responsabilités et éthique de l'exploration urbaine." },
-      { property: "og:title", content: "Charte urbex — UrbexMaps" },
-      { property: "og:description", content: "Explorer avec respect et prudence." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead({ path: "/disclaimer", title: "Charte urbex : sécurité et propriété privée – UrbexMaps", description: "Préparez une exploration urbaine respectueuse : autorisations d’accès, propriété privée, prudence et responsabilités de chaque explorateur." }),
   component: () => (
     <LegalPage title="Disclaimer urbex">
       <p>UrbexMaps fournit des informations géographiques à titre documentaire. L'accès à une propriété privée sans autorisation peut constituer une infraction.</p>

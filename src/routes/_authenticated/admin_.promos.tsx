@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -7,21 +8,12 @@ import { formatPrice } from "@/lib/products";
 import { couponLink, discountLabel, type DiscountType } from "@/lib/coupon";
 
 export const Route = createFileRoute("/_authenticated/admin_/promos")({
+  staticData: { sitemap: false },
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (!data) throw redirect({ to: "/compte" });
   },
-  head: () => ({
-    meta: [
-      { title: "Codes promo & ambassadeurs — UrbexMaps" },
-      { name: "description", content: "Création des codes promo, suivi des ventes et commissions ambassadeurs." },
-      { property: "og:title", content: "Codes promo & ambassadeurs — UrbexMaps" },
-      { property: "og:description", content: "Suivi des ventes et commissions ambassadeurs." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ path: "/admin/promos", title: "Codes promo et ambassadeurs – UrbexMaps", description: "Créez vos codes et liens ambassadeurs, suivez les ventes et les commissions.", noindex: true }),
   component: AdminPromos,
 });
 

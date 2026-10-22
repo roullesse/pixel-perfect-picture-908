@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,21 +6,12 @@ import { PageShell } from "@/components/SiteLayout";
 import { formatPrice } from "@/lib/products";
 
 export const Route = createFileRoute("/_authenticated/admin_/paiements")({
+  staticData: { sitemap: false },
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (!data) throw redirect({ to: "/compte" });
   },
-  head: () => ({
-    meta: [
-      { title: "Paiements — UrbexMaps" },
-      { name: "description", content: "Validation des paiements." },
-      { property: "og:title", content: "Paiements — UrbexMaps" },
-      { property: "og:description", content: "Validation des paiements." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ path: "/admin/paiements", title: "Validation des paiements – UrbexMaps", description: "Vérifiez les commandes et validez les paiements UrbexMaps.", noindex: true }),
   component: AdminPaiements,
 });
 

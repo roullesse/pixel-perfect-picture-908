@@ -1,11 +1,14 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { applyPromo, discountLabel, getStoredCoupon, storeCoupon, type DiscountType } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 import { useAuth } from "@/hooks/use-auth";
-import hero from "@/assets/hero.jpg";
-import sanatorium from "@/assets/sanatorium.jpg";
+import heroAsset from "@/assets/hero.webp.asset.json";
+const hero = heroAsset.url;
+import sanatoriumAsset from "@/assets/sanatorium.webp.asset.json";
+const sanatorium = sanatoriumAsset.url;
 import { PAYMENT_METHODS, PAYPAL_EMAIL, SOL_ADDRESS, formatPrice } from "@/lib/products";
 
 type Produit = "subscription" | "region" | "departement" | "pays";
@@ -13,21 +16,12 @@ const LABEL: Record<Produit, string> = { subscription: "Abonnement local", regio
 const PRICE: Record<Produit, number> = { subscription: 5.5, region: 15, departement: 25, pays: 35 };
 
 export const Route = createFileRoute("/paiement")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { produit: Produit; territoire?: string | undefined } => ({
     produit: (["subscription", "region", "departement", "pays"].includes(String(s["produit"])) ? s["produit"] : "subscription") as Produit,
     territoire: typeof s["territoire"] === "string" ? s["territoire"] : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Paiement — UrbexMaps" },
-      { name: "description", content: "Finalisez votre accès UrbexMaps." },
-      { property: "og:title", content: "Paiement — UrbexMaps" },
-      { property: "og:description", content: "Finalisez votre accès." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => pageHead({ path: "/paiement", title: "Paiement de votre carte ou abonnement – UrbexMaps", description: "Finalisez votre accès UrbexMaps par PayPal ou Solana. Les spots sont débloqués après validation du paiement.", noindex: true }),
   component: Paiement,
 });
 
@@ -105,7 +99,7 @@ function Paiement() {
         <div>
           <img src={produit === "subscription" ? sanatorium : hero} alt="" className="aspect-[16/10] w-full object-cover md:aspect-[4/5]" />
           <ul className="mt-6 hidden space-y-3 text-sm md:block">
-            {["Accès immédiat par carte bancaire", "Paiement 100 % sécurisé", "Spots vérifiés et mis à jour", "Service client réactif"].map((x) => <li key={x} className="flex gap-3"><span className="text-gold">✓</span>{x}</li>)}
+            {["Accès après validation du paiement", "Paiement par PayPal ou SOL", "Statut indiqué pour chaque lieu", "Cartes et abonnement dans votre espace"].map((x) => <li key={x} className="flex gap-3"><span className="text-gold">✓</span>{x}</li>)}
           </ul>
         </div>
         <div>
@@ -170,7 +164,7 @@ function Paiement() {
         ) : order.method === "paypal" ? (
           <div className="mt-10 space-y-6">
             <p className="text-muted-foreground">Réglez {formatPrice(order.amount)} via PayPal, puis revenez confirmer votre paiement ici.</p>
-            <a href={paypalUrl!} target="_blank" rel="noreferrer" className="btn-primary w-full">Payer avec PayPal</a>
+            <a href={paypalUrl || undefined} target="_blank" rel="noreferrer" className="btn-primary w-full">Payer avec PayPal</a>
             <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="N° de transaction PayPal (facultatif)" className="w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
             <button onClick={confirm} className="btn-outline w-full">J'ai payé</button>
           </div>

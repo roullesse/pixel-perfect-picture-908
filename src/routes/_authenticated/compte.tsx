@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,17 +8,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { savePostalCode } from "@/lib/geo.functions";
 
 export const Route = createFileRoute("/_authenticated/compte")({
-  head: () => ({
-    meta: [
-      { title: "Mon espace — UrbexMaps" },
-      { name: "description", content: "Votre espace membre UrbexMaps." },
-      { property: "og:title", content: "Mon espace — UrbexMaps" },
-      { property: "og:description", content: "Vos cartes et votre abonnement." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  staticData: { sitemap: false },
+  head: () => pageHead({ path: "/compte", title: "Mon espace membre – UrbexMaps", description: "Consultez vos cartes, votre abonnement et vos paiements UrbexMaps.", noindex: true }),
   component: Compte,
 });
 

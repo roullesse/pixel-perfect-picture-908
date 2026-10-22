@@ -1,17 +1,10 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/mentions-legales")({
-  head: () => ({
-    meta: [
-      { title: "Mentions légales — UrbexMaps" },
-      { name: "description", content: "Mentions légales du site UrbexMaps." },
-      { property: "og:title", content: "Mentions légales — UrbexMaps" },
-      { property: "og:description", content: "Éditeur, hébergeur et contact." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead({ path: "/mentions-legales", title: "Mentions légales – UrbexMaps", description: "Informations sur l’éditeur, l’hébergement et les droits de propriété intellectuelle du site UrbexMaps." }),
   component: () => (
     <LegalPage title="Mentions légales">
       <h2>Éditeur</h2>
