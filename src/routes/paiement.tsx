@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { getStoredCoupon, storeCoupon } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 import { useAuth } from "@/hooks/use-auth";
@@ -45,11 +46,17 @@ function Paiement() {
   const [promo, setPromo] = useState("");
   const [promoPct, setPromoPct] = useState<number | null>(null);
   const [promoMsg, setPromoMsg] = useState<string | null>(null);
-  const applyPromo = async () => {
-    const { data } = await supabase.rpc("check_promo", { _code: promo });
-    if (data) { setPromoPct(data as number); setPromoMsg(`Code appliqué : −${data} %`); }
+  const applyPromo = async (code = promo) => {
+    if (!code.trim()) return;
+    const { data, error } = await supabase.rpc("coupon_discount", { _code: code });
+    if (!error && data) { setPromoPct(data as number); setPromoMsg(`Code appliqué : −${data} %`); storeCoupon(code); }
     else { setPromoPct(null); setPromoMsg("Code invalide ou expiré."); }
   };
+  useEffect(() => {
+    const c = getStoredCoupon();
+    if (c) { setPromo(c); applyPromo(c); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (territoire) setTerritory(territoire);
@@ -70,7 +77,7 @@ function Paiement() {
       _kind: produit === "subscription" ? "subscription" : "territory",
       _territory_id: (produit === "subscription" ? null : territory) as string,
       _method: method,
-      _promo: promo.trim(),
+      _promo: promoPct ? promo.trim() : "",
     });
     if (error) { setErr(error.message); return; }
     const { data: o } = await supabase.from("orders").select("amount").eq("id", data as string).single();
@@ -137,7 +144,7 @@ function Paiement() {
               <div className="mt-2 flex gap-3">
                 <input value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoPct(null); setPromoMsg(null); }} placeholder="Facultatif"
                   className="min-h-12 flex-1 border-b border-input bg-transparent py-2 font-serif text-xl uppercase outline-none" />
-                <button type="button" onClick={applyPromo} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
+                <button type="button" onClick={() => applyPromo()} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
               </div>
               {promoMsg && <p className={`mt-2 text-sm ${promoPct ? "text-gold" : "text-destructive"}`}>{promoMsg}{promoPct ? ` — vous payez ${formatPrice(PRICE[produit] * (1 - promoPct / 100))}` : ""}</p>}
             </div>

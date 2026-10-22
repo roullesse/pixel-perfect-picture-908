@@ -14,9 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      coupons: {
+        Row: {
+          active: boolean
+          clicks: number
+          code: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          max_uses: number | null
+          partner: string | null
+          percent_off: number
+        }
+        Insert: {
+          active?: boolean
+          clicks?: number
+          code: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          partner?: string | null
+          percent_off: number
+        }
+        Update: {
+          active?: boolean
+          clicks?: number
+          code?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          partner?: string | null
+          percent_off?: number
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           amount: number
+          coupon_id: string | null
           created_at: string
           discount: number
           id: string
@@ -32,6 +69,7 @@ export type Database = {
         }
         Insert: {
           amount: number
+          coupon_id?: string | null
           created_at?: string
           discount?: number
           id?: string
@@ -47,6 +85,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          coupon_id?: string | null
           created_at?: string
           discount?: number
           id?: string
@@ -61,6 +100,13 @@ export type Database = {
           validated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_territory_id_fkey"
             columns: ["territory_id"]
@@ -314,6 +360,27 @@ export type Database = {
         Returns: boolean
       }
       check_promo: { Args: { _code: string }; Returns: number }
+      coupon_click: { Args: { _code: string }; Returns: undefined }
+      coupon_discount: { Args: { _code: string }; Returns: number }
+      coupon_stats: {
+        Args: never
+        Returns: {
+          active: boolean
+          clicks: number
+          code: string
+          created_at: string
+          discount: number
+          expires_at: string
+          id: string
+          max_uses: number
+          orders_paid: number
+          orders_pending: number
+          orders_total: number
+          partner: string
+          percent_off: number
+          revenue: number
+        }[]
+      }
       create_order:
         | {
             Args: { _kind: string; _method: string; _territory_id: string }

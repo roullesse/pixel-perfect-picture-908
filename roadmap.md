@@ -5,7 +5,9 @@
 - [x] Étape 4a : PayPal + SOL (validation manuelle admin)
 - [ ] Étape 4b : Stripe — laissé « Bientôt » à la demande de l'utilisateur
 - [x] Correctifs : cartes achetables, mobile, images, tunnel de vente
-- [ ] Étape 5 : admin complet (utilisateurs, codes promo, stats, territoires)
+- [x] Codes promo v2 (lien de suivi, stats)
+- [x] Carte sans clé Google (fonctionne sur urbexmaps.online)
+- [ ] Étape 5 : admin complet (stats, territoires)
 - [ ] Blog SEO (optionnel)
 - [x] Vérifier le parcours PayPal (lien OK, PayPal bloque les robots : test réel à faire par l'utilisateur)
 - [x] 15 spots documentés ajoutés (à vérifier) — en ajouter via import CSV
