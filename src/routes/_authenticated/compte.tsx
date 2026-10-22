@@ -27,12 +27,21 @@ function Compte() {
   const [postal, setPostal] = useState("");
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [cards, setCards] = useState<string[]>([]);
+  const [subUntil, setSubUntil] = useState<string | null>(null);
+  const [pending, setPending] = useState(0);
   const savePc = useServerFn(savePostalCode);
 
   useEffect(() => {
     if (!user) return;
     supabase.from("profiles").select("postal_code").eq("id", user.id).maybeSingle()
       .then(({ data }) => setPostal(data?.postal_code ?? ""));
+    supabase.from("purchases").select("territories(name)").eq("user_id", user.id)
+      .then(({ data }) => setCards((data ?? []).map((p: any) => p.territories?.name).filter(Boolean)));
+    supabase.from("subscriptions").select("active_until").eq("user_id", user.id).order("active_until", { ascending: false }).limit(1)
+      .then(({ data }) => { const u = data?.[0]?.active_until; setSubUntil(u && new Date(u) > new Date() ? u : null); });
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "pending")
+      .then(({ count }) => setPending(count ?? 0));
   }, [user]);
 
   const save = async () => {
@@ -56,17 +65,18 @@ function Compte() {
         <div className="gold-rule mt-8" />
 
         <Link to="/carte" className="btn-primary mt-10">Ouvrir ma carte</Link>
+        {pending > 0 && <p className="mt-6 text-sm text-gold">{pending} paiement(s) en cours de vérification.</p>}
 
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           <div className="border border-border bg-card p-8">
             <p className="eyebrow">Mes cartes</p>
-            <p className="mt-4 font-serif text-2xl">Aucune carte pour le moment.</p>
+            <p className="mt-4 font-serif text-2xl">{cards.length ? cards.join(", ") : "Aucune carte pour le moment."}</p>
             <Link to="/tarifs" className="btn-outline mt-6">Voir les cartes</Link>
           </div>
           <div className="border border-border bg-card p-8">
             <p className="eyebrow">Abonnement local</p>
-            <p className="mt-4 font-serif text-2xl">Inactif</p>
-            <Link to="/abonnement" className="btn-outline mt-6">S'abonner</Link>
+            <p className="mt-4 font-serif text-2xl">{subUntil ? `Actif jusqu'au ${new Date(subUntil).toLocaleDateString("fr-FR")}` : "Inactif"}</p>
+            <Link to="/paiement" search={{ produit: "subscription" }} className="btn-outline mt-6">{subUntil ? "Renouveler" : "S'abonner"}</Link>
           </div>
         </div>
 
