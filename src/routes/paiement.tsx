@@ -58,7 +58,7 @@ function Paiement() {
   const finalPrice = promoDeal ? applyPromo(PRICE[produit], promoDeal.type, promoDeal.value).final : PRICE[produit];
   useEffect(() => {
     const c = getStoredCoupon();
-    if (c) { setPromo(c); applyPromo(c); }
+    if (c) { setPromo(c); applyPromoCode(c); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -81,7 +81,7 @@ function Paiement() {
       _kind: produit === "subscription" ? "subscription" : "territory",
       _territory_id: (produit === "subscription" ? null : territory) as string,
       _method: method,
-      _promo: promoPct ? promo.trim() : "",
+      _promo: promoDeal ? promo.trim() : "",
     });
     if (error) { setErr(error.message); return; }
     const { data: o } = await supabase.from("orders").select("amount").eq("id", data as string).single();
@@ -111,7 +111,10 @@ function Paiement() {
         <div>
         <p className="eyebrow">Paiement sécurisé</p>
         <h1 className="mt-3 text-4xl md:text-5xl">{LABEL[produit]}{selectedName ? ` — ${selectedName}` : ""}</h1>
-        <p className="mt-4 font-serif text-4xl">{formatPrice(PRICE[produit])}{produit === "subscription" ? <span className="text-lg text-muted-foreground"> / mois</span> : <span className="text-lg text-muted-foreground"> · à vie</span>}</p>
+        <p className="mt-4 font-serif text-4xl">
+          {promoDeal && <span className="mr-3 text-2xl text-muted-foreground line-through">{formatPrice(PRICE[produit])}</span>}
+          {formatPrice(finalPrice)}{produit === "subscription" ? <span className="text-lg text-muted-foreground"> / mois</span> : <span className="text-lg text-muted-foreground"> · à vie</span>}
+        </p>
         <div className="gold-rule mt-6" />
         {!loading && !user ? (
           <div className="mt-8 border border-border bg-card p-6">
@@ -146,11 +149,11 @@ function Paiement() {
             <div className="mt-10">
               <span className="eyebrow">Code promo</span>
               <div className="mt-2 flex gap-3">
-                <input value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoPct(null); setPromoMsg(null); }} placeholder="Facultatif"
-                  className="min-h-12 flex-1 border-b border-input bg-transparent py-2 font-serif text-xl uppercase outline-none" />
-                <button type="button" onClick={() => applyPromo()} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
+                <input value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoDeal(null); setPromoMsg(null); }} placeholder="Facultatif"
+                  className="min-h-12 min-w-0 flex-1 border-b border-input bg-transparent py-2 font-serif text-xl uppercase outline-none" />
+                <button type="button" onClick={() => applyPromoCode()} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
               </div>
-              {promoMsg && <p className={`mt-2 text-sm ${promoPct ? "text-gold" : "text-destructive"}`}>{promoMsg}{promoPct ? ` — vous payez ${formatPrice(PRICE[produit] * (1 - promoPct / 100))}` : ""}</p>}
+              {promoMsg && <p className={`mt-2 text-sm ${promoDeal ? "text-gold" : "text-destructive"}`}>{promoMsg}{promoDeal ? ` — vous payez ${formatPrice(finalPrice)}` : ""}</p>}
             </div>
             <p className="eyebrow mt-12">Moyen de paiement</p>
             <div className="mt-4 flex flex-col gap-3">
