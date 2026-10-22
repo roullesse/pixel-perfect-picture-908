@@ -1,5 +1,5 @@
 # UrbexMaps roadmap
-- [ ] SEO : métadonnées par page, schémas, sitemap/robots, contenu fidèle, images et préparation blog ; vérifier en aperçu.
+- [x] SEO : métadonnées par page, schémas, sitemap/robots, contenu fidèle, images et préparation blog ; vérifier en aperçu.
 - [ ] Ajouter une option de lien personnel ambassadeur, puis livrer une nouvelle archive du code source complet.
 - [ ] Publier les améliorations SEO et les liens ambassadeurs sur urbexmaps.online.
 - [x] Étape 1 : design old money, accueil, tarifs, abonnement, pages légales
@@ -11,7 +11,7 @@
 - [x] Codes promo v3 : ambassadeurs, % ou montant fixe, commissions, acheteurs suivis
 - [x] Carte sans clé Google (fonctionne sur urbexmaps.online)
 - [x] Fond de carte vide sur mobile (fournisseur de fond de carte changé)
-- [ ] Publier pour mettre en ligne carte + codes promo (action de l'utilisateur)
+- [x] Publier pour mettre en ligne carte + codes promo (action de l'utilisateur)
 - [ ] Étape 5 : admin complet (stats, territoires)
 - [ ] Blog SEO (optionnel)
 - [x] Vérifier le parcours PayPal (lien OK, PayPal bloque les robots : test réel à faire par l'utilisateur)
