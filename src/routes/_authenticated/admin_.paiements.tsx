@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/admin_/paiements")({
   component: AdminPaiements,
 });
 
-type O = { id: string; user_id: string; kind: string; amount: number; method: string; status: string; reference: string | null; created_at: string; territories: { name: string } | null };
+type O = { id: string; user_id: string; kind: string; amount: number; method: string; status: string; reference: string | null; access_granted_at: string | null; created_at: string; territories: { name: string } | null };
 
 function AdminPaiements() {
   const [orders, setOrders] = useState<O[]>([]);
@@ -69,6 +69,7 @@ function AdminPaiements() {
                   <td className="py-4 pr-6 uppercase">{o.method}</td>
                   <td className="py-4 pr-6 max-w-48 break-all font-mono text-xs">
                     {o.reference ? (o.method === "sol" ? <a className="underline" href={`https://solscan.io/tx/${o.reference}`} target="_blank" rel="noreferrer">{o.reference}</a> : o.reference) : <span className="text-muted-foreground">non confirmé</span>}
+                     {o.status === "pending" && o.access_granted_at && <p className="mt-2 font-sans text-gold">Accès accordé · paiement à vérifier</p>}
                   </td>
                   <td className="py-4 whitespace-nowrap">
                     {o.status === "pending" ? (<>
