@@ -43,23 +43,25 @@ export function SpotsMap({ spots, onSelect }: { spots: Spot[]; onSelect: (s: Spo
     });
   }, []);
 
+  const selectRef = useRef(onSelect);
+  selectRef.current = onSelect;
+
   useEffect(() => {
     if (!map) return;
     markers.current.forEach((m) => m.setMap(null));
     const g = window.google.maps;
     const bounds = new g.LatLngBounds();
+    const gold = { path: g.SymbolPath.CIRCLE, scale: 6, fillColor: "#b08d57", fillOpacity: 1, strokeColor: "#2e2a24", strokeWeight: 1 };
+    const grey = { ...gold, fillColor: "#8a8278" };
     markers.current = spots.map((s) => {
-      const m = new g.Marker({
-        position: { lat: s.lat, lng: s.lng }, map, title: s.title,
-        icon: { path: g.SymbolPath.CIRCLE, scale: 7, fillColor: s.status === "ferme" ? "#8a8278" : "#b08d57", fillOpacity: 1, strokeColor: "#2e2a24", strokeWeight: 1 },
-      });
-      m.addListener("click", () => onSelect(s));
-      bounds.extend(m.getPosition());
+      const m = new g.Marker({ position: { lat: s.lat, lng: s.lng }, map, title: s.title, icon: s.status === "ferme" ? grey : gold, optimized: true });
+      m.addListener("click", () => selectRef.current(s));
+      bounds.extend({ lat: s.lat, lng: s.lng });
       return m;
     });
     if (spots.length) map.fitBounds(bounds, 60);
     if (spots.length === 1) map.setZoom(12);
-  }, [map, spots, onSelect]);
+  }, [map, spots]);
 
   return <div ref={ref} className="h-full w-full bg-muted" />;
 }
