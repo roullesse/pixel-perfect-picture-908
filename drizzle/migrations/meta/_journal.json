@@ -57,6 +57,13 @@
       "when": 1792709312820,
       "tag": "0007_paypal_declared_territory_access",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792709408012,
+      "tag": "0008_paypal_owner_declaration_admin_support",
+      "breakpoints": true
     }
   ]
 }

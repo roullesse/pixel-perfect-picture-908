@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { applyPromo, discountLabel, getStoredCoupon, storeCoupon, type DiscountType } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import heroAsset from "@/assets/hero.webp.asset.json";
 const hero = heroAsset.url;
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/paiement")({
     produit: (["subscription", "region", "departement", "pays"].includes(String(s["produit"])) ? s["produit"] : "subscription") as Produit,
     territoire: typeof s["territoire"] === "string" ? s["territoire"] : undefined,
   }),
-  head: () => pageHead({ path: "/paiement", title: "Paiement de votre carte ou abonnement – UrbexMaps", description: "Finalisez votre accès UrbexMaps par PayPal ou Solana. Les spots sont débloqués après validation du paiement.", noindex: true }),
+  head: () => pageHead({ path: "/paiement", title: "Paiement de votre carte ou abonnement – UrbexMaps", description: "Cartes PayPal débloquées dès votre confirmation ; Solana et abonnement après validation du paiement.", noindex: true }),
   component: Paiement,
 });
 
@@ -36,6 +37,8 @@ function Paiement() {
   const [err, setErr] = useState<string | null>(null);
   const [ref, setRef] = useState("");
   const [sent, setSent] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [accessGranted, setAccessGranted] = useState(false);
   const [solRate, setSolRate] = useState<number | null>(null);
   const [promo, setPromo] = useState("");
   const [promoDeal, setPromoDeal] = useState<{ type: DiscountType; value: number } | null>(null);
@@ -83,8 +86,13 @@ function Paiement() {
   };
 
   const confirm = async () => {
-    if (!order) return;
-    await supabase.from("orders").update({ reference: ref.trim() || "déclaré payé" }).eq("id", order.id);
+    if (!order || confirming) return;
+    setConfirming(true);
+    setErr(null);
+    const { data, error } = await supabase.from("orders").update({ reference: ref.trim() || "déclaré payé" }).eq("id", order.id).select("access_granted_at").single();
+    setConfirming(false);
+    if (error || !data) { setErr(error?.message ?? "Confirmation impossible. Réessayez."); return; }
+    setAccessGranted(Boolean(data.access_granted_at));
     setSent(true);
   };
 
@@ -99,7 +107,7 @@ function Paiement() {
         <div>
           <img src={produit === "subscription" ? sanatorium : hero} alt="" className="aspect-[16/10] w-full object-cover md:aspect-[4/5]" />
           <ul className="mt-6 hidden space-y-3 text-sm md:block">
-            {["Accès après validation du paiement", "Paiement par PayPal ou SOL", "Statut indiqué pour chaque lieu", "Cartes et abonnement dans votre espace"].map((x) => <li key={x} className="flex gap-3"><span className="text-gold">✓</span>{x}</li>)}
+            {["Cartes PayPal accessibles dès votre confirmation", "Paiement par PayPal ou SOL", "Statut indiqué pour chaque lieu", "Cartes et abonnement dans votre espace"].map((x) => <li key={x} className="flex gap-3"><span className="text-gold">✓</span>{x}</li>)}
           </ul>
         </div>
         <div>
@@ -122,8 +130,8 @@ function Paiement() {
         {sent ? (
           <div className="mt-10 border border-gold bg-card p-8 text-center">
             <p className="font-serif text-3xl">Merci.</p>
-            <p className="mt-4 text-muted-foreground">Votre paiement est en cours de vérification. Vos spots seront débloqués dès sa validation, généralement sous 24 h.</p>
-            <Link to="/compte" className="btn-primary mt-6">Mon espace</Link>
+            <p className="mt-4 text-muted-foreground">{accessGranted ? "Votre carte est débloquée. Le paiement reste en cours de vérification ; l’accès pourra être retiré si le règlement n’est pas reçu." : "Votre paiement est en cours de vérification. Vos spots seront débloqués dès sa validation."}</p>
+            <Link to={accessGranted ? "/carte" : "/compte"} className="btn-primary mt-6">{accessGranted ? "Ma carte" : "Mon espace"}</Link>
           </div>
         ) : !order ? (
           <>
@@ -166,7 +174,8 @@ function Paiement() {
             <p className="text-muted-foreground">Réglez {formatPrice(order.amount)} via PayPal, puis revenez confirmer votre paiement ici.</p>
             <a href={paypalUrl || undefined} target="_blank" rel="noreferrer" className="btn-primary w-full">Payer avec PayPal</a>
             <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="N° de transaction PayPal (facultatif)" className="w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
-            <button onClick={confirm} className="btn-outline w-full">J'ai payé</button>
+            <Button onClick={confirm} disabled={confirming} variant="outline" className="btn-outline h-auto w-full">{confirming ? "Confirmation…" : "J'ai payé"}</Button>
+            {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
           </div>
         ) : (
           <div className="mt-10 space-y-6">
@@ -177,7 +186,8 @@ function Paiement() {
               <button onClick={() => navigator.clipboard.writeText(SOL_ADDRESS)} className="mt-3 text-xs underline">Copier</button>
             </div>
             <input required value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Signature de la transaction" className="w-full border-b border-input bg-transparent py-2 font-mono text-sm outline-none focus:border-gold" />
-            <button onClick={confirm} disabled={ref.trim().length < 20} className="btn-primary w-full disabled:opacity-50">Envoyer pour validation</button>
+            <Button onClick={confirm} disabled={confirming || ref.trim().length < 20} className="btn-primary h-auto w-full">{confirming ? "Envoi…" : "Envoyer pour validation"}</Button>
+            {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
           </div>
         )}
         </>)}
