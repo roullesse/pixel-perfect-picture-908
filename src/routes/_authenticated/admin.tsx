@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
+import { GiftPanel } from "@/components/GiftPanel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => {
@@ -26,6 +27,7 @@ type Row = { id: string; email: string; postal_code: string | null; created_at: 
 
 function Admin() {
   const [users, setUsers] = useState<Row[]>([]);
+  const [selected, setSelected] = useState<Row | null>(null);
   useEffect(() => {
     supabase.from("profiles").select("id,email,postal_code,created_at").order("created_at", { ascending: false })
       .then(({ data }) => setUsers(data ?? []));
@@ -39,11 +41,12 @@ function Admin() {
         <p className="mt-3 text-muted-foreground">{users.length} compte(s)</p>
         <div className="gold-rule mt-8" />
         <div className="mt-8 flex flex-wrap gap-4"><Link to="/admin/spots" className="btn-primary">Gérer les spots</Link><Link to="/admin/paiements" className="btn-primary">Valider les paiements</Link></div>
+        {selected && <GiftPanel key={selected.id} userId={selected.id} email={selected.email} onClose={() => setSelected(null)} />}
         <div className="mt-10 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border">
-                {["E-mail", "Code postal", "Inscription"].map((h) => <th key={h} className="eyebrow py-3 pr-6 font-normal">{h}</th>)}
+                {["E-mail", "Code postal", "Inscription", ""].map((h) => <th key={h} className="eyebrow py-3 pr-6 font-normal">{h}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -52,12 +55,13 @@ function Admin() {
                   <td className="py-4 pr-6">{u.email}</td>
                   <td className="py-4 pr-6">{u.postal_code || "—"}</td>
                   <td className="py-4 pr-6">{new Date(u.created_at).toLocaleDateString("fr-FR")}</td>
+                  <td className="py-4"><button onClick={() => setSelected(u)} className="underline">Offrir</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-10 text-sm text-muted-foreground">Cartes, paiements, codes promo et statistiques arrivent aux prochaines étapes.</p>
+        <p className="mt-10 text-sm text-muted-foreground">Cliquez « Offrir » sur un membre pour lui débloquer gratuitement une carte ou un abonnement.</p>
       </section>
     </PageShell>
   );
