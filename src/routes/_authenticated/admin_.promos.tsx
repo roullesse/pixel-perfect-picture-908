@@ -50,8 +50,8 @@ function AdminPromos() {
     e.preventDefault();
     const code = f.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
     const pct = parseInt(f.percent, 10);
-    if (code.length < 3) return toast.error("Le code doit faire au moins 3 caractères (lettres ou chiffres).");
-    if (!(pct >= 1 && pct <= 100)) return toast.error("La remise doit être entre 1 et 100 %.");
+    if (code.length < 3) { toast.error("Le code doit faire au moins 3 caractères (lettres ou chiffres)."); return; }
+    if (!(pct >= 1 && pct <= 100)) { toast.error("La remise doit être entre 1 et 100 %."); return; }
     setBusy(true);
     const { error } = await supabase.from("coupons").insert({
       code, partner: f.partner.trim() || null, percent_off: pct,
@@ -59,7 +59,7 @@ function AdminPromos() {
       expires_at: f.expires ? new Date(f.expires + "T23:59:59").toISOString() : null,
     });
     setBusy(false);
-    if (error) return toast.error(error.code === "23505" ? "Ce code existe déjà." : "Erreur : " + error.message);
+    if (error) { toast.error(error.code === "23505" ? "Ce code existe déjà." : "Erreur : " + error.message); return; }
     toast.success(`Code ${code} créé`);
     setF(EMPTY);
     load();

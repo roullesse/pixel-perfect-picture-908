@@ -77,7 +77,7 @@ function Paiement() {
       _kind: produit === "subscription" ? "subscription" : "territory",
       _territory_id: (produit === "subscription" ? null : territory) as string,
       _method: method,
-      _promo: promo.trim(),
+      _promo: promoPct ? promo.trim() : "",
     });
     if (error) { setErr(error.message); return; }
     const { data: o } = await supabase.from("orders").select("amount").eq("id", data as string).single();
