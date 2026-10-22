@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      ambassador_codes: {
+        Row: {
+          active: boolean
+          ambassador_email: string | null
+          ambassador_name: string | null
+          clicks: number
+          code: string
+          commission_pct: number
+          created_at: string
+          discount_type: string
+          discount_value: number
+          expires_at: string | null
+          id: string
+          max_uses: number | null
+        }
+        Insert: {
+          active?: boolean
+          ambassador_email?: string | null
+          ambassador_name?: string | null
+          clicks?: number
+          code: string
+          commission_pct?: number
+          created_at?: string
+          discount_type?: string
+          discount_value: number
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+        }
+        Update: {
+          active?: boolean
+          ambassador_email?: string | null
+          ambassador_name?: string | null
+          clicks?: number
+          code?: string
+          commission_pct?: number
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+        }
+        Relationships: []
+      }
       coupons: {
         Row: {
           active: boolean
@@ -52,7 +97,13 @@ export type Database = {
       }
       orders: {
         Row: {
+          ambassador_code_id: string | null
+          ambassador_email: string | null
+          ambassador_name: string | null
           amount: number
+          base_amount: number | null
+          commission: number
+          commission_paid_at: string | null
           coupon_id: string | null
           created_at: string
           discount: number
@@ -68,7 +119,13 @@ export type Database = {
           validated_at: string | null
         }
         Insert: {
+          ambassador_code_id?: string | null
+          ambassador_email?: string | null
+          ambassador_name?: string | null
           amount: number
+          base_amount?: number | null
+          commission?: number
+          commission_paid_at?: string | null
           coupon_id?: string | null
           created_at?: string
           discount?: number
@@ -84,7 +141,13 @@ export type Database = {
           validated_at?: string | null
         }
         Update: {
+          ambassador_code_id?: string | null
+          ambassador_email?: string | null
+          ambassador_name?: string | null
           amount?: number
+          base_amount?: number | null
+          commission?: number
+          commission_paid_at?: string | null
           coupon_id?: string | null
           created_at?: string
           discount?: number
@@ -100,6 +163,13 @@ export type Database = {
           validated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_ambassador_code_id_fkey"
+            columns: ["ambassador_code_id"]
+            isOneToOne: false
+            referencedRelation: "ambassador_codes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_coupon_id_fkey"
             columns: ["coupon_id"]
@@ -406,6 +476,80 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_commission_paid: {
+        Args: { _ambassador_key: string }
+        Returns: number
+      }
+      promo_apply: {
+        Args: {
+          _amount: number
+          _commission_pct: number
+          _type: string
+          _value: number
+        }
+        Returns: {
+          commission: number
+          discount: number
+          final_amount: number
+        }[]
+      }
+      promo_click: { Args: { _code: string }; Returns: undefined }
+      promo_lookup: {
+        Args: { _code: string }
+        Returns: {
+          code: string
+          discount_type: string
+          discount_value: number
+        }[]
+      }
+      promo_sales: {
+        Args: never
+        Returns: {
+          ambassador_code_id: string
+          ambassador_email: string
+          ambassador_key: string
+          ambassador_name: string
+          amount: number
+          base_amount: number
+          buyer_email: string
+          commission: number
+          commission_paid_at: string
+          created_at: string
+          discount: number
+          id: string
+          kind: string
+          method: string
+          promo_code: string
+          status: string
+          territory: string
+        }[]
+      }
+      promo_stats: {
+        Args: never
+        Returns: {
+          active: boolean
+          ambassador_email: string
+          ambassador_name: string
+          buyers: number
+          clicks: number
+          code: string
+          commission_due: number
+          commission_paid: number
+          commission_pct: number
+          created_at: string
+          discount_type: string
+          discount_value: number
+          discounts: number
+          expires_at: string
+          id: string
+          max_uses: number
+          revenue: number
+          sales_paid: number
+          sales_pending: number
+          uses: number
+        }[]
+      }
+      promo_valid_id: { Args: { _code: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"

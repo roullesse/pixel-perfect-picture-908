@@ -43,6 +43,13 @@
       "when": 1792703450081,
       "tag": "0005_coupons_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792704000121,
+      "tag": "0006_ambassador_codes",
+      "breakpoints": true
     }
   ]
 }

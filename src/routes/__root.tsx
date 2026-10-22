@@ -126,7 +126,7 @@ function RootComponent() {
     const k = "urbex_click_" + code.toUpperCase();
     if (!sessionStorage.getItem(k)) {
       sessionStorage.setItem(k, "1");
-      supabase.rpc("coupon_click", { _code: code }).then(() => {});
+      supabase.rpc("promo_click", { _code: code }).then(() => {});
     }
   }, []);
 
