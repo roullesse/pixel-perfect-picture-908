@@ -28,7 +28,8 @@ const STATUS_FROM_TEXT: Record<string, Spot["status"]> = {
 export function parseSpotsCsv(text: string) {
   const lines = text.replace(/\r/g, "").split("\n").filter((l) => l.trim());
   if (lines.length < 2) return [];
-  const sep = lines[0].includes(";") ? ";" : ",";
+  const first = lines[0] ?? "";
+  const sep = first.includes(";") ? ";" : ",";
   const split = (line: string) => {
     const out: string[] = []; let cur = ""; let q = false;
     for (const ch of line) {
@@ -39,7 +40,7 @@ export function parseSpotsCsv(text: string) {
     out.push(cur);
     return out.map((s) => s.trim());
   };
-  const head = split(lines[0]).map((h) => h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  const head = split(first).map((h) => h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
   const idx = (k: string) => head.indexOf(k);
   return lines.slice(1).map((l) => {
     const c = split(l);
