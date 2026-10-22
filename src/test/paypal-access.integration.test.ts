@@ -2,12 +2,12 @@ import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const sessionPath = process.env.PAYPAL_TEST_SESSION_FILE;
+const sessionPath = process.env['PAYPAL_TEST_SESSION_FILE'];
 describe.skipIf(!sessionPath)("PayPal declared access (authenticated database integration)", () => {
   it("grants a pending PayPal card once, preserves admin revocation, and leaves SOL pending", async () => {
     if (!sessionPath) throw new Error("Test session required");
     const { session } = JSON.parse(readFileSync(sessionPath, "utf8"));
-    const client = createClient(process.env.VITE_SUPABASE_URL ?? "", process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "", {
+    const client = createClient(process.env['VITE_SUPABASE_URL'] ?? "", process.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ?? "", {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
