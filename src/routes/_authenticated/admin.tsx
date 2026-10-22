@@ -40,7 +40,7 @@ function Admin() {
         <h1 className="mt-4 text-5xl">Membres</h1>
         <p className="mt-3 text-muted-foreground">{users.length} compte(s)</p>
         <div className="gold-rule mt-8" />
-        <div className="mt-8 flex flex-wrap gap-4"><Link to="/admin/spots" className="btn-primary">Gérer les spots</Link><Link to="/admin/paiements" className="btn-primary">Valider les paiements</Link></div>
+        <div className="mt-8 flex flex-wrap gap-4"><Link to="/admin/spots" className="btn-primary">Gérer les spots</Link><Link to="/admin/paiements" className="btn-primary">Valider les paiements</Link><Link to="/admin/promos" className="btn-primary">Codes promo</Link></div>
         {selected && <GiftPanel key={selected.id} userId={selected.id} email={selected.email} onClose={() => setSelected(null)} />}
         <div className="mt-10 overflow-x-auto">
           <table className="w-full text-left text-sm">

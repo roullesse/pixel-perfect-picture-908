@@ -42,6 +42,14 @@ function Paiement() {
   const [ref, setRef] = useState("");
   const [sent, setSent] = useState(false);
   const [solRate, setSolRate] = useState<number | null>(null);
+  const [promo, setPromo] = useState("");
+  const [promoPct, setPromoPct] = useState<number | null>(null);
+  const [promoMsg, setPromoMsg] = useState<string | null>(null);
+  const applyPromo = async () => {
+    const { data } = await supabase.rpc("check_promo", { _code: promo });
+    if (data) { setPromoPct(data as number); setPromoMsg(`Code appliqué : −${data} %`); }
+    else { setPromoPct(null); setPromoMsg("Code invalide ou expiré."); }
+  };
 
   useEffect(() => {
     if (territoire) setTerritory(territoire);
@@ -62,9 +70,11 @@ function Paiement() {
       _kind: produit === "subscription" ? "subscription" : "territory",
       _territory_id: (produit === "subscription" ? null : territory) as string,
       _method: method,
+      _promo: promo.trim(),
     });
     if (error) { setErr(error.message); return; }
-    setOrder({ id: data as string, amount: PRICE[produit], method });
+    const { data: o } = await supabase.from("orders").select("amount").eq("id", data as string).single();
+    setOrder({ id: data as string, amount: Number(o?.amount ?? PRICE[produit]), method });
   };
 
   const confirm = async () => {
@@ -76,7 +86,7 @@ function Paiement() {
   const selectedName = territories.find((t) => t.id === territory)?.name;
   const itemName = `UrbexMaps - ${LABEL[produit]}${territory ? " " + (territories.find((t) => t.id === territory)?.name ?? "") : ""}`;
   const paypalUrl = order && `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(PAYPAL_EMAIL)}&item_name=${encodeURIComponent(itemName)}&amount=${order.amount.toFixed(2)}&currency_code=EUR&invoice=${order.id}&no_shipping=1`;
-  const solAmount = solRate ? (PRICE[produit] / solRate).toFixed(4) : null;
+  const solAmount = solRate ? ((order?.amount ?? PRICE[produit]) / solRate).toFixed(4) : null;
 
   return (
     <PageShell>
@@ -122,6 +132,15 @@ function Paiement() {
             {produit === "subscription" && (
               <p className="mt-10 text-sm text-muted-foreground">Le rayon de 50 km est calculé à partir du code postal enregistré dans <Link to="/compte" className="underline">votre espace</Link>.</p>
             )}
+            <div className="mt-10">
+              <span className="eyebrow">Code promo</span>
+              <div className="mt-2 flex gap-3">
+                <input value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoPct(null); setPromoMsg(null); }} placeholder="Facultatif"
+                  className="min-h-12 flex-1 border-b border-input bg-transparent py-2 font-serif text-xl uppercase outline-none" />
+                <button type="button" onClick={applyPromo} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
+              </div>
+              {promoMsg && <p className={`mt-2 text-sm ${promoPct ? "text-gold" : "text-destructive"}`}>{promoMsg}{promoPct ? ` — vous payez ${formatPrice(PRICE[produit] * (1 - promoPct / 100))}` : ""}</p>}
+            </div>
             <p className="eyebrow mt-12">Moyen de paiement</p>
             <div className="mt-4 flex flex-col gap-3">
               {PAYMENT_METHODS.map((m) => (

@@ -29,6 +29,13 @@
       "when": 1792701706434,
       "tag": "0003_admin_gifts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792702684683,
+      "tag": "0004_promo_codes",
+      "breakpoints": true
     }
   ]
 }

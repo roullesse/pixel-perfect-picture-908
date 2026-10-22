@@ -18,10 +18,12 @@ export type Database = {
         Row: {
           amount: number
           created_at: string
+          discount: number
           id: string
           kind: string
           method: string
           postal_code: string | null
+          promo_code: string | null
           reference: string | null
           status: string
           territory_id: string | null
@@ -31,10 +33,12 @@ export type Database = {
         Insert: {
           amount: number
           created_at?: string
+          discount?: number
           id?: string
           kind: string
           method: string
           postal_code?: string | null
+          promo_code?: string | null
           reference?: string | null
           status?: string
           territory_id?: string | null
@@ -44,10 +48,12 @@ export type Database = {
         Update: {
           amount?: number
           created_at?: string
+          discount?: number
           id?: string
           kind?: string
           method?: string
           postal_code?: string | null
+          promo_code?: string | null
           reference?: string | null
           status?: string
           territory_id?: string | null
@@ -88,6 +94,39 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           postal_code?: string | null
+        }
+        Relationships: []
+      }
+      promo_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          label: string | null
+          max_uses: number | null
+          percent_off: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          label?: string | null
+          max_uses?: number | null
+          percent_off: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          label?: string | null
+          max_uses?: number | null
+          percent_off?: number
         }
         Relationships: []
       }
@@ -274,10 +313,21 @@ export type Database = {
         }
         Returns: boolean
       }
-      create_order: {
-        Args: { _kind: string; _method: string; _territory_id: string }
-        Returns: string
-      }
+      check_promo: { Args: { _code: string }; Returns: number }
+      create_order:
+        | {
+            Args: { _kind: string; _method: string; _territory_id: string }
+            Returns: string
+          }
+        | {
+            Args: {
+              _kind: string
+              _method: string
+              _promo: string
+              _territory_id: string
+            }
+            Returns: string
+          }
       gift_subscription: {
         Args: { _months: number; _user_id: string }
         Returns: undefined
