@@ -60,7 +60,7 @@ function AdminPaiements() {
         <div className="gold-rule mt-8" />
         <div className="mt-8 flex flex-wrap gap-3">
           {[["pending", "En attente"], ["paid", "Validés"], ["rejected", "Refusés"], ["all", "Tous"]].map(([k, v]) => (
-            <button key={k} onClick={() => setFilter(k)} className={filter === k ? "btn-primary" : "btn-outline"}>{v}</button>
+            <button key={k} onClick={() => setFilter(k ?? "pending")} className={filter === k ? "btn-primary" : "btn-outline"}>{v}</button>
           ))}
         </div>
         {msg && <p className="mt-6 text-sm text-gold">{msg}</p>}

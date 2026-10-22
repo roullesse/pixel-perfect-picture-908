@@ -10,7 +10,7 @@ const PRICE: Record<Produit, number> = { subscription: 5.5, region: 15, departem
 
 export const Route = createFileRoute("/_authenticated/paiement")({
   validateSearch: (s: Record<string, unknown>): { produit: Produit } => ({
-    produit: (["subscription", "region", "departement", "pays"].includes(String(s.produit)) ? s.produit : "subscription") as Produit,
+    produit: (["subscription", "region", "departement", "pays"].includes(String(s["produit"])) ? s["produit"] : "subscription") as Produit,
   }),
   head: () => ({
     meta: [
