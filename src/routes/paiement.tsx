@@ -45,11 +45,17 @@ function Paiement() {
   const [promo, setPromo] = useState("");
   const [promoPct, setPromoPct] = useState<number | null>(null);
   const [promoMsg, setPromoMsg] = useState<string | null>(null);
-  const applyPromo = async () => {
-    const { data } = await supabase.rpc("check_promo", { _code: promo });
-    if (data) { setPromoPct(data as number); setPromoMsg(`Code appliqué : −${data} %`); }
+  const applyPromo = async (code = promo) => {
+    if (!code.trim()) return;
+    const { data, error } = await supabase.rpc("coupon_discount", { _code: code });
+    if (!error && data) { setPromoPct(data as number); setPromoMsg(`Code appliqué : −${data} %`); storeCoupon(code); }
     else { setPromoPct(null); setPromoMsg("Code invalide ou expiré."); }
   };
+  useEffect(() => {
+    const c = getStoredCoupon();
+    if (c) { setPromo(c); applyPromo(c); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (territoire) setTerritory(territoire);

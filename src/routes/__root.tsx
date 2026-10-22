@@ -13,6 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { storeCoupon } from "@/lib/coupon";
 
 function NotFoundComponent() {
   return (
@@ -117,6 +119,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("code");
+    if (!code) return;
+    storeCoupon(code);
+    const k = "urbex_click_" + code.toUpperCase();
+    if (!sessionStorage.getItem(k)) {
+      sessionStorage.setItem(k, "1");
+      supabase.rpc("coupon_click", { _code: code }).then(() => {});
+    }
+  }, []);
+
 
   return (
     <QueryClientProvider client={queryClient}>
