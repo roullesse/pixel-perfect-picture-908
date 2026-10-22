@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { getStoredCoupon, storeCoupon } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 import { useAuth } from "@/hooks/use-auth";
@@ -143,7 +144,7 @@ function Paiement() {
               <div className="mt-2 flex gap-3">
                 <input value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoPct(null); setPromoMsg(null); }} placeholder="Facultatif"
                   className="min-h-12 flex-1 border-b border-input bg-transparent py-2 font-serif text-xl uppercase outline-none" />
-                <button type="button" onClick={applyPromo} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
+                <button type="button" onClick={() => applyPromo()} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
               </div>
               {promoMsg && <p className={`mt-2 text-sm ${promoPct ? "text-gold" : "text-destructive"}`}>{promoMsg}{promoPct ? ` — vous payez ${formatPrice(PRICE[produit] * (1 - promoPct / 100))}` : ""}</p>}
             </div>
