@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
+import { useAuth } from "@/hooks/use-auth";
 
 const nav = [
   { to: "/tarifs", label: "Tarifs" },
@@ -9,6 +10,7 @@ const nav = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
   return (
     <header className="border-b border-border bg-background/90 backdrop-blur sticky top-0 z-40">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
@@ -22,7 +24,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Link to="/tarifs" className="btn-primary hidden md:inline-flex">Accéder</Link>
+        {user ? <Link to="/compte" className="btn-primary hidden md:inline-flex">Mon espace</Link> : <Link to="/auth" className="btn-primary hidden md:inline-flex">Connexion</Link>}
         <button className="md:hidden text-xs uppercase tracking-[0.2em]" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? "Fermer" : "Menu"}
         </button>
@@ -32,6 +34,7 @@ export function SiteHeader() {
           {nav.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="text-xs uppercase tracking-[0.2em]">{n.label}</Link>
           ))}
+          <Link to={user ? "/compte" : "/auth"} onClick={() => setOpen(false)} className="text-xs uppercase tracking-[0.2em] text-gold">{user ? "Mon espace" : "Connexion"}</Link>
         </nav>
       )}
     </header>
