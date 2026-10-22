@@ -22,7 +22,7 @@ import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCarteRouteImport } from './routes/_authenticated/carte'
 import { Route as AuthenticatedCompteRouteImport } from './routes/_authenticated/compte'
-import { Route as AuthenticatedAdminSpotsRouteImport } from './routes/_authenticated/admin.spots'
+import { Route as AuthenticatedAdminSpotsRouteImport } from './routes/_authenticated/admin_.spots'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -89,9 +89,9 @@ const AuthenticatedCompteRoute = AuthenticatedCompteRouteImport.update({
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminSpotsRoute = AuthenticatedAdminSpotsRouteImport.update({
-  id: '/spots',
-  path: '/spots',
-  getParentRoute: () => AuthenticatedAdminRoute,
+  id: '/admin_/spots',
+  path: '/admin/spots',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -104,7 +104,7 @@ export interface FileRoutesByFullPath {
   '/mentions-legales': typeof MentionsLegalesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/admin': typeof AuthenticatedAdminRoute
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
   '/admin/spots': typeof AuthenticatedAdminSpotsRoute
@@ -119,7 +119,7 @@ export interface FileRoutesByTo {
   '/mentions-legales': typeof MentionsLegalesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/admin': typeof AuthenticatedAdminRoute
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
   '/admin/spots': typeof AuthenticatedAdminSpotsRoute
@@ -136,10 +136,10 @@ export interface FileRoutesById {
   '/mentions-legales': typeof MentionsLegalesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/carte': typeof AuthenticatedCarteRoute
   '/_authenticated/compte': typeof AuthenticatedCompteRoute
-  '/_authenticated/admin/spots': typeof AuthenticatedAdminSpotsRoute
+  '/_authenticated/admin_/spots': typeof AuthenticatedAdminSpotsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -187,7 +187,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/carte'
     | '/_authenticated/compte'
-    | '/_authenticated/admin/spots'
+    | '/_authenticated/admin_/spots'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -296,37 +296,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin/spots': {
-      id: '/_authenticated/admin/spots'
-      path: '/spots'
+    '/_authenticated/admin_/spots': {
+      id: '/_authenticated/admin_/spots'
+      path: '/admin/spots'
       fullPath: '/admin/spots'
       preLoaderRoute: typeof AuthenticatedAdminSpotsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
-interface AuthenticatedAdminRouteChildren {
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedCarteRoute: typeof AuthenticatedCarteRoute
+  AuthenticatedCompteRoute: typeof AuthenticatedCompteRoute
   AuthenticatedAdminSpotsRoute: typeof AuthenticatedAdminSpotsRoute
 }
 
-const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
-  AuthenticatedAdminSpotsRoute: AuthenticatedAdminSpotsRoute,
-}
-
-const AuthenticatedAdminRouteWithChildren =
-  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
-
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
-  AuthenticatedCarteRoute: typeof AuthenticatedCarteRoute
-  AuthenticatedCompteRoute: typeof AuthenticatedCompteRoute
-}
-
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCarteRoute: AuthenticatedCarteRoute,
   AuthenticatedCompteRoute: AuthenticatedCompteRoute,
+  AuthenticatedAdminSpotsRoute: AuthenticatedAdminSpotsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
