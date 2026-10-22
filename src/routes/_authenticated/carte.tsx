@@ -25,7 +25,16 @@ function Carte() {
   const [spots, setSpots] = useState<Spot[] | null>(null);
   const [sel, setSel] = useState<Spot | null>(null);
   useEffect(() => {
-    supabase.from("spots").select("*").then(({ data }) => setSpots((data as Spot[]) ?? []));
+    (async () => {
+      const all: Spot[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from("spots").select("*").order("id").range(from, from + 999);
+        if (error || !data) break;
+        all.push(...(data as Spot[]));
+        if (data.length < 1000) break;
+      }
+      setSpots(all);
+    })();
   }, []);
   const onSelect = useCallback((s: Spot) => setSel(s), []);
 
