@@ -50,6 +50,13 @@
       "when": 1792704000121,
       "tag": "0006_ambassador_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792709312820,
+      "tag": "0007_paypal_declared_territory_access",
+      "breakpoints": true
     }
   ]
 }
