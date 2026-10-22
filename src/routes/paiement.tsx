@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
+import { useAuth } from "@/hooks/use-auth";
+import hero from "@/assets/hero.jpg";
+import sanatorium from "@/assets/sanatorium.jpg";
 import { PAYMENT_METHODS, PAYPAL_EMAIL, SOL_ADDRESS, formatPrice } from "@/lib/products";
 
 type Produit = "subscription" | "region" | "departement" | "pays";
@@ -9,8 +12,9 @@ const LABEL: Record<Produit, string> = { subscription: "Abonnement local", regio
 const PRICE: Record<Produit, number> = { subscription: 5.5, region: 15, departement: 25, pays: 35 };
 
 export const Route = createFileRoute("/paiement")({
-  validateSearch: (s: Record<string, unknown>): { produit: Produit } => ({
+  validateSearch: (s: Record<string, unknown>): { produit: Produit; territoire?: string } => ({
     produit: (["subscription", "region", "departement", "pays"].includes(String(s["produit"])) ? s["produit"] : "subscription") as Produit,
+    territoire: typeof s["territoire"] === "string" ? s["territoire"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -29,9 +33,10 @@ export const Route = createFileRoute("/paiement")({
 type Order = { id: string; amount: number; method: string };
 
 function Paiement() {
-  const { produit } = Route.useSearch();
+  const { produit, territoire } = Route.useSearch();
+  const { user, loading } = useAuth();
   const [territories, setTerritories] = useState<{ id: string; name: string }[]>([]);
-  const [territory, setTerritory] = useState("");
+  const [territory, setTerritory] = useState(territoire ?? "");
   const [order, setOrder] = useState<Order | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [ref, setRef] = useState("");
@@ -39,10 +44,11 @@ function Paiement() {
   const [solRate, setSolRate] = useState<number | null>(null);
 
   useEffect(() => {
+    if (territoire) setTerritory(territoire);
     if (produit === "subscription") return;
     supabase.from("territories").select("id,name").eq("kind", produit).eq("active", true).order("name")
       .then(({ data }) => setTerritories(data ?? []));
-  }, [produit]);
+  }, [produit, territoire]);
 
   useEffect(() => {
     fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=eur")
@@ -67,17 +73,33 @@ function Paiement() {
     setSent(true);
   };
 
+  const selectedName = territories.find((t) => t.id === territory)?.name;
   const itemName = `UrbexMaps - ${LABEL[produit]}${territory ? " " + (territories.find((t) => t.id === territory)?.name ?? "") : ""}`;
   const paypalUrl = order && `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(PAYPAL_EMAIL)}&item_name=${encodeURIComponent(itemName)}&amount=${order.amount.toFixed(2)}&currency_code=EUR&invoice=${order.id}&no_shipping=1`;
   const solAmount = solRate ? (PRICE[produit] / solRate).toFixed(4) : null;
 
   return (
     <PageShell>
-      <section className="mx-auto max-w-2xl px-6 py-24">
+      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 md:grid-cols-[1fr_1.1fr] md:gap-16 md:px-6 md:py-20">
+        <div>
+          <img src={produit === "subscription" ? sanatorium : hero} alt="" className="aspect-[16/10] w-full object-cover md:aspect-[4/5]" />
+          <ul className="mt-6 hidden space-y-3 text-sm md:block">
+            {["Accès immédiat par carte bancaire", "Paiement 100 % sécurisé", "Spots vérifiés et mis à jour", "Service client réactif"].map((x) => <li key={x} className="flex gap-3"><span className="text-gold">✓</span>{x}</li>)}
+          </ul>
+        </div>
+        <div>
         <p className="eyebrow">Paiement sécurisé</p>
-        <h1 className="mt-4 text-5xl">{LABEL[produit]}</h1>
-        <p className="mt-4 font-serif text-4xl">{formatPrice(PRICE[produit])}{produit === "subscription" && <span className="text-lg text-muted-foreground"> / mois</span>}</p>
-        <div className="gold-rule mt-8" />
+        <h1 className="mt-3 text-4xl md:text-5xl">{LABEL[produit]}{selectedName ? ` — ${selectedName}` : ""}</h1>
+        <p className="mt-4 font-serif text-4xl">{formatPrice(PRICE[produit])}{produit === "subscription" ? <span className="text-lg text-muted-foreground"> / mois</span> : <span className="text-lg text-muted-foreground"> · à vie</span>}</p>
+        <div className="gold-rule mt-6" />
+        {!loading && !user ? (
+          <div className="mt-8 border border-border bg-card p-6">
+            <p className="font-serif text-2xl">Une dernière étape</p>
+            <p className="mt-2 text-sm text-muted-foreground">Connectez-vous ou créez votre compte pour que vos spots soient rattachés à votre espace.</p>
+            <Link to="/auth" search={{ redirect: typeof window !== "undefined" ? window.location.pathname + window.location.search : "/paiement" }} className="btn-primary mt-5 w-full">Continuer</Link>
+          </div>
+        ) : null}
+        {user && (<>
 
         {sent ? (
           <div className="mt-10 border border-gold bg-card p-8 text-center">
@@ -104,7 +126,7 @@ function Paiement() {
             <div className="mt-4 flex flex-col gap-3">
               {PAYMENT_METHODS.map((m) => (
                 <button key={m.id} disabled={m.id === "stripe"} onClick={() => start(m.id)}
-                  className="flex items-center justify-between border border-border bg-card px-6 py-5 text-left transition hover:border-gold disabled:opacity-50 disabled:hover:border-border">
+                  className="flex min-h-16 items-center justify-between border border-border bg-card px-5 py-4 text-left transition hover:border-gold disabled:opacity-50 disabled:hover:border-border">
                   <span className="font-serif text-xl">{m.label}</span>
                   <span className="eyebrow">{m.id === "stripe" ? "Bientôt" : "Choisir"}</span>
                 </button>
@@ -131,6 +153,8 @@ function Paiement() {
             <button onClick={confirm} disabled={ref.trim().length < 20} className="btn-primary w-full disabled:opacity-50">Envoyer pour validation</button>
           </div>
         )}
+        </>)}
+        </div>
       </section>
     </PageShell>
   );
