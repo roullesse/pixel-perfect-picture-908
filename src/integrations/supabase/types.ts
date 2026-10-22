@@ -97,6 +97,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          access_granted_at: string | null
           ambassador_code_id: string | null
           ambassador_email: string | null
           ambassador_name: string | null
@@ -119,6 +120,7 @@ export type Database = {
           validated_at: string | null
         }
         Insert: {
+          access_granted_at?: string | null
           ambassador_code_id?: string | null
           ambassador_email?: string | null
           ambassador_name?: string | null
@@ -141,6 +143,7 @@ export type Database = {
           validated_at?: string | null
         }
         Update: {
+          access_granted_at?: string | null
           ambassador_code_id?: string | null
           ambassador_email?: string | null
           ambassador_name?: string | null
@@ -252,6 +255,7 @@ export type Database = {
           created_at: string
           id: string
           method: string | null
+          order_id: string | null
           status: string
           territory_id: string
           user_id: string
@@ -261,6 +265,7 @@ export type Database = {
           created_at?: string
           id?: string
           method?: string | null
+          order_id?: string | null
           status?: string
           territory_id: string
           user_id: string
@@ -270,11 +275,19 @@ export type Database = {
           created_at?: string
           id?: string
           method?: string | null
+          order_id?: string | null
           status?: string
           territory_id?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "purchases_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchases_territory_id_fkey"
             columns: ["territory_id"]

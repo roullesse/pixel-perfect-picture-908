@@ -1,4 +1,5 @@
 # UrbexMaps roadmap
+- [ ] Cartes PayPal : accès immédiat à la déclaration du client, paiement toujours à vérifier, retrait admin et tests.
 - [x] SEO : métadonnées par page, schémas, sitemap/robots, contenu fidèle, images et préparation blog ; vérifier en aperçu.
 - [x] Ajouter une option de lien personnel ambassadeur, puis livrer une nouvelle archive du code source complet.
 - [x] Publier les améliorations SEO et les liens ambassadeurs sur urbexmaps.online.
