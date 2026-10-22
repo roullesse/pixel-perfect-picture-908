@@ -19,7 +19,7 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 md:px-6 md:py-4">
         <Link to="/" className="shrink-0 font-serif text-2xl tracking-wide">
           Urbex<span className="italic text-gold">Maps</span>
@@ -41,7 +41,7 @@ export function SiteHeader() {
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={open}
           >
-            <span className={`h-px w-6 bg-foreground transition ${open ? "translate-y-[3.5px] rotate-45" : ""}`} />
+            <span className={`h-px w-6 bg-foreground transition ${open ? "translate-y-[3.5px] rotate-45 origin-center" : ""}`} />
             <span className={`h-px w-6 bg-foreground transition ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
           </button>
         </div>
