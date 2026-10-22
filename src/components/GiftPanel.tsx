@@ -34,13 +34,13 @@ export function GiftPanel({ userId, email, onClose }: { userId: string; email: s
     setBusy(true);
     const { error } = await supabase.from("purchases").insert({ user_id: userId, territory_id: t.id, amount: 0, method: "offert" });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Carte « ${t.name} » offerte à ${email}`);
     load();
   }
   async function revoke(id: string) {
     const { error } = await supabase.from("purchases").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Accès retiré");
     load();
   }
@@ -48,7 +48,7 @@ export function GiftPanel({ userId, email, onClose }: { userId: string; email: s
     setBusy(true);
     const { error } = await supabase.rpc("gift_subscription", { _user_id: userId, _months: months });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`${months} mois d'abonnement local offert(s)`);
   }
 
