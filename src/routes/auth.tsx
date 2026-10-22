@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { PageShell } from "@/components/SiteLayout";
@@ -27,6 +27,10 @@ function AuthPage() {
   const navigate = useNavigate();
   const { redirect: back } = Route.useSearch();
   const goBack = () => { if (back) window.location.assign(back); else navigate({ to: "/compte" }); };
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => { if (data.user) goBack(); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
