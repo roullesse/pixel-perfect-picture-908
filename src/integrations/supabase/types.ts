@@ -278,6 +278,10 @@ export type Database = {
         Args: { _kind: string; _method: string; _territory_id: string }
         Returns: string
       }
+      gift_subscription: {
+        Args: { _months: number; _user_id: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
