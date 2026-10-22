@@ -22,6 +22,8 @@ import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCarteRouteImport } from './routes/_authenticated/carte'
 import { Route as AuthenticatedCompteRouteImport } from './routes/_authenticated/compte'
+import { Route as AuthenticatedPaiementRouteImport } from './routes/_authenticated/paiement'
+import { Route as AuthenticatedAdminPaiementsRouteImport } from './routes/_authenticated/admin_.paiements'
 import { Route as AuthenticatedAdminSpotsRouteImport } from './routes/_authenticated/admin_.spots'
 
 const IndexRoute = IndexRouteImport.update({
@@ -88,6 +90,17 @@ const AuthenticatedCompteRoute = AuthenticatedCompteRouteImport.update({
   path: '/compte',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPaiementRoute = AuthenticatedPaiementRouteImport.update({
+  id: '/paiement',
+  path: '/paiement',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminPaiementsRoute =
+  AuthenticatedAdminPaiementsRouteImport.update({
+    id: '/admin_/paiements',
+    path: '/admin/paiements',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminSpotsRoute = AuthenticatedAdminSpotsRouteImport.update({
   id: '/admin_/spots',
   path: '/admin/spots',
@@ -107,6 +120,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
+  '/paiement': typeof AuthenticatedPaiementRoute
+  '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/spots': typeof AuthenticatedAdminSpotsRoute
 }
 export interface FileRoutesByTo {
@@ -122,6 +137,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
+  '/paiement': typeof AuthenticatedPaiementRoute
+  '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/spots': typeof AuthenticatedAdminSpotsRoute
 }
 export interface FileRoutesById {
@@ -139,6 +156,8 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/carte': typeof AuthenticatedCarteRoute
   '/_authenticated/compte': typeof AuthenticatedCompteRoute
+  '/_authenticated/paiement': typeof AuthenticatedPaiementRoute
+  '/_authenticated/admin_/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/_authenticated/admin_/spots': typeof AuthenticatedAdminSpotsRoute
 }
 export interface FileRouteTypes {
@@ -156,6 +175,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/carte'
     | '/compte'
+    | '/paiement'
+    | '/admin/paiements'
     | '/admin/spots'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -171,6 +192,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/carte'
     | '/compte'
+    | '/paiement'
+    | '/admin/paiements'
     | '/admin/spots'
   id:
     | '__root__'
@@ -187,6 +210,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/carte'
     | '/_authenticated/compte'
+    | '/_authenticated/paiement'
+    | '/_authenticated/admin_/paiements'
     | '/_authenticated/admin_/spots'
   fileRoutesById: FileRoutesById
 }
@@ -296,6 +321,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/paiement': {
+      id: '/_authenticated/paiement'
+      path: '/paiement'
+      fullPath: '/paiement'
+      preLoaderRoute: typeof AuthenticatedPaiementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin_/paiements': {
+      id: '/_authenticated/admin_/paiements'
+      path: '/admin/paiements'
+      fullPath: '/admin/paiements'
+      preLoaderRoute: typeof AuthenticatedAdminPaiementsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/spots': {
       id: '/_authenticated/admin_/spots'
       path: '/admin/spots'
@@ -310,6 +349,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCarteRoute: typeof AuthenticatedCarteRoute
   AuthenticatedCompteRoute: typeof AuthenticatedCompteRoute
+  AuthenticatedPaiementRoute: typeof AuthenticatedPaiementRoute
+  AuthenticatedAdminPaiementsRoute: typeof AuthenticatedAdminPaiementsRoute
   AuthenticatedAdminSpotsRoute: typeof AuthenticatedAdminSpotsRoute
 }
 
@@ -317,6 +358,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCarteRoute: AuthenticatedCarteRoute,
   AuthenticatedCompteRoute: AuthenticatedCompteRoute,
+  AuthenticatedPaiementRoute: AuthenticatedPaiementRoute,
+  AuthenticatedAdminPaiementsRoute: AuthenticatedAdminPaiementsRoute,
   AuthenticatedAdminSpotsRoute: AuthenticatedAdminSpotsRoute,
 }
 

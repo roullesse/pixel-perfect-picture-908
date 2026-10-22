@@ -32,8 +32,7 @@ function Abonnement() {
             <li key={x} className="flex gap-3"><span className="text-gold">—</span>{x}</li>
           ))}
         </ul>
-        <Link to="/tarifs" className="btn-primary mt-12">Souscrire</Link>
-        <p className="mt-4 text-xs text-muted-foreground">Le paiement en ligne sera disponible très prochainement.</p>
+        <Link to="/paiement" search={{ produit: "subscription" }} className="btn-primary mt-12">Souscrire</Link>
       </section>
     </PageShell>
   );

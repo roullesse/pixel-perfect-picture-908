@@ -29,7 +29,7 @@ function Tarifs() {
           <h2 className="mt-4 text-4xl">Abonnement local</h2>
           <p className="mt-4 text-muted-foreground">Rayon de {SUBSCRIPTION.radiusKm} km autour de votre code postal · renouvellement mensuel</p>
           <p className="mt-8 font-serif text-5xl">{formatPrice(SUBSCRIPTION.price)}<span className="text-lg text-muted-foreground"> / mois</span></p>
-          <Link to="/abonnement" className="btn-primary mt-8">S'abonner</Link>
+          <Link to="/paiement" search={{ produit: "subscription" }} className="btn-primary mt-8">S'abonner</Link>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
@@ -39,6 +39,7 @@ function Tarifs() {
               <p className="mt-4 text-sm text-muted-foreground">{p.desc}</p>
               <p className="mt-6 font-serif text-4xl">{formatPrice(p.price)}</p>
               <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">paiement unique</p>
+              <Link to="/paiement" search={{ produit: p.id }} className="btn-outline mt-6">Acquérir</Link>
             </div>
           ))}
         </div>
