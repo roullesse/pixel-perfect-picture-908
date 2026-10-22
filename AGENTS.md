@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Promo codes live in `ambassador_codes`; pricing, discount and commission are computed only in the database (`promo_apply`, `create_order`) — the client mirror in `src/lib/coupon.ts` is display-only, so prices can't be tampered with.
+- Buyers can only change `reference` on their own orders (trigger `orders_guard`), so tracking and commissions stay trustworthy.
+- The spot map uses Leaflet + OpenStreetMap tiles, not Google Maps: the managed Google key only works on Lovable domains, not urbexmaps.online.
