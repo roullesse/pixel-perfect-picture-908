@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { getStoredCoupon, storeCoupon } from "@/lib/coupon";
+import { applyPromo, discountLabel, getStoredCoupon, storeCoupon, type DiscountType } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
 import { useAuth } from "@/hooks/use-auth";
@@ -44,14 +44,18 @@ function Paiement() {
   const [sent, setSent] = useState(false);
   const [solRate, setSolRate] = useState<number | null>(null);
   const [promo, setPromo] = useState("");
-  const [promoPct, setPromoPct] = useState<number | null>(null);
+  const [promoDeal, setPromoDeal] = useState<{ type: DiscountType; value: number } | null>(null);
   const [promoMsg, setPromoMsg] = useState<string | null>(null);
-  const applyPromo = async (code = promo) => {
+  const applyPromoCode = async (code = promo) => {
     if (!code.trim()) return;
-    const { data, error } = await supabase.rpc("coupon_discount", { _code: code });
-    if (!error && data) { setPromoPct(data as number); setPromoMsg(`Code appliqué : −${data} %`); storeCoupon(code); }
-    else { setPromoPct(null); setPromoMsg("Code invalide ou expiré."); }
+    const { data, error } = await supabase.rpc("promo_lookup", { _code: code.trim() });
+    const row = !error && Array.isArray(data) ? data[0] : null;
+    if (row) {
+      const deal = { type: row.discount_type as DiscountType, value: Number(row.discount_value) };
+      setPromoDeal(deal); setPromoMsg(`Code ${row.code} appliqué : ${discountLabel(deal.type, deal.value)}`); storeCoupon(code);
+    } else { setPromoDeal(null); setPromoMsg("Code invalide ou expiré."); }
   };
+  const finalPrice = promoDeal ? applyPromo(PRICE[produit], promoDeal.type, promoDeal.value).final : PRICE[produit];
   useEffect(() => {
     const c = getStoredCoupon();
     if (c) { setPromo(c); applyPromo(c); }
