@@ -6,6 +6,7 @@ const nav = [
   { to: "/tarifs", label: "Tarifs" },
   { to: "/abonnement", label: "Abonnement local" },
   { to: "/disclaimer", label: "Charte urbex" },
+  { to: "/carte", label: "Ma carte" },
 ] as const;
 
 export function SiteHeader() {

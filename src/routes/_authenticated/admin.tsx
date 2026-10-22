@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
@@ -38,6 +38,7 @@ function Admin() {
         <h1 className="mt-4 text-5xl">Membres</h1>
         <p className="mt-3 text-muted-foreground">{users.length} compte(s)</p>
         <div className="gold-rule mt-8" />
+        <Link to="/admin/spots" className="btn-primary mt-8">Gérer les spots</Link>
         <div className="mt-10 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
