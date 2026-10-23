@@ -3,8 +3,11 @@ import chateauShare from "@/assets/chateau-share.webp.asset.json";
 import escalierShare from "@/assets/escalier-share.webp.asset.json";
 import paysShare from "@/assets/carte-ancienne-share.webp.asset.json";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useMemo, useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { catalogQuery, additionDate } from "@/lib/catalog";
+import { Button } from "@/components/ui/button";
+import { ProductPreview, AccessComparison } from "@/components/ProductPreview";
 import { PageShell } from "@/components/SiteLayout";
 import { Faq, Scarcity, Testimonials } from "@/components/Sales";
 import { formatPrice } from "@/lib/products";
@@ -25,10 +28,11 @@ type T = keyof typeof TYPES;
 export const Route = createFileRoute("/cartes/$type")({
   staticData: { sitemap: true },
   beforeLoad: ({ params }) => { if (!(params.type in TYPES)) throw notFound(); },
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
   head: ({ params }) => {
     const t = TYPES[params.type as T];
     if (!t) return pageHead({ path: `/cartes/${encodeURIComponent(params.type)}`, title: "Carte introuvable – UrbexMaps", description: "Cette carte urbex n’existe pas.", noindex: true });
-    const description = `${t.pitch} Lieux abandonnés géolocalisés et spots urbex accessibles après validation du paiement. Consultez le statut de chaque lieu avant votre exploration urbaine.`;
+    const description = `${t.pitch} Consultez les territoires et leurs nombres de spots. Cartes PayPal accessibles dès votre déclaration ; SOL après validation. Respectez la propriété privée.`;
     return pageHead({ path: `/cartes/${params.type}`, title: `${t.title} – ${formatPrice(t.price)} à vie | UrbexMaps`, description, image: assetURL(t.share), type: "product", preload: t.img, schemas: [productSchema(params.type, description, assetURL(t.share)), faqSchema] });
   },
   component: CartesPage,
@@ -37,18 +41,18 @@ export const Route = createFileRoute("/cartes/$type")({
 function CartesPage() {
   const { type } = Route.useParams() as { type: T };
   const t = TYPES[type];
-  const [items, setItems] = useState<{ id: string; name: string; code: string | null }[]>([]);
+  const { data: catalog, refetch, isFetching } = useSuspenseQuery(catalogQuery);
+  const items = useMemo(() => catalog.items.filter(i => i.kind === type).sort((a, b) => type === "departement" ? (a.code ?? "").localeCompare(b.code ?? "") : a.name.localeCompare(b.name, "fr")), [catalog.items, type]);
   const [q, setQ] = useState("");
-
-  useEffect(() => {
-    supabase.from("territories").select("id,name,code").eq("kind", type).eq("active", true)
-      .order(type === "departement" ? "code" : "name").then(({ data }) => setItems(data ?? []));
-  }, [type]);
+  const [country, setCountry] = useState("");
 
   const filtered = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    return n ? items.filter((i) => i.name.toLowerCase().includes(n) || (i.code ?? "").startsWith(n)) : items;
-  }, [items, q]);
+    const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const n = normalize(q.trim());
+    return items.filter(i => (!country || i.country === country) && (!n || normalize(i.name).includes(n) || (i.code ?? "").toLowerCase().startsWith(n)));
+  }, [items, q, country]);
+  const latest = items.map(i => i.latest_spot_at).filter(Boolean).sort().at(-1);
+  const countries = [...new Set(items.map(i => i.country))];
 
   return (
     <PageShell mobileCta>
@@ -73,30 +77,33 @@ function CartesPage() {
           ))}
         </div>
 
-        <h2 className="mt-14 text-3xl md:text-4xl">Choisissez parmi {items.length} {t.plural}</h2>
-        {items.length > 8 && (
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Rechercher (nom${type === "departement" ? " ou numéro" : ""})`}
-            className="mt-6 h-14 w-full border border-input bg-card px-5 text-base outline-none focus:border-gold" />
-        )}
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="mt-14 text-3xl md:text-4xl">{catalog.error ? "Choisissez votre territoire" : `Choisissez parmi ${items.length} ${t.plural}`}</h2>
+        {!catalog.error && <p className="mt-3 text-sm text-muted-foreground">{items.reduce((n, i) => n + Number(i.spot_count), 0).toLocaleString("fr-FR")} spots répertoriés{latest ? ` · Dernier ajout : ${additionDate(latest)}` : ""}</p>}
+        {catalog.error ? <div role="alert" className="mt-6 border border-border p-6"><p>Les territoires n’ont pas pu être chargés. Aucun nombre n’est affiché tant que le chargement échoue.</p><Button onClick={() => refetch()} disabled={isFetching} className="mt-4">{isFetching ? "Chargement…" : "Recharger les territoires"}</Button></div> : <>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <input aria-label="Rechercher un territoire" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Rechercher (nom${type === "departement" ? " ou numéro" : ""})`}
+            className="h-14 min-w-0 flex-1 border border-input bg-card px-5 text-base outline-none focus:border-gold" />
+          {countries.length > 1 && <select aria-label="Filtrer par pays" value={country} onChange={e => setCountry(e.target.value)} className="h-14 border border-input bg-card px-4"><option value="">Tous les pays</option>{countries.map(c => <option key={c}>{c}</option>)}</select>}
+        </div>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Territoires disponibles">
           {filtered.map((i) => (
-            <li key={i.id}>
-              <Link to="/paiement" search={{ produit: type, territoire: i.id }}
-                className="flex min-h-16 items-center justify-between gap-4 border border-border bg-card px-5 py-4 transition hover:border-gold">
-                <span className="min-w-0">
-                  {i.code && <span className="eyebrow mr-2">{i.code}</span>}
-                  <span className="font-serif text-xl">{i.name}</span>
-                </span>
-                <span className="shrink-0 text-xs uppercase tracking-[0.15em] text-gold">Acheter →</span>
-              </Link>
+            <li key={i.id} className="flex flex-col border border-border bg-card p-5">
+              <p className="font-serif text-2xl">{i.code && <span className="eyebrow mr-2">{i.code}</span>}{i.name}</p>
+              <p className="mt-3 font-medium">{Number(i.spot_count).toLocaleString("fr-FR")} spots</p>
+              <p className="mt-1 flex-1 text-xs text-muted-foreground">{i.latest_spot_at ? `Dernier ajout : ${additionDate(i.latest_spot_at)}` : "Aucun spot répertorié actuellement"}</p>
+              {Number(i.spot_count) > 0 ? <Button asChild variant="outline" className="mt-5 min-h-12 w-full"><Link to="/paiement" search={{ produit: type, territoire: i.id }} aria-label={`Acheter ${i.name}`}>Acheter · {formatPrice(t.price)} →</Link></Button> : <p className="mt-5 text-sm text-muted-foreground">À venir — achat non proposé</p>}
             </li>
           ))}
         </ul>
+        {filtered.length === 0 && <p role="status" className="mt-6 text-muted-foreground">Aucun territoire ne correspond à votre recherche.</p>}
+        </>}
         <p className="mt-10 text-center text-sm text-muted-foreground">
           Plutôt autour de chez vous ? <Link to="/abonnement" className="underline">L'abonnement local à 5,50 €/mois</Link>
         </p>
       </section>
 
+      <ProductPreview />
+      <AccessComparison />
       <Testimonials />
       <Faq />
     </PageShell>

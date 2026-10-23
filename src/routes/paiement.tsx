@@ -11,6 +11,8 @@ const hero = heroAsset.url;
 import sanatoriumAsset from "@/assets/sanatorium.webp.asset.json";
 const sanatorium = sanatoriumAsset.url;
 import { PAYMENT_METHODS, PAYPAL_EMAIL, SOL_ADDRESS, formatPrice } from "@/lib/products";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { catalogQuery } from "@/lib/catalog";
 
 type Produit = "subscription" | "region" | "departement" | "pays";
 const LABEL: Record<Produit, string> = { subscription: "Abonnement local", region: "Carte Région", departement: "Carte Département", pays: "Carte Pays" };
@@ -18,6 +20,7 @@ const PRICE: Record<Produit, number> = { subscription: 5.5, region: 15, departem
 
 export const Route = createFileRoute("/paiement")({
   staticData: { sitemap: false },
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
   validateSearch: (s: Record<string, unknown>): { produit: Produit; territoire?: string | undefined } => ({
     produit: (["subscription", "region", "departement", "pays"].includes(String(s["produit"])) ? s["produit"] : "subscription") as Produit,
     territoire: typeof s["territoire"] === "string" ? s["territoire"] : undefined,
@@ -31,7 +34,8 @@ type Order = { id: string; amount: number; method: string };
 function Paiement() {
   const { produit, territoire } = Route.useSearch();
   const { user, loading } = useAuth();
-  const [territories, setTerritories] = useState<{ id: string; name: string }[]>([]);
+  const { data: catalog, refetch } = useSuspenseQuery(catalogQuery);
+  const territories = catalog.items.filter(t => t.kind === produit && Number(t.spot_count) > 0);
   const [territory, setTerritory] = useState(territoire ?? "");
   const [order, setOrder] = useState<Order | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -61,9 +65,6 @@ function Paiement() {
 
   useEffect(() => {
     if (territoire) setTerritory(territoire);
-    if (produit === "subscription") return;
-    supabase.from("territories").select("id,name").eq("kind", produit).eq("active", true).order("name")
-      .then(({ data }) => setTerritories(data ?? []));
   }, [produit, territoire]);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ function Paiement() {
 
   const start = async (method: string) => {
     setErr(null);
-    if (produit !== "subscription" && !territory) { setErr("Choisissez d'abord votre territoire."); return; }
+    if (produit !== "subscription" && !territories.some(t => t.id === territory)) { setErr("Choisissez d'abord un territoire disponible."); return; }
     const { data, error } = await supabase.rpc("create_order", {
       _kind: produit === "subscription" ? "subscription" : "territory",
       _territory_id: (produit === "subscription" ? null : territory) as string,
@@ -118,6 +119,18 @@ function Paiement() {
           {formatPrice(finalPrice)}{produit === "subscription" ? <span className="text-lg text-muted-foreground"> / mois</span> : <span className="text-lg text-muted-foreground"> · à vie</span>}
         </p>
         <div className="gold-rule mt-6" />
+        <div className="mt-6 border-y border-border py-5 text-sm">
+          <h2 className="font-serif text-2xl">Votre récapitulatif</h2>
+          <dl className="mt-4 space-y-3">
+            <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Accès</dt><dd className="text-right">{produit === "subscription" ? "50 km autour de votre code postal" : selectedName ?? "Territoire à choisir"}</dd></div>
+            {selectedName && <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Spots répertoriés</dt><dd>{territories.find(t => t.id === territory)?.spot_count}</dd></div>}
+            <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Durée</dt><dd>{produit === "subscription" ? "Mensuel, résiliable" : "À vie, paiement unique"}</dd></div>
+            <div className="flex justify-between gap-4 font-medium"><dt>Total</dt><dd>{formatPrice(order?.amount ?? finalPrice)}{produit === "subscription" ? " / mois" : ""}</dd></div>
+          </dl>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{produit === "subscription" ? "Accès local après validation du paiement." : "PayPal : carte débloquée dès votre déclaration, paiement restant à vérifier. SOL : accès après validation."} Les coordonnées restent privées et l’accès à la carte ne vaut pas autorisation d’entrée.</p>
+          <p className="mt-3 text-xs"><Link to="/cgv" className="underline">Conditions de vente</Link> · <Link to="/mentions-legales" className="underline">Mentions légales</Link> · <Link to="/disclaimer" className="underline">Charte d’exploration</Link></p>
+        </div>
+        {catalog.error && produit !== "subscription" && <div role="alert" className="mt-4"><p>Le choix des territoires n’a pas pu être chargé.</p><Button variant="outline" onClick={() => refetch()} className="mt-2">Réessayer</Button></div>}
         {!loading && !user ? (
           <div className="mt-8 border border-border bg-card p-6">
             <p className="font-serif text-2xl">Une dernière étape</p>
@@ -140,7 +153,7 @@ function Paiement() {
                 <span className="eyebrow">Votre territoire</span>
                 <select value={territory} onChange={(e) => setTerritory(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-3 font-serif text-xl outline-none">
                   <option value="">Choisir…</option>
-                  {territories.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  {territories.map((t) => <option key={t.id} value={t.id}>{t.name} — {t.spot_count} spots</option>)}
                 </select>
                 {territories.length === 0 && <span className="mt-2 block text-sm text-muted-foreground">Aucun territoire disponible pour le moment.</span>}
               </label>

@@ -4,6 +4,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/SiteLayout";
 import { Faq, Scarcity, SubscriptionBlock, Testimonials } from "@/components/Sales";
 import { PRODUCTS, formatPrice } from "@/lib/products";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { catalogQuery, additionDate } from "@/lib/catalog";
+import { ProductPreview, AccessComparison } from "@/components/ProductPreview";
 import heroAsset from "@/assets/hero.webp.asset.json";
 const hero = heroAsset.url;
 import chateauAsset from "@/assets/chateau.webp.asset.json";
@@ -21,6 +24,7 @@ const carteAncienne = carteAncienneAsset.url;
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
   head: () => pageHead({ path: "/", title: "Carte urbex France & francophonie – UrbexMaps", description: "Découvrez des lieux abandonnés géolocalisés en France et en francophonie. Abonnement local à 5,50 €/mois sur 50 km ou cartes à vie dès 15 €.", image: assetURL(shareImage.url), preload: hero, schemas: [faqSchema] }),
   component: Index,
 });
@@ -28,6 +32,10 @@ export const Route = createFileRoute("/")({
 const IMG: Record<string, string> = { region: chateau, departement: escalier, pays: carteAncienne };
 
 function Index() {
+  const { data: catalog } = useSuspenseQuery(catalogQuery);
+  const countries = catalog.items.filter(i => i.kind === "pays");
+  const spotCount = countries.reduce((n, i) => n + Number(i.spot_count), 0);
+  const latest = countries.map(i => i.latest_spot_at).filter(Boolean).sort().at(-1);
   return (
     <PageShell mobileCta>
       {/* Hero */}
@@ -52,14 +60,17 @@ function Index() {
       {/* Chiffres */}
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-border px-2 py-8 text-center md:py-10">
-          {[["15 €", "cartes dès"], ["6", "pays couverts"], ["50 km", "rayon local"]].map(([n, l]) => (
+          {[["15 €", "cartes dès"], [catalog.error ? "—" : spotCount.toLocaleString("fr-FR"), "spots répertoriés"], [catalog.error ? "—" : String(countries.length), "pays couverts"]].map(([n, l]) => (
             <div key={l} className="px-2">
               <p className="font-serif text-3xl md:text-5xl">{n}</p>
               <p className="eyebrow mt-2 !text-[0.6rem] md:!text-[0.7rem]">{l}</p>
             </div>
           ))}
         </div>
+        {latest && <p className="pb-5 text-center text-xs text-muted-foreground">Dernier ajout à la collection : {additionDate(latest)} · Consultez le statut de chaque lieu.</p>}
       </section>
+
+      <ProductPreview />
 
       {/* Avantages */}
       <section className="section-y">
@@ -106,6 +117,7 @@ function Index() {
         </div>
       </section>
 
+      <AccessComparison />
       <Testimonials />
 
       {/* Galerie */}
