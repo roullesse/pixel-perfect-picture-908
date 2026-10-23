@@ -16,6 +16,7 @@
 - Buyers can only change `reference` on their own orders (trigger `orders_guard`), so tracking and commissions stay trustworthy.
 - The order guard grants PayPal territory access atomically on buyer declaration; order-linked purchases and a durable grant timestamp prevent duplicate grants or restoring access after admin revocation, while payment status remains independently verified.
 - The spot map uses Leaflet + OpenStreetMap tiles, not Google Maps: the managed Google key only works on Lovable domains, not urbexmaps.online.
+- KML exports serialize only freshly re-read, RLS-filtered member spots; prepare the file before a separate download click to preserve mobile user activation and never export partial failed reads.
 - Route heads use the shared SEO helper with leaf-only self-canonicals; public schemas reuse product and FAQ data to prevent contradictory claims.
 - Each route declares a required sitemap decision; the router-derived sitemap excludes private subtrees and expands supported product types without exposing spots.
 - Ambassador links use the public site origin and existing promo attribution, with a selectable public destination; never share preview-origin links with buyers.
