@@ -71,6 +71,13 @@
       "when": 1792746727240,
       "tag": "0009_public_territory_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792751121845,
+      "tag": "0010_migration",
+      "breakpoints": true
     }
   ]
 }
