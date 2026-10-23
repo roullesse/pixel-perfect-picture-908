@@ -1,4 +1,7 @@
 # UrbexMaps roadmap
+- [ ] Priorité conversion : corriger les territoires à zéro, afficher les comptages réels et dates d’ajout, ajouter les aperçus anonymisés et le comparateur, vérifier le choix jusqu’au paiement.
+- [ ] Suite conversion : avis authentiques/photos et identité légale complète (attend les éléments du propriétaire) ; 3 spots gratuits (attend autorisation de rendre des lieux publics) ; garantie commerciale 14 jours (attend accord du propriétaire).
+- [ ] Suite conversion : FAQ détaillée ouverte, récapitulatif paiement, visibilité des pages légales et pages éditoriales sourcées.
 - [x] Cartes PayPal : accès immédiat à la déclaration du client, paiement toujours à vérifier, retrait admin et tests.
 - [x] Demander la publication du déblocage immédiat des cartes PayPal sur urbexmaps.online.
 - [x] SEO : métadonnées par page, schémas, sitemap/robots, contenu fidèle, images et préparation blog ; vérifier en aperçu.
