@@ -19,8 +19,8 @@ import carteAncienneAsset from "@/assets/carte-ancienne.webp.asset.json";
 const carteAncienne = carteAncienneAsset.url;
 
 const TYPES = {
-  region: { title: "Carte urbex Région", share: chateauShare.url, alt: "Salon lumineux d’un château abandonné", plural: "régions", price: 15, img: chateau, pitch: "Tous les spots d'une région entière, à vie. L'équilibre parfait entre étendue et précision." },
-  departement: { title: "Carte urbex Département", share: escalierShare.url, alt: "Escalier monumental dans un manoir abandonné", plural: "départements", price: 25, img: escalier, pitch: "Une cartographie minutieuse de votre département : chaque lieu, chaque détail, pour toujours." },
+  region: { title: "Carte urbex Région", share: chateauShare.url, alt: "Salon lumineux d’un château abandonné", plural: "régions", price: 25, img: chateau, pitch: "Tous les spots d'une région entière, à vie. L'équilibre parfait entre étendue et précision." },
+  departement: { title: "Carte urbex Département", share: escalierShare.url, alt: "Escalier monumental dans un manoir abandonné", plural: "départements", price: 15, img: escalier, pitch: "Une cartographie minutieuse de votre département : chaque lieu, chaque détail, pour toujours." },
   pays: { title: "Carte urbex Pays", share: paysShare.url, alt: "Carte ancienne et objets d’exploration", plural: "pays", price: 35, img: carteAncienne, pitch: "La collection complète d'un pays. Pour les explorateurs qui ne veulent rien manquer." },
 } as const;
 type T = keyof typeof TYPES;

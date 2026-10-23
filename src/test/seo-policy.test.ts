@@ -4,7 +4,7 @@ import { couponLink } from "@/lib/coupon";
 import { sitemapXML } from "@/lib/sitemap";
 
 describe("SEO product and ambassador policies", () => {
-  it.each([["region", 15], ["departement", 25], ["pays", 35], ["subscription", 5.5]])("publishes the correct %s offer price", (kind, price) => {
+  it.each([["region", 25], ["departement", 15], ["pays", 35], ["subscription", 5.5]])("publishes the correct %s offer price", (kind, price) => {
     expect(productSchema(String(kind), "")["offers"]).toMatchObject({ price, priceCurrency: "EUR" });
   });
   it("creates an ambassador link on the public site with the selected destination and code", () => {

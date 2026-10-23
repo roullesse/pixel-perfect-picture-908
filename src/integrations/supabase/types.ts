@@ -464,20 +464,15 @@ export type Database = {
           revenue: number
         }[]
       }
-      create_order:
-        | {
-            Args: { _kind: string; _method: string; _territory_id: string }
-            Returns: string
-          }
-        | {
-            Args: {
-              _kind: string
-              _method: string
-              _promo: string
-              _territory_id: string
-            }
-            Returns: string
-          }
+      create_order: {
+        Args: {
+          _kind: string
+          _method: string
+          _promo: string
+          _territory_id: string
+        }
+        Returns: string
+      }
       gift_subscription: {
         Args: { _months: number; _user_id: string }
         Returns: undefined
