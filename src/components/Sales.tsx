@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { formatPrice } from "@/lib/products";
 import { FAQ } from "@/lib/faq";
 import { Button } from "@/components/ui/button";
@@ -33,20 +32,16 @@ export function Testimonials() {
 }
 
 export function Faq() {
-  const [open, setOpen] = useState<number | null>(0);
   return (
     <section className="section-y">
       <div className="mx-auto max-w-3xl px-6">
         <p className="eyebrow text-center">Questions fréquentes</p>
         <h2 className="mt-4 text-center text-4xl md:text-5xl">Vos questions, nos réponses</h2>
         <div className="mt-10 border-t border-border">
-          {FAQ.map(([q, a], i) => (
-            <div key={q} className="border-b border-border">
-              <h3><Button variant="ghost" onClick={() => setOpen(open === i ? null : i)} className="h-auto w-full justify-between gap-4 whitespace-normal rounded-none px-0 py-5 text-left hover:bg-transparent" aria-expanded={open === i} aria-controls={`faq-answer-${i}`}>
-                <span className="font-serif text-xl md:text-2xl">{q}</span>
-                <span className="shrink-0 text-2xl text-gold">{open === i ? "−" : "+"}</span>
-              </Button></h3>
-              <p id={`faq-answer-${i}`} hidden={open !== i} className="pb-6 leading-relaxed text-muted-foreground">{a}</p>
+          {FAQ.map(([q, a]) => (
+            <div key={q} className="border-b border-border py-6">
+              <h3 className="font-serif text-xl md:text-2xl">{q}</h3>
+              <p className="mt-3 leading-relaxed text-muted-foreground">{a}</p>
             </div>
           ))}
         </div>

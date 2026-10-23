@@ -563,6 +563,18 @@ export type Database = {
         }[]
       }
       promo_valid_id: { Args: { _code: string }; Returns: string }
+      territory_catalog: {
+        Args: never
+        Returns: {
+          code: string
+          country: string
+          id: string
+          kind: string
+          latest_spot_at: string
+          name: string
+          spot_count: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user"

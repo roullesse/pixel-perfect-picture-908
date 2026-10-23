@@ -10,6 +10,8 @@
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Public product listings use the aggregate-only territory_catalog RPC through a public server function and shared query; no spot rows, coordinates, photos or access tips enter public catalogue responses, so paid-location privacy stays intact.
+- Public product previews use explicitly fictional geography and illustrative examples, never real member locations; latest_spot_at is labelled as latest addition, not a verified inspection or update date.
 - Promo codes live in `ambassador_codes`; pricing, discount and commission are computed only in the database (`promo_apply`, `create_order`) — the client mirror in `src/lib/coupon.ts` is display-only, so prices can't be tampered with.
 - Buyers can only change `reference` on their own orders (trigger `orders_guard`), so tracking and commissions stay trustworthy.
 - The order guard grants PayPal territory access atomically on buyer declaration; order-linked purchases and a durable grant timestamp prevent duplicate grants or restoring access after admin revocation, while payment status remains independently verified.
