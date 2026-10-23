@@ -6,6 +6,7 @@ import { PageShell } from "@/components/SiteLayout";
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { savePostalCode } from "@/lib/geo.functions";
+import { SpotSuggest } from "@/components/SpotSuggest";
 
 export const Route = createFileRoute("/_authenticated/compte")({
   staticData: { sitemap: false },
@@ -81,6 +82,8 @@ function Compte() {
           </div>
           {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
         </div>
+
+        {user && <SpotSuggest userId={user.id} />}
 
         <div className="mt-12 flex flex-wrap gap-4">
           {isAdmin && <Link to="/admin" className="btn-primary">Administration</Link>}

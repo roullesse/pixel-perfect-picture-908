@@ -23,3 +23,4 @@
 - [ ] Blog SEO (optionnel)
 - [x] Vérifier le parcours PayPal (lien OK, PayPal bloque les robots : test réel à faire par l'utilisateur)
 - [x] 15 spots documentés ajoutés (à vérifier) — en ajouter via import CSV
+- [x] Proposition de spots par les membres + cagnotte 0,50 € par spot validé, publié.
