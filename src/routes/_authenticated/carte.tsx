@@ -7,6 +7,9 @@ import { SpotsMap } from "@/components/SpotsMap";
 import chapelleAsset from "@/assets/chapelle.webp.asset.json";
 const chapelle = chapelleAsset.url;
 import { STATUS_LABEL, type Spot } from "@/lib/spots";
+import { Button } from "@/components/ui/button";
+import { Download, LoaderCircle } from "lucide-react";
+import { downloadKml, spotsToKml } from "@/lib/kml";
 
 export const Route = createFileRoute("/_authenticated/carte")({
   staticData: { sitemap: false },
@@ -17,6 +20,28 @@ export const Route = createFileRoute("/_authenticated/carte")({
 function Carte() {
   const [spots, setSpots] = useState<Spot[] | null>(null);
   const [sel, setSel] = useState<Spot | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [kml, setKml] = useState<string | null>(null);
+  const [exportError, setExportError] = useState("");
+  const prepareExport = async () => {
+    setExporting(true);
+    setExportError("");
+    setKml(null);
+    try {
+      // Re-read with the member's current permissions; never export stale or partial data.
+      const accessible: Spot[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from("spots").select("*").order("id").range(from, from + 999);
+        if (error || !data) throw new Error("export-failed");
+        accessible.push(...(data as Spot[]));
+        if (data.length < 1000) break;
+      }
+      if (!accessible.length) { setExportError("Aucun spot accessible à exporter."); return; }
+      setKml(spotsToKml(accessible));
+    } catch {
+      setExportError("L’export n’a pas pu être préparé. Réessayez.");
+    } finally { setExporting(false); }
+  };
   useEffect(() => {
     (async () => {
       const all: Spot[] = [];
@@ -34,6 +59,16 @@ function Carte() {
   return (
     <div className="flex h-[100dvh] flex-col">
       <SiteHeader />
+      <div className="flex flex-wrap items-center justify-end gap-3 border-b border-border bg-card px-4 py-2">
+        {exportError && <p role="alert" className="text-sm text-destructive">{exportError}</p>}
+        <Button variant="outline" className="min-h-11" disabled={exporting || !spots?.length} onClick={() => {
+          if (kml) { void downloadKml(kml).catch(() => setExportError("Le téléchargement a échoué. Réessayez.")); }
+          else { void prepareExport(); }
+        }}>
+          {exporting ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
+          {exporting ? "Préparation…" : kml ? "Télécharger le .kml" : "Exporter en .kml"}
+        </Button>
+      </div>
       <div className="relative min-h-0 flex-1">
         {spots === null && <div className="absolute inset-x-0 top-6 z-10 mx-auto w-fit border border-border bg-card px-5 py-3 text-sm">Chargement des spots…</div>}
         <SpotsMap spots={spots ?? []} onSelect={onSelect} />
