@@ -46,7 +46,7 @@ function AdminSuggestions() {
       const { data } = await supabase.storage.from("spot-photos").createSignedUrl(r.photo_path, 60 * 60 * 24 * 365 * 10);
       photo = data?.signedUrl ?? null;
     }
-    const { error } = await supabase.rpc("review_spot_suggestion", { _id: r.id, _approve: approve, _photo_url: photo ?? undefined });
+    const { error } = await supabase.rpc("review_spot_suggestion", { _id: r.id, _approve: approve, ...(photo ? { _photo_url: photo } : {}) });
     setMsg(error ? error.message : approve ? "Spot validé : 0,50 € ajoutés à la cagnotte du membre." : "Proposition refusée.");
     load();
   };
