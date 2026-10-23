@@ -1,7 +1,9 @@
 # UrbexMaps roadmap
-- [ ] Priorité conversion : corriger les territoires à zéro, afficher les comptages réels et dates d’ajout, ajouter les aperçus anonymisés et le comparateur, vérifier le choix jusqu’au paiement.
+- [x] Priorité conversion : chargement serveur et erreurs explicites au lieu de faux zéros ; 13 régions, 101 départements, 6 pays, comptages réels et dates d’ajout ; aperçu fictif confidentiel et comparateur ; choix et commande PayPal testés sur ordinateur/mobile.
 - [ ] Suite conversion : avis authentiques/photos et identité légale complète (attend les éléments du propriétaire) ; 3 spots gratuits (attend autorisation de rendre des lieux publics) ; garantie commerciale 14 jours (attend accord du propriétaire).
-- [ ] Suite conversion : FAQ détaillée ouverte, récapitulatif paiement, visibilité des pages légales et pages éditoriales sourcées.
+- [x] Suite conversion : FAQ détaillée ouverte, récapitulatif paiement, liens visibles vers les pages légales.
+- [ ] Pages éditoriales : attend des sujets et sources approuvés pour éviter de publier des lieux privés ou des classements inventés.
+- [ ] Masquer le badge Lovable : autorisation refusée, aucune modification appliquée.
 - [x] Cartes PayPal : accès immédiat à la déclaration du client, paiement toujours à vérifier, retrait admin et tests.
 - [x] Demander la publication du déblocage immédiat des cartes PayPal sur urbexmaps.online.
 - [x] SEO : métadonnées par page, schémas, sitemap/robots, contenu fidèle, images et préparation blog ; vérifier en aperçu.
