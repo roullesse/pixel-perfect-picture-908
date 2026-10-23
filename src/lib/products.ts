@@ -1,6 +1,6 @@
 export const PRODUCTS = [
-  { id: "region", name: "Carte Région", price: 15, desc: "Tous les spots d'une région, à vie." },
-  { id: "departement", name: "Carte Département", price: 25, desc: "Tous les spots d'un département, à vie." },
+  { id: "region", name: "Carte Région", price: 25, desc: "Tous les spots d'une région, à vie." },
+  { id: "departement", name: "Carte Département", price: 15, desc: "Tous les spots d'un département, à vie." },
   { id: "pays", name: "Carte Pays", price: 35, desc: "France, Belgique, Suisse, Luxembourg, Monaco ou Québec, à vie." },
 ] as const;
 

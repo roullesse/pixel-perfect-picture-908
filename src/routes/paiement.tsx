@@ -16,7 +16,7 @@ import { catalogQuery } from "@/lib/catalog";
 
 type Produit = "subscription" | "region" | "departement" | "pays";
 const LABEL: Record<Produit, string> = { subscription: "Abonnement local", region: "Carte Région", departement: "Carte Département", pays: "Carte Pays" };
-const PRICE: Record<Produit, number> = { subscription: 5.5, region: 15, departement: 25, pays: 35 };
+const PRICE: Record<Produit, number> = { subscription: 5.5, region: 25, departement: 15, pays: 35 };
 
 export const Route = createFileRoute("/paiement")({
   staticData: { sitemap: false },

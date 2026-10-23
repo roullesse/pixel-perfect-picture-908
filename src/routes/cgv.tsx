@@ -11,8 +11,8 @@ export const Route = createFileRoute("/cgv")({
       <p>Les présentes conditions régissent la vente d'accès numériques à des cartes de spots d'exploration urbaine proposés par UrbexMaps.</p>
       <h2>Produits</h2>
       <ul>
-        <li>Carte Région : 15 € TTC, accès à vie.</li>
-        <li>Carte Département : 25 € TTC, accès à vie.</li>
+        <li>Carte Région : 25 € TTC, accès à vie.</li>
+        <li>Carte Département : 15 € TTC, accès à vie.</li>
         <li>Carte Pays : 35 € TTC, accès à vie.</li>
         <li>Abonnement local : 5,50 € TTC par mois, renouvelable mensuellement.</li>
       </ul>
