@@ -1,11 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { STATUS_LABEL } from "@/lib/spots";
 
 const field = "w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold";
 const COUNTRIES = ["France", "Belgique", "Suisse", "Luxembourg", "Monaco", "Québec"];
 const STATE: Record<string, string> = { pending: "En attente", approved: "Validé · +0,50 €", rejected: "Refusé" };
-void STATUS_LABEL;
 
 type Row = { id: string; title: string; status: string; created_at: string };
 
