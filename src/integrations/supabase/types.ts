@@ -297,6 +297,71 @@ export type Database = {
           },
         ]
       }
+      spot_suggestions: {
+        Row: {
+          access_tips: string | null
+          country: string
+          created_at: string
+          departement: string | null
+          description: string | null
+          difficulty: number
+          id: string
+          lat: number
+          lng: number
+          photo_path: string | null
+          region: string | null
+          reviewed_at: string | null
+          spot_id: string | null
+          status: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          access_tips?: string | null
+          country?: string
+          created_at?: string
+          departement?: string | null
+          description?: string | null
+          difficulty?: number
+          id?: string
+          lat: number
+          lng: number
+          photo_path?: string | null
+          region?: string | null
+          reviewed_at?: string | null
+          spot_id?: string | null
+          status?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          access_tips?: string | null
+          country?: string
+          created_at?: string
+          departement?: string | null
+          description?: string | null
+          difficulty?: number
+          id?: string
+          lat?: number
+          lng?: number
+          photo_path?: string | null
+          region?: string | null
+          reviewed_at?: string | null
+          spot_id?: string | null
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spot_suggestions_spot_id_fkey"
+            columns: ["spot_id"]
+            isOneToOne: false
+            referencedRelation: "spots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spots: {
         Row: {
           access_tips: string | null
@@ -425,6 +490,41 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      wallet_entries: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          reason: string
+          suggestion_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          reason: string
+          suggestion_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          reason?: string
+          suggestion_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_entries_suggestion_id_fkey"
+            columns: ["suggestion_id"]
+            isOneToOne: true
+            referencedRelation: "spot_suggestions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -558,6 +658,10 @@ export type Database = {
         }[]
       }
       promo_valid_id: { Args: { _code: string }; Returns: string }
+      review_spot_suggestion: {
+        Args: { _approve: boolean; _id: string; _photo_url?: string }
+        Returns: undefined
+      }
       territory_catalog: {
         Args: never
         Returns: {
