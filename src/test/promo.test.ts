@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyPromo } from "@/lib/coupon";
 
 describe("promo pricing", () => {
-  it("20 % on a 25 € Département map: pays 20 €, ambassador earns 20 % = 4 €", () => {
+  it("20 % on a 25 € Région map: pays 20 €, ambassador earns 20 % = 4 €", () => {
     expect(applyPromo(25, "percent", 20, 20)).toEqual({ discount: 5, final: 20, commission: 4 });
   });
   it("fixed 5 € off a 15 € Région map: pays 10 €, commission 2 €", () => {
