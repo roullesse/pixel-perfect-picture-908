@@ -99,6 +99,13 @@
       "when": 1792835887254,
       "tag": "0013_guest_spot_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792837189389,
+      "tag": "0014_free_spots_welcome_gift",
+      "breakpoints": true
     }
   ]
 }

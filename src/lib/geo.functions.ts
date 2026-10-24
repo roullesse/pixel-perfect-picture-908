@@ -31,5 +31,9 @@ export const savePostalCode = createServerFn({ method: "POST" })
       .update({ postal_code: data.postalCode, lat: loc.lat, lng: loc.lng })
       .eq("id", context.userId);
     if (error) throw new Error(error.message);
+    // Réattribue les 3 spots offerts aux plus proches du code postal (sans bloquer en cas d'échec).
+    await context.supabase.rpc("grant_free_spots", { _user_id: context.userId }).then(({ error: e }) => {
+      if (e) console.error("grant_free_spots failed", e.message);
+    });
     return { lat: loc.lat, lng: loc.lng };
   });

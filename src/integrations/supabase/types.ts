@@ -95,6 +95,35 @@ export type Database = {
         }
         Relationships: []
       }
+      free_spots: {
+        Row: {
+          created_at: string
+          id: string
+          spot_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          spot_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          spot_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "free_spots_spot_id_fkey"
+            columns: ["spot_id"]
+            isOneToOne: false
+            referencedRelation: "spots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guest_spot_proposals: {
         Row: {
           country: string | null
@@ -623,6 +652,7 @@ export type Database = {
         Args: { _months: number; _user_id: string }
         Returns: undefined
       }
+      grant_free_spots: { Args: { _user_id: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
