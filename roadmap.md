@@ -1,4 +1,5 @@
 # UrbexMaps roadmap
+- [x] Lien ambassadeur : code appliqué automatiquement (bandeau de confirmation + prix barré au paiement), vente rattachée à l'ambassadeur même en cas de clic rapide ; vérifié en navigateur.
 - [x] Export KML des spots accessibles depuis Ma carte : ajouté, tests passés, publication demandée.
 - [ ] Vérification du téléchargement KML connecté : accès au compte admin refusé, attend une connexion autorisée.
 - [x] Priorité conversion : chargement serveur et erreurs explicites au lieu de faux zéros ; 13 régions, 101 départements, 6 pays, comptages réels et dates d’ajout ; aperçu fictif confidentiel et comparateur ; choix et commande PayPal testés sur ordinateur/mobile.

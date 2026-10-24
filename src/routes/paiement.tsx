@@ -75,11 +75,27 @@ function Paiement() {
   const start = async (method: string) => {
     setErr(null);
     if (produit !== "subscription" && !territories.some(t => t.id === territory)) { setErr("Choisissez d'abord un territoire disponible."); return; }
+    // Un code venu d'un lien ambassadeur doit être rattaché à la commande même si l'acheteur clique vite.
+    let code = promoDeal ? promo.trim() : "";
+    if (!code) {
+      const stored = getStoredCoupon();
+      if (stored) {
+        const { data: rows, error: lookupErr } = await supabase.rpc("promo_lookup", { _code: stored });
+        const row = !lookupErr && Array.isArray(rows) ? rows[0] : null;
+        if (row) {
+          const deal = { type: row.discount_type as DiscountType, value: Number(row.discount_value) };
+          setPromo(stored);
+          setPromoDeal(deal);
+          setPromoMsg(`Code ${row.code} appliqué : ${discountLabel(deal.type, deal.value)}`);
+          code = stored;
+        }
+      }
+    }
     const { data, error } = await supabase.rpc("create_order", {
       _kind: produit === "subscription" ? "subscription" : "territory",
       _territory_id: (produit === "subscription" ? null : territory) as string,
       _method: method,
-      _promo: promoDeal ? promo.trim() : "",
+      _promo: code,
     });
     if (error) { setErr(error.message); return; }
     const { data: o } = await supabase.from("orders").select("amount").eq("id", data as string).single();

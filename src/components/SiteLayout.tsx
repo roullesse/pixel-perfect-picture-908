@@ -1,8 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/hooks/use-auth";
 import { VisitorOfferPopup } from "@/components/VisitorOfferPopup";
+import { discountLabel, getStoredCoupon } from "@/lib/coupon";
+import { supabase } from "@/integrations/supabase/client";
 
 const nav = [
   { to: "/cartes/$type", params: { type: "region" }, label: "Cartes Région" },
@@ -103,10 +105,33 @@ export function MobileCta({ label = "S'abonner — 5,50 €/mois", produit = "su
   );
 }
 
+/** Bandeau discret confirmant qu'un code ambassadeur (lien ?code=) est actif et sera appliqué au paiement. */
+export function PromoBanner() {
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const [deal, setDeal] = useState<{ code: string; label: string } | null>(null);
+  useEffect(() => {
+    const code = getStoredCoupon();
+    if (!code || pathname.startsWith("/paiement")) { setDeal(null); return; }
+    let on = true;
+    supabase.rpc("promo_lookup", { _code: code }).then(({ data, error }) => {
+      const row = !error && Array.isArray(data) ? data[0] : null;
+      if (on) setDeal(row ? { code: row.code as string, label: discountLabel(row.discount_type as "percent" | "fixed", Number(row.discount_value)) } : null);
+    });
+    return () => { on = false; };
+  }, [pathname]);
+  if (!deal) return null;
+  return (
+    <div className="border-b border-gold/40 bg-card px-4 py-2 text-center text-xs tracking-wide">
+      Code <span className="font-medium text-gold">{deal.code}</span> actif : {deal.label} appliqué automatiquement à votre paiement.
+    </div>
+  );
+}
+
 export function PageShell({ children, mobileCta = false }: { children: ReactNode; mobileCta?: boolean }) {
   return (
     <div className="min-h-screen">
       <SiteHeader />
+      <PromoBanner />
       <main>{children}</main>
       <SiteFooter />
       {mobileCta && <MobileCta />}
