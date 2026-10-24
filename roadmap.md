@@ -2,7 +2,8 @@
 - [x] Export KML des spots accessibles depuis Ma carte : ajouté, tests passés, publication demandée.
 - [ ] Vérification du téléchargement KML connecté : accès au compte admin refusé, attend une connexion autorisée.
 - [x] Priorité conversion : chargement serveur et erreurs explicites au lieu de faux zéros ; 13 régions, 101 départements, 6 pays, comptages réels et dates d’ajout ; aperçu fictif confidentiel et comparateur ; choix et commande PayPal testés sur ordinateur/mobile.
-- [ ] Suite conversion : avis authentiques/photos et identité légale complète (attend les éléments du propriétaire) ; 3 spots gratuits (attend autorisation de rendre des lieux publics) ; garantie commerciale 14 jours (attend accord du propriétaire).
+- [ ] Suite conversion : avis authentiques/photos et identité légale complète (attend les éléments du propriétaire) ; garantie commerciale 14 jours (attend accord du propriétaire).
+- [x] Cadeau de bienvenue : 3 spots offerts à chaque nouveau compte (aléatoires à l'inscription, remplacés par les 3 plus proches dès que le code postal est enregistré) ; popup inchangé.
 - [x] Suite conversion : FAQ détaillée ouverte, récapitulatif paiement, liens visibles vers les pages légales.
 - [ ] Pages éditoriales : attend des sujets et sources approuvés pour éviter de publier des lieux privés ou des classements inventés.
 - [ ] Masquer le badge Lovable : autorisation refusée, aucune modification appliquée.
