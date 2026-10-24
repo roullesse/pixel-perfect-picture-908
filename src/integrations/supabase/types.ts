@@ -95,6 +95,51 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_spot_proposals: {
+        Row: {
+          country: string | null
+          created_at: string
+          departement: string | null
+          description: string | null
+          email: string
+          id: string
+          lat: number | null
+          lng: number | null
+          name: string
+          region: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          departement?: string | null
+          description?: string | null
+          email: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name: string
+          region?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          departement?: string | null
+          description?: string | null
+          email?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          region?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           access_granted_at: string | null
@@ -531,6 +576,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_delete_user: { Args: { _user_id: string }; Returns: undefined }
       approve_order: { Args: { _order_id: string }; Returns: undefined }
       can_view_spot: {
         Args: {

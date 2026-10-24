@@ -79,6 +79,7 @@ function Carte() {
             <Link to="/tarifs" className="btn-primary mt-4">Voir les offres</Link>
           </div>
         )}
+        <Link to="/compte" className="btn-outline absolute left-4 top-4 z-10 !min-h-11 bg-card">Proposer un spot</Link>
         {sel && (
           <aside className="absolute inset-x-0 bottom-0 max-h-[70%] overflow-y-auto border-t border-border bg-card p-6 md:inset-x-auto md:right-6 md:top-6 md:bottom-6 md:w-96 md:border">
             <button onClick={() => setSel(null)} className="eyebrow float-right">Fermer</button>
