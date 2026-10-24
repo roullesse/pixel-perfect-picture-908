@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/hooks/use-auth";
+import { VisitorOfferPopup } from "@/components/VisitorOfferPopup";
 
 const nav = [
   { to: "/cartes/$type", params: { type: "region" }, label: "Cartes Région" },
@@ -109,6 +110,7 @@ export function PageShell({ children, mobileCta = false }: { children: ReactNode
       <main>{children}</main>
       <SiteFooter />
       {mobileCta && <MobileCta />}
+      <VisitorOfferPopup />
     </div>
   );
 }
