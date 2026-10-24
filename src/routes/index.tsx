@@ -7,6 +7,7 @@ import { PRODUCTS, formatPrice } from "@/lib/products";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQuery, additionDate } from "@/lib/catalog";
 import { ProductPreview, AccessComparison } from "@/components/ProductPreview";
+import { GuestSpotForm } from "@/components/GuestSpotForm";
 import heroAsset from "@/assets/hero.webp.asset.json";
 const hero = heroAsset.url;
 import chateauAsset from "@/assets/chateau.webp.asset.json";
@@ -129,6 +130,20 @@ function Index() {
             {[escalier, chateau, chapelle, orangerie].map((src, i) => (
               <img key={i} src={src} alt={["Escalier monumental d’un manoir abandonné", "Salon lumineux d’un château abandonné", "Intérieur d’une chapelle abandonnée", "Orangerie abandonnée envahie de lierre"][i]} loading="lazy" className={`w-full object-cover ${i % 2 ? "aspect-[3/4] md:mt-10" : "aspect-[3/4]"}`} />
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Proposer un spot (ouvert à tous, sans compte) */}
+      <section className="section-y bg-card">
+        <div className="mx-auto max-w-xl px-6">
+          <p className="eyebrow text-center">Contribuer</p>
+          <h2 className="mt-4 text-center text-4xl md:text-5xl">Vous connaissez un lieu oublié ?</h2>
+          <p className="mt-4 text-center text-sm leading-relaxed text-muted-foreground">
+            Proposez-le sans créer de compte. S'il est validé, il rejoindra la collection — et avec un compte, vous recevez 0,50 € dans votre cagnotte.
+          </p>
+          <div className="mt-10 border border-border bg-background p-7 md:p-9">
+            <GuestSpotForm />
           </div>
         </div>
       </section>

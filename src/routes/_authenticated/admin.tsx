@@ -20,10 +20,26 @@ type Row = { id: string; email: string; postal_code: string | null; created_at: 
 function Admin() {
   const [users, setUsers] = useState<Row[]>([]);
   const [selected, setSelected] = useState<Row | null>(null);
+  const [toDelete, setToDelete] = useState<Row | null>(null);
+  const [confirmText, setConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   useEffect(() => {
     supabase.from("profiles").select("id,email,postal_code,created_at").order("created_at", { ascending: false })
       .then(({ data }) => setUsers(data ?? []));
   }, []);
+
+  const deleteUser = async () => {
+    if (!toDelete || confirmText !== "SUPPRIMER") return;
+    setDeleting(true);
+    setDeleteError("");
+    const { error } = await supabase.rpc("admin_delete_user", { _user_id: toDelete.id });
+    setDeleting(false);
+    if (error) { setDeleteError("La suppression a échoué. Réessayez."); return; }
+    setUsers((prev) => prev.filter((u) => u.id !== toDelete.id));
+    setToDelete(null);
+    setConfirmText("");
+  };
 
   return (
     <PageShell>
