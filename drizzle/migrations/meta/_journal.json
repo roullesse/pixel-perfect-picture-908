@@ -92,6 +92,13 @@
       "when": 1792758026864,
       "tag": "0012_spot_suggestions_wallet",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792835887254,
+      "tag": "0013_guest_spot_proposals",
+      "breakpoints": true
     }
   ]
 }
