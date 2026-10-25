@@ -42,7 +42,7 @@ function AdminEmails() {
       setRequestId(id);
       const draft = prepared ?? await prepare({ data: { subject, message, consentConfirmed: true, audienceKey: audience.audienceKey, requestId: id } });
       setPrepared(draft);
-      const result = await send({ data: { campaignId: draft.campaignId, processId: draft.processId, listId: draft.listId } });
+      const result = await send({ data: { campaignId: draft.campaignId, processId: draft.processId, listId: draft.listId, audienceKey: audience.audienceKey } });
       if (result.pending) { setConfirm(false); return; }
       setSuccess("L’envoi a été accepté par Brevo. Les adresses désinscrites ou bloquées seront exclues ; la livraison reste à suivre dans Brevo.");
       setConfirm(false); setPrepared(null); setSubject(""); setMessage(""); setConsent(false); setRequestId(null);

@@ -72,7 +72,7 @@ export const prepareAdminEmail = createServerFn({ method: "POST" })
 
 export const sendAdminEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(input => z.object({ campaignId: z.number().int().positive(), processId: z.number().int().positive(), listId: z.number().int().positive() }).parse(input))
+  .inputValidator(input => z.object({ campaignId: z.number().int().positive(), processId: z.number().int().positive(), listId: z.number().int().positive(), audienceKey: z.string() }).parse(input))
   .handler(async ({ context, data }) => {
     const { data: admin, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     requireEmailAdmin(!error && admin === true);
@@ -83,13 +83,20 @@ export const sendAdminEmail = createServerFn({ method: "POST" })
     if (!campaign.name?.startsWith(`UrbexMaps ${context.userId} `) || !campaign.recipients?.lists?.some((list: { id: number }) => list.id === data.listId)) throw new Error("Campagne non autorisée.");
     if (campaign.status === "sent" || campaign.status === "queued") return { sent: true, pending: false };
     if (campaign.status !== "draft") throw new Error("Cette campagne ne peut pas être envoyée.");
+    const rows: { email: string | null }[] = [];
     // Add existing addresses only after the import completes; this does not alter opt-outs.
     for (let offset = 0; ; offset += 150) {
       const result = await context.supabase.from("profiles").select("email").order("id").range(offset, offset + 149);
       if (result.error) throw new Error("Impossible de lire les destinataires. Aucun envoi effectué.");
-      const emails = emailAudience(result.data ?? []);
-      if (emails.length) await brevo(`contacts/lists/${data.listId}/contacts/add`, "POST", { emails });
+      rows.push(...(result.data ?? []));
       if ((result.data?.length ?? 0) < 150) break;
+    }
+    const emails = emailAudience(rows);
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(emails.join("\n")));
+    const key = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    if (key !== data.audienceKey) throw new Error("La liste des membres a changé. Aucun envoi effectué ; vérifiez la campagne dans Brevo.");
+    for (let offset = 0; offset < emails.length; offset += 150) {
+      await brevo(`contacts/lists/${data.listId}/contacts/add`, "POST", { emails: emails.slice(offset, offset + 150) });
     }
     await brevo(`emailCampaigns/${data.campaignId}/sendNow`, "POST");
     return { sent: true, pending: false };

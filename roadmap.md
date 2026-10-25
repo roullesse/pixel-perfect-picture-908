@@ -1,6 +1,6 @@
 # UrbexMaps roadmap
 - [ ] Email de confirmation : objet « Confirmation du compte », remerciement et présentation simple/propre — attend la configuration du domaine d'envoi.
-- [ ] Section admin « Envoyer un email à tous » : objet/message, confirmation du nombre de destinataires et résultat d'envoi — attend le choix d'un service d'envoi collectif ; interdit via les emails intégrés Lovable.
+- [x] Section admin « Envoyer un email à tous » : Brevo connecté, objet/message, confirmation des 10 adresses actuelles, contrôle admin et respect des désinscriptions ; formulaire connecté vérifié sans envoyer aux membres, livraison réelle non testée.
 - [x] Lien ambassadeur : code appliqué automatiquement (bandeau de confirmation + prix barré au paiement), vente rattachée à l'ambassadeur même en cas de clic rapide ; vérifié en navigateur.
 - [x] Export KML des spots accessibles depuis Ma carte : ajouté, tests passés, publication demandée.
 - [ ] Vérification du téléchargement KML connecté : accès au compte admin refusé, attend une connexion autorisée.
