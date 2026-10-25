@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Collective member emails use admin-authorized Brevo campaigns, with recipient confirmation and preserved opt-outs; never use Lovable app-email sending for broadcasts.
 - Public product listings use the aggregate-only territory_catalog RPC through a public server function and shared query; no spot rows, coordinates, photos or access tips enter public catalogue responses, so paid-location privacy stays intact.
 - Public product previews use explicitly fictional geography and illustrative examples, never real member locations; latest_spot_at is labelled as latest addition, not a verified inspection or update date.
 - Promo codes live in `ambassador_codes`; pricing, discount and commission are computed only in the database (`promo_apply`, `create_order`) — the client mirror in `src/lib/coupon.ts` is display-only, so prices can't be tampered with.

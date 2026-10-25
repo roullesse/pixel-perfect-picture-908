@@ -25,6 +25,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCarteRouteImport } from './routes/_authenticated/carte'
 import { Route as AuthenticatedCompteRouteImport } from './routes/_authenticated/compte'
 import { Route as CartesTypeRouteImport } from './routes/cartes.$type'
+import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin_.emails'
 import { Route as AuthenticatedAdminPaiementsRouteImport } from './routes/_authenticated/admin_.paiements'
 import { Route as AuthenticatedAdminPromosRouteImport } from './routes/_authenticated/admin_.promos'
 import { Route as AuthenticatedAdminPropositionsRouteImport } from './routes/_authenticated/admin_.propositions'
@@ -109,6 +110,12 @@ const CartesTypeRoute = CartesTypeRouteImport.update({
   path: '/cartes/$type',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminEmailsRoute =
+  AuthenticatedAdminEmailsRouteImport.update({
+    id: '/admin_/emails',
+    path: '/admin/emails',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminPaiementsRoute =
   AuthenticatedAdminPaiementsRouteImport.update({
     id: '/admin_/paiements',
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/promos': typeof AuthenticatedAdminPromosRoute
   '/admin/propositions': typeof AuthenticatedAdminPropositionsRoute
@@ -170,6 +178,7 @@ export interface FileRoutesByTo {
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/promos': typeof AuthenticatedAdminPromosRoute
   '/admin/propositions': typeof AuthenticatedAdminPropositionsRoute
@@ -193,6 +202,7 @@ export interface FileRoutesById {
   '/_authenticated/carte': typeof AuthenticatedCarteRoute
   '/_authenticated/compte': typeof AuthenticatedCompteRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/_authenticated/admin_/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin_/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/_authenticated/admin_/promos': typeof AuthenticatedAdminPromosRoute
   '/_authenticated/admin_/propositions': typeof AuthenticatedAdminPropositionsRoute
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/carte'
     | '/compte'
     | '/cartes/$type'
+    | '/admin/emails'
     | '/admin/paiements'
     | '/admin/promos'
     | '/admin/propositions'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/carte'
     | '/compte'
     | '/cartes/$type'
+    | '/admin/emails'
     | '/admin/paiements'
     | '/admin/promos'
     | '/admin/propositions'
@@ -259,6 +271,7 @@ export interface FileRouteTypes {
     | '/_authenticated/carte'
     | '/_authenticated/compte'
     | '/cartes/$type'
+    | '/_authenticated/admin_/emails'
     | '/_authenticated/admin_/paiements'
     | '/_authenticated/admin_/promos'
     | '/_authenticated/admin_/propositions'
@@ -395,6 +408,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartesTypeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/emails': {
+      id: '/_authenticated/admin_/emails'
+      path: '/admin/emails'
+      fullPath: '/admin/emails'
+      preLoaderRoute: typeof AuthenticatedAdminEmailsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/paiements': {
       id: '/_authenticated/admin_/paiements'
       path: '/admin/paiements'
@@ -430,6 +450,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCarteRoute: typeof AuthenticatedCarteRoute
   AuthenticatedCompteRoute: typeof AuthenticatedCompteRoute
+  AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
   AuthenticatedAdminPaiementsRoute: typeof AuthenticatedAdminPaiementsRoute
   AuthenticatedAdminPromosRoute: typeof AuthenticatedAdminPromosRoute
   AuthenticatedAdminPropositionsRoute: typeof AuthenticatedAdminPropositionsRoute
@@ -440,6 +461,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCarteRoute: AuthenticatedCarteRoute,
   AuthenticatedCompteRoute: AuthenticatedCompteRoute,
+  AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
   AuthenticatedAdminPaiementsRoute: AuthenticatedAdminPaiementsRoute,
   AuthenticatedAdminPromosRoute: AuthenticatedAdminPromosRoute,
   AuthenticatedAdminPropositionsRoute: AuthenticatedAdminPropositionsRoute,
