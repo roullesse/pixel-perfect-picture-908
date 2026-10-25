@@ -1,5 +1,6 @@
 # UrbexMaps roadmap
 - [ ] Google Search Console : connexion et sitemap vérifiés ; publier la balise META avec accord, valider le site, l’ajouter et soumettre le sitemap.
+- [ ] Publier les améliorations du mail de confirmation et l’envoi collectif Brevo ; terminer la présentation du mail après configuration du domaine d’envoi.
 - [ ] Email de confirmation : objet « Confirmation du compte », remerciement et présentation simple/propre — attend la configuration du domaine d'envoi.
 - [x] Section admin « Envoyer un email à tous » : Brevo connecté, objet/message, confirmation des 10 adresses actuelles, contrôle admin et respect des désinscriptions ; formulaire connecté vérifié sans envoyer aux membres, livraison réelle non testée.
 - [x] Lien ambassadeur : code appliqué automatiquement (bandeau de confirmation + prix barré au paiement), vente rattachée à l'ambassadeur même en cas de clic rapide ; vérifié en navigateur.
