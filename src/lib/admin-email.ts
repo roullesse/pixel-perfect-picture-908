@@ -13,7 +13,7 @@ export function requireEmailAdmin(isAdmin: boolean) {
 export function emailAudience(rows: { email: string | null }[]) {
   return [...new Set(rows.flatMap(({ email }) => {
     const value = email?.trim().toLowerCase();
-    return value && z.email().safeParse(value).success ? [value] : [];
+    return value && z.string().email().safeParse(value).success ? [value] : [];
   }))].sort();
 }
 
