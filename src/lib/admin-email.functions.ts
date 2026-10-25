@@ -63,20 +63,16 @@ export const prepareAdminEmail = createServerFn({ method: "POST" })
     const imported = await brevo("contacts/import", "POST", {
       listIds: [list.id], jsonBody: emails.map(email => ({ email })), updateExistingContacts: false,
     });
-    // Attach already existing contacts without modifying their blacklist state.
-    for (let offset = 0; offset < emails.length; offset += 150) {
-      await brevo(`contacts/lists/${list.id}/contacts/add`, "POST", { emails: emails.slice(offset, offset + 150) });
-    }
     const campaign = await brevo("emailCampaigns", "POST", {
-      name: `UrbexMaps ${data.requestId}`, sender: { id: sender.id }, subject: data.subject,
+      name: `UrbexMaps ${context.userId} ${data.requestId}`, sender: { id: sender.id }, subject: data.subject,
       htmlContent: campaignHtml(data.message), recipients: { listIds: [list.id] },
     });
-    return { campaignId: campaign.id as number, processId: imported.processId as number, count: emails.length };
+    return { campaignId: campaign.id as number, processId: imported.processId as number, listId: list.id as number, count: emails.length };
   });
 
 export const sendAdminEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(input => z.object({ campaignId: z.number().int().positive(), processId: z.number().int().positive() }).parse(input))
+  .inputValidator(input => z.object({ campaignId: z.number().int().positive(), processId: z.number().int().positive(), listId: z.number().int().positive() }).parse(input))
   .handler(async ({ context, data }) => {
     const { data: admin, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     requireEmailAdmin(!error && admin === true);
@@ -84,9 +80,17 @@ export const sendAdminEmail = createServerFn({ method: "POST" })
     if (process.status === "queued" || process.status === "processing") return { sent: false, pending: true };
     if (process.status !== "completed") throw new Error("Brevo n’a pas terminé la préparation. Aucun envoi effectué.");
     const campaign = await brevo(`emailCampaigns/${data.campaignId}`);
-    if (!campaign.name?.startsWith("UrbexMaps ")) throw new Error("Campagne non autorisée.");
+    if (!campaign.name?.startsWith(`UrbexMaps ${context.userId} `) || !campaign.recipients?.lists?.some((list: { id: number }) => list.id === data.listId)) throw new Error("Campagne non autorisée.");
     if (campaign.status === "sent" || campaign.status === "queued") return { sent: true, pending: false };
     if (campaign.status !== "draft") throw new Error("Cette campagne ne peut pas être envoyée.");
+    // Add existing addresses only after the import completes; this does not alter opt-outs.
+    for (let offset = 0; ; offset += 150) {
+      const result = await context.supabase.from("profiles").select("email").order("id").range(offset, offset + 149);
+      if (result.error) throw new Error("Impossible de lire les destinataires. Aucun envoi effectué.");
+      const emails = emailAudience(result.data ?? []);
+      if (emails.length) await brevo(`contacts/lists/${data.listId}/contacts/add`, "POST", { emails });
+      if ((result.data?.length ?? 0) < 150) break;
+    }
     await brevo(`emailCampaigns/${data.campaignId}/sendNow`, "POST");
     return { sent: true, pending: false };
   });

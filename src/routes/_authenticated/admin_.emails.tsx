@@ -32,7 +32,7 @@ function AdminEmails() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [prepared, setPrepared] = useState<{ campaignId: number; processId: number; count: number } | null>(null);
+  const [prepared, setPrepared] = useState<{ campaignId: number; processId: number; listId: number; count: number } | null>(null);
   const [requestId, setRequestId] = useState<string | null>(null);
   const submit = async () => {
     if (busy) return;
@@ -42,7 +42,7 @@ function AdminEmails() {
       setRequestId(id);
       const draft = prepared ?? await prepare({ data: { subject, message, consentConfirmed: true, audienceKey: audience.audienceKey, requestId: id } });
       setPrepared(draft);
-      const result = await send({ data: { campaignId: draft.campaignId, processId: draft.processId } });
+      const result = await send({ data: { campaignId: draft.campaignId, processId: draft.processId, listId: draft.listId } });
       if (result.pending) { setConfirm(false); return; }
       setSuccess("L’envoi a été accepté par Brevo. Les adresses désinscrites ou bloquées seront exclues ; la livraison reste à suivre dans Brevo.");
       setConfirm(false); setPrepared(null); setSubject(""); setMessage(""); setConsent(false); setRequestId(null);
