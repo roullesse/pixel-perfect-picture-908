@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { VisitorOfferPopup } from "@/components/VisitorOfferPopup";
 import { discountLabel, getStoredCoupon } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
+import { INSTAGRAM_URL } from "@/lib/seo";
 
 const nav = [
   { to: "/cartes/$type", params: { type: "region" }, label: "Cartes Région" },
@@ -17,6 +18,7 @@ const nav = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  const links = user ? [...nav, { to: "/carte", label: "Ma carte" } as const] : nav;
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -29,7 +31,7 @@ export function SiteHeader() {
           Urbex<span className="italic text-gold">Maps</span>
         </Link>
         <nav className="hidden items-center gap-7 lg:flex">
-          {nav.map((n) => (
+          {links.map((n) => (
             <Link key={n.label} {...(n as any)} className="text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground">
               {n.label}
             </Link>
@@ -53,7 +55,7 @@ export function SiteHeader() {
       {open && createPortal(
         <div className="fixed inset-x-0 bottom-0 top-[69px] z-[60] flex flex-col overflow-y-auto bg-background px-6 pb-10 pt-6 lg:hidden">
           <nav className="flex flex-col">
-            {nav.map((n) => (
+            {links.map((n) => (
               <Link key={n.label} {...(n as any)} onClick={() => setOpen(false)} className="border-b border-border py-5 font-serif text-3xl">
                 {n.label}
               </Link>
@@ -77,12 +79,17 @@ export function SiteFooter() {
         <div>
           <p className="font-serif text-2xl">Urbex<span className="italic text-gold">Maps</span></p>
           <p className="mt-3 text-sm text-muted-foreground">L'exploration, avec discrétion.</p>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block py-1.5 text-sm text-muted-foreground underline">Instagram @urbex.maps.fr</a>
         </div>
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">
           <Link to="/cartes/$type" params={{ type: "region" }} className="py-1.5">Cartes Région</Link>
           <Link to="/cartes/$type" params={{ type: "departement" }} className="py-1.5">Cartes Département</Link>
           <Link to="/cartes/$type" params={{ type: "pays" }} className="py-1.5">Cartes Pays</Link>
           <Link to="/abonnement" className="py-1.5">Abonnement local</Link>
+          <Link to="/tarifs" className="py-1.5">Tarifs</Link>
+          <Link to="/urbex" className="py-1.5">Lieux abandonnés par région</Link>
+          <Link to="/carte-urbex-gratuite" className="py-1.5">Carte urbex gratuite</Link>
+          <Link to="/blog" className="py-1.5">Blog</Link>
         </div>
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">
           <Link to="/cgv" className="py-1.5">Conditions générales de vente</Link>
