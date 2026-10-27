@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AbonnementRouteImport } from './routes/abonnement'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CarteUrbexGratuiteRouteImport } from './routes/carte-urbex-gratuite'
 import { Route as CgvRouteImport } from './routes/cgv'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
@@ -24,7 +25,11 @@ import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCarteRouteImport } from './routes/_authenticated/carte'
 import { Route as AuthenticatedCompteRouteImport } from './routes/_authenticated/compte'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CartesTypeRouteImport } from './routes/cartes.$type'
+import { Route as UrbexIndexRouteImport } from './routes/urbex.index'
+import { Route as UrbexSlugRouteImport } from './routes/urbex.$slug'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin_.emails'
 import { Route as AuthenticatedAdminPaiementsRouteImport } from './routes/_authenticated/admin_.paiements'
 import { Route as AuthenticatedAdminPromosRouteImport } from './routes/_authenticated/admin_.promos'
@@ -48,6 +53,11 @@ const AbonnementRoute = AbonnementRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CarteUrbexGratuiteRoute = CarteUrbexGratuiteRouteImport.update({
+  id: '/carte-urbex-gratuite',
+  path: '/carte-urbex-gratuite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CgvRoute = CgvRouteImport.update({
@@ -105,9 +115,29 @@ const AuthenticatedCompteRoute = AuthenticatedCompteRouteImport.update({
   path: '/compte',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CartesTypeRoute = CartesTypeRouteImport.update({
   id: '/cartes/$type',
   path: '/cartes/$type',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UrbexIndexRoute = UrbexIndexRouteImport.update({
+  id: '/urbex/',
+  path: '/urbex/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UrbexSlugRoute = UrbexSlugRouteImport.update({
+  id: '/urbex/$slug',
+  path: '/urbex/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminEmailsRoute =
@@ -144,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/abonnement': typeof AbonnementRoute
   '/auth': typeof AuthRoute
+  '/carte-urbex-gratuite': typeof CarteUrbexGratuiteRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/disclaimer': typeof DisclaimerRoute
@@ -155,7 +186,11 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/urbex/$slug': typeof UrbexSlugRoute
+  '/blog/': typeof BlogIndexRoute
+  '/urbex/': typeof UrbexIndexRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/promos': typeof AuthenticatedAdminPromosRoute
@@ -166,6 +201,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/abonnement': typeof AbonnementRoute
   '/auth': typeof AuthRoute
+  '/carte-urbex-gratuite': typeof CarteUrbexGratuiteRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/disclaimer': typeof DisclaimerRoute
@@ -177,7 +213,11 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/urbex/$slug': typeof UrbexSlugRoute
+  '/blog': typeof BlogIndexRoute
+  '/urbex': typeof UrbexIndexRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/promos': typeof AuthenticatedAdminPromosRoute
@@ -190,6 +230,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/abonnement': typeof AbonnementRoute
   '/auth': typeof AuthRoute
+  '/carte-urbex-gratuite': typeof CarteUrbexGratuiteRoute
   '/cgv': typeof CgvRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/disclaimer': typeof DisclaimerRoute
@@ -201,7 +242,11 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/carte': typeof AuthenticatedCarteRoute
   '/_authenticated/compte': typeof AuthenticatedCompteRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/urbex/$slug': typeof UrbexSlugRoute
+  '/blog/': typeof BlogIndexRoute
+  '/urbex/': typeof UrbexIndexRoute
   '/_authenticated/admin_/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin_/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/_authenticated/admin_/promos': typeof AuthenticatedAdminPromosRoute
@@ -214,6 +259,7 @@ export interface FileRouteTypes {
     | '/'
     | '/abonnement'
     | '/auth'
+    | '/carte-urbex-gratuite'
     | '/cgv'
     | '/confidentialite'
     | '/disclaimer'
@@ -225,7 +271,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/carte'
     | '/compte'
+    | '/blog/$slug'
     | '/cartes/$type'
+    | '/urbex/$slug'
+    | '/blog/'
+    | '/urbex/'
     | '/admin/emails'
     | '/admin/paiements'
     | '/admin/promos'
@@ -236,6 +286,7 @@ export interface FileRouteTypes {
     | '/'
     | '/abonnement'
     | '/auth'
+    | '/carte-urbex-gratuite'
     | '/cgv'
     | '/confidentialite'
     | '/disclaimer'
@@ -247,7 +298,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/carte'
     | '/compte'
+    | '/blog/$slug'
     | '/cartes/$type'
+    | '/urbex/$slug'
+    | '/blog'
+    | '/urbex'
     | '/admin/emails'
     | '/admin/paiements'
     | '/admin/promos'
@@ -259,6 +314,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/abonnement'
     | '/auth'
+    | '/carte-urbex-gratuite'
     | '/cgv'
     | '/confidentialite'
     | '/disclaimer'
@@ -270,7 +326,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/carte'
     | '/_authenticated/compte'
+    | '/blog/$slug'
     | '/cartes/$type'
+    | '/urbex/$slug'
+    | '/blog/'
+    | '/urbex/'
     | '/_authenticated/admin_/emails'
     | '/_authenticated/admin_/paiements'
     | '/_authenticated/admin_/promos'
@@ -283,6 +343,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AbonnementRoute: typeof AbonnementRoute
   AuthRoute: typeof AuthRoute
+  CarteUrbexGratuiteRoute: typeof CarteUrbexGratuiteRoute
   CgvRoute: typeof CgvRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   DisclaimerRoute: typeof DisclaimerRoute
@@ -291,7 +352,11 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TarifsRoute: typeof TarifsRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   CartesTypeRoute: typeof CartesTypeRoute
+  UrbexSlugRoute: typeof UrbexSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+  UrbexIndexRoute: typeof UrbexIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -322,6 +387,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/carte-urbex-gratuite': {
+      id: '/carte-urbex-gratuite'
+      path: '/carte-urbex-gratuite'
+      fullPath: '/carte-urbex-gratuite'
+      preLoaderRoute: typeof CarteUrbexGratuiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cgv': {
@@ -401,11 +473,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cartes/$type': {
       id: '/cartes/$type'
       path: '/cartes/$type'
       fullPath: '/cartes/$type'
       preLoaderRoute: typeof CartesTypeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/urbex/': {
+      id: '/urbex/'
+      path: '/urbex'
+      fullPath: '/urbex/'
+      preLoaderRoute: typeof UrbexIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/urbex/$slug': {
+      id: '/urbex/$slug'
+      path: '/urbex/$slug'
+      fullPath: '/urbex/$slug'
+      preLoaderRoute: typeof UrbexSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin_/emails': {
@@ -476,6 +576,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AbonnementRoute: AbonnementRoute,
   AuthRoute: AuthRoute,
+  CarteUrbexGratuiteRoute: CarteUrbexGratuiteRoute,
   CgvRoute: CgvRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
   DisclaimerRoute: DisclaimerRoute,
@@ -484,7 +585,11 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TarifsRoute: TarifsRoute,
+  BlogSlugRoute: BlogSlugRoute,
   CartesTypeRoute: CartesTypeRoute,
+  UrbexSlugRoute: UrbexSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
+  UrbexIndexRoute: UrbexIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

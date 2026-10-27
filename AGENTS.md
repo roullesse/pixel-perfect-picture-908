@@ -21,3 +21,6 @@
 - Route heads use the shared SEO helper with leaf-only self-canonicals; public schemas reuse product and FAQ data to prevent contradictory claims.
 - Each route declares a required sitemap decision; the router-derived sitemap excludes private subtrees and expands supported product types without exposing spots.
 - Ambassador links use the public site origin and existing promo attribution, with a selectable public destination; never share preview-origin links with buyers.
+- Territory pages `/urbex/$slug` derive slugs and parents from the aggregate catalogue only (`src/lib/territories.ts`); editorial copy lives in `src/content/territoires.ts`, zero-spot territories are noindex and left out of the sitemap.
+- Each page shows its own FAQ set from `src/lib/faq.ts` and emits `faqSchema(sameItems)`, so displayed and structured FAQs never diverge.
+- Blog posts and the free-map selection are static content modules under `src/content/`; the free map stays empty until verified public or owner-approved places are supplied.

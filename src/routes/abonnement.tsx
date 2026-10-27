@@ -1,3 +1,4 @@
+import { FAQS } from "@/lib/faq";
 import shareImage from "@/assets/orangerie-share.webp.asset.json";
 import { pageHead, assetURL, faqSchema, productSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -13,7 +14,7 @@ const escalier = escalierAsset.url;
 
 export const Route = createFileRoute("/abonnement")({
   staticData: { sitemap: true },
-  head: () => pageHead({ path: "/abonnement", title: "Abonnement Local Urbex – Spots à moins de 50 km | 5,50 €/mois", description: "Découvrez les spots urbex dans un rayon de 50 km autour de votre code postal. Abonnement à 5,50 €/mois, sans carte préalable, résiliable à tout moment.", image: assetURL(shareImage.url), preload: orangerie, schemas: [productSchema("subscription", "Spots dans un rayon de 50 km autour du code postal, 5,50 € par mois.", assetURL(shareImage.url)), faqSchema] }),
+  head: () => pageHead({ path: "/abonnement", title: "Abonnement Local Urbex – Spots à moins de 50 km | 5,50 €/mois", description: "Découvrez les spots urbex dans un rayon de 50 km autour de votre code postal. Abonnement à 5,50 €/mois, sans carte préalable, résiliable à tout moment.", image: assetURL(shareImage.url), preload: orangerie, schemas: [productSchema("subscription", "Spots dans un rayon de 50 km autour du code postal, 5,50 € par mois.", assetURL(shareImage.url)), faqSchema(FAQS.abonnement)] }),
   component: Abonnement,
 });
 
@@ -52,7 +53,7 @@ function Abonnement() {
         </div>
       </section>
       <Testimonials />
-      <Faq />
+      <Faq items={FAQS.abonnement} />
       <section className="px-6 pb-8 text-center">
         <Link to="/paiement" search={{ produit: "subscription" }} className="btn-gold w-full sm:w-auto">Souscrire — {formatPrice(SUBSCRIPTION.price)}/mois</Link>
       </section>
