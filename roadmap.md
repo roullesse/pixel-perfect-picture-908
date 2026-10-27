@@ -28,7 +28,8 @@
 - [x] Fond de carte vide sur mobile (fournisseur de fond de carte changé)
 - [x] Publier pour mettre en ligne carte + codes promo (action de l'utilisateur)
 - [ ] Étape 5 : admin complet (stats, territoires)
-- [ ] Blog SEO (optionnel)
+- [x] Blog SEO : 3 articles, pages territoires /urbex, carte gratuite (liste vide en attente des lieux)
 - [x] Vérifier le parcours PayPal (lien OK, PayPal bloque les robots : test réel à faire par l'utilisateur)
 - [x] 15 spots documentés ajoutés (à vérifier) — en ajouter via import CSV
 - [x] Proposition de spots par les membres + cagnotte 0,50 € par spot validé, publié.
+- [ ] Mentions légales : nom\/raison sociale et adresse complète à fournir ; logo pour les données structurées à fournir.
