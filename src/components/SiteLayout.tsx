@@ -11,7 +11,7 @@ const nav = [
   { to: "/cartes/$type", params: { type: "departement" }, label: "Cartes Département" },
   { to: "/cartes/$type", params: { type: "pays" }, label: "Cartes Pays" },
   { to: "/abonnement", label: "Abonnement local" },
-  { to: "/carte", label: "Ma carte" },
+  { to: "/urbex", label: "Lieux par région" },
 ] as const;
 
 export function SiteHeader() {

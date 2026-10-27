@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { MapPin, LockKeyhole, ArrowRight, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import demoMap from "@/assets/demo-map.jpg";
+import demoMap from "@/assets/demo-map.webp";
 import chateau from "@/assets/chateau.webp.asset.json";
 import chapelle from "@/assets/chapelle.webp.asset.json";
 import { PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
