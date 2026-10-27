@@ -51,7 +51,7 @@ describe("Structured data and territory pages", () => {
     const d = territoryDescription({ kind: "departement", name: "Calvados", spot_count: 1234 });
     expect(d.length).toBeLessThanOrEqual(155);
     expect(d).toContain("15,00");
-    expect(d).toContain("1 234");
+    expect(d).toContain("1\u202f234");
   });
   it("publishes exactly the 3 requested articles", () => { expect(POSTS).toHaveLength(3); });
 });
