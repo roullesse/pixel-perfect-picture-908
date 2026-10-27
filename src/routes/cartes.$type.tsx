@@ -7,6 +7,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQuery, additionDate } from "@/lib/catalog";
+import { territorySlugs, type CatalogItem } from "@/lib/territories";
+import { breadcrumbSchema } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { ProductPreview, AccessComparison } from "@/components/ProductPreview";
 import { PageShell } from "@/components/SiteLayout";
@@ -34,7 +36,7 @@ export const Route = createFileRoute("/cartes/$type")({
     const t = TYPES[params.type as T];
     if (!t) return pageHead({ path: `/cartes/${encodeURIComponent(params.type)}`, title: "Carte introuvable – UrbexMaps", description: "Cette carte urbex n’existe pas.", noindex: true });
     const description = `${t.pitch} Consultez les territoires et leurs nombres de spots. Cartes PayPal accessibles dès votre déclaration ; SOL après validation. Respectez la propriété privée.`;
-    return pageHead({ path: `/cartes/${params.type}`, title: `${t.title} – ${formatPrice(t.price)} à vie | UrbexMaps`, description, image: assetURL(t.share), type: "product", preload: t.img, schemas: [productSchema(params.type, description, assetURL(t.share)), faqSchema(FAQS.cartes)] });
+    return pageHead({ path: `/cartes/${params.type}`, title: `${t.title} – ${formatPrice(t.price)} à vie | UrbexMaps`, description, image: assetURL(t.share), type: "product", preload: t.img, schemas: [breadcrumbSchema([{ name: "Accueil", path: "/" }, { name: "Tarifs", path: "/tarifs" }, { name: t.title, path: `/cartes/${params.type}` }]), productSchema(params.type, description, assetURL(t.share)), faqSchema(FAQS.cartes)] });
   },
   component: CartesPage,
 });
@@ -44,6 +46,7 @@ function CartesPage() {
   const t = TYPES[type];
   const { data: catalog, refetch, isFetching } = useSuspenseQuery(catalogQuery);
   const items = useMemo(() => catalog.items.filter(i => i.kind === type).sort((a, b) => type === "departement" ? (a.code ?? "").localeCompare(b.code ?? "") : a.name.localeCompare(b.name, "fr")), [catalog.items, type]);
+  const slugs = useMemo(() => territorySlugs(catalog.items as CatalogItem[]), [catalog.items]);
   const [q, setQ] = useState("");
   const [country, setCountry] = useState("");
 
@@ -89,7 +92,7 @@ function CartesPage() {
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Territoires disponibles">
           {filtered.map((i) => (
             <li key={i.id} className="flex flex-col border border-border bg-card p-5">
-              <p className="font-serif text-2xl">{i.code && <span className="eyebrow mr-2">{i.code}</span>}{i.name}</p>
+              <p className="font-serif text-2xl"><Link to="/urbex/$slug" params={{ slug: slugs.get(i.id)! }} className="hover:text-gold hover:underline">{i.code && <span className="eyebrow mr-2">{i.code}</span>}{i.name}</Link></p>
               <p className="mt-3 font-medium">{Number(i.spot_count).toLocaleString("fr-FR")} spots</p>
               <p className="mt-1 flex-1 text-xs text-muted-foreground">{i.latest_spot_at ? `Dernier ajout : ${additionDate(i.latest_spot_at)}` : "Aucun spot répertorié actuellement"}</p>
               {Number(i.spot_count) > 0 ? <Button asChild variant="outline" className="mt-5 min-h-12 w-full"><Link to="/paiement" search={{ produit: type, territoire: i.id }} aria-label={`Acheter ${i.name}`}>Acheter · {formatPrice(t.price)} →</Link></Button> : <p className="mt-5 text-sm text-muted-foreground">À venir — achat non proposé</p>}

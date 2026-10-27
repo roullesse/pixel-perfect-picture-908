@@ -25,6 +25,8 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCarteRouteImport } from './routes/_authenticated/carte'
 import { Route as AuthenticatedCompteRouteImport } from './routes/_authenticated/compte'
 import { Route as CartesTypeRouteImport } from './routes/cartes.$type'
+import { Route as UrbexIndexRouteImport } from './routes/urbex.index'
+import { Route as UrbexSlugRouteImport } from './routes/urbex.$slug'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin_.emails'
 import { Route as AuthenticatedAdminPaiementsRouteImport } from './routes/_authenticated/admin_.paiements'
 import { Route as AuthenticatedAdminPromosRouteImport } from './routes/_authenticated/admin_.promos'
@@ -110,6 +112,16 @@ const CartesTypeRoute = CartesTypeRouteImport.update({
   path: '/cartes/$type',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UrbexIndexRoute = UrbexIndexRouteImport.update({
+  id: '/urbex/',
+  path: '/urbex/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UrbexSlugRoute = UrbexSlugRouteImport.update({
+  id: '/urbex/$slug',
+  path: '/urbex/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminEmailsRoute =
   AuthenticatedAdminEmailsRouteImport.update({
     id: '/admin_/emails',
@@ -156,6 +168,8 @@ export interface FileRoutesByFullPath {
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/urbex/$slug': typeof UrbexSlugRoute
+  '/urbex/': typeof UrbexIndexRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/promos': typeof AuthenticatedAdminPromosRoute
@@ -178,6 +192,8 @@ export interface FileRoutesByTo {
   '/carte': typeof AuthenticatedCarteRoute
   '/compte': typeof AuthenticatedCompteRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/urbex/$slug': typeof UrbexSlugRoute
+  '/urbex': typeof UrbexIndexRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/admin/promos': typeof AuthenticatedAdminPromosRoute
@@ -202,6 +218,8 @@ export interface FileRoutesById {
   '/_authenticated/carte': typeof AuthenticatedCarteRoute
   '/_authenticated/compte': typeof AuthenticatedCompteRoute
   '/cartes/$type': typeof CartesTypeRoute
+  '/urbex/$slug': typeof UrbexSlugRoute
+  '/urbex/': typeof UrbexIndexRoute
   '/_authenticated/admin_/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin_/paiements': typeof AuthenticatedAdminPaiementsRoute
   '/_authenticated/admin_/promos': typeof AuthenticatedAdminPromosRoute
@@ -226,6 +244,8 @@ export interface FileRouteTypes {
     | '/carte'
     | '/compte'
     | '/cartes/$type'
+    | '/urbex/$slug'
+    | '/urbex/'
     | '/admin/emails'
     | '/admin/paiements'
     | '/admin/promos'
@@ -248,6 +268,8 @@ export interface FileRouteTypes {
     | '/carte'
     | '/compte'
     | '/cartes/$type'
+    | '/urbex/$slug'
+    | '/urbex'
     | '/admin/emails'
     | '/admin/paiements'
     | '/admin/promos'
@@ -271,6 +293,8 @@ export interface FileRouteTypes {
     | '/_authenticated/carte'
     | '/_authenticated/compte'
     | '/cartes/$type'
+    | '/urbex/$slug'
+    | '/urbex/'
     | '/_authenticated/admin_/emails'
     | '/_authenticated/admin_/paiements'
     | '/_authenticated/admin_/promos'
@@ -292,6 +316,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TarifsRoute: typeof TarifsRoute
   CartesTypeRoute: typeof CartesTypeRoute
+  UrbexSlugRoute: typeof UrbexSlugRoute
+  UrbexIndexRoute: typeof UrbexIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -408,6 +434,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartesTypeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/urbex/': {
+      id: '/urbex/'
+      path: '/urbex'
+      fullPath: '/urbex/'
+      preLoaderRoute: typeof UrbexIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/urbex/$slug': {
+      id: '/urbex/$slug'
+      path: '/urbex/$slug'
+      fullPath: '/urbex/$slug'
+      preLoaderRoute: typeof UrbexSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin_/emails': {
       id: '/_authenticated/admin_/emails'
       path: '/admin/emails'
@@ -485,6 +525,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TarifsRoute: TarifsRoute,
   CartesTypeRoute: CartesTypeRoute,
+  UrbexSlugRoute: UrbexSlugRoute,
+  UrbexIndexRoute: UrbexIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -30,7 +30,7 @@ export function territoryDescription(t: Pick<CatalogItem, "kind" | "name" | "spo
 type Loaded = { t: CatalogItem; slug: string; parent: (CatalogItem & { slug: string }) | null; children: (CatalogItem & { slug: string })[] };
 
 export const Route = createFileRoute("/urbex/$slug")({
-  staticData: { sitemap: false },
+  staticData: { sitemap: true },
   loader: async ({ context, params }): Promise<Loaded> => {
     const catalog = await context.queryClient.ensureQueryData(catalogQuery);
     if (catalog.error) throw new Error("Catalogue indisponible");
