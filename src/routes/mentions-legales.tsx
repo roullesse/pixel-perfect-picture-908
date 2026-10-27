@@ -8,8 +8,9 @@ export const Route = createFileRoute("/mentions-legales")({
   component: () => (
     <LegalPage title="Mentions légales">
       <h2>Éditeur</h2>
-      <p>UrbexMaps — [Nom / raison sociale à compléter], [adresse à compléter].</p>
+      <p>UrbexMaps — Nom / raison sociale : à compléter. Adresse : Lyon (adresse complète à compléter).</p>
       <p>Contact : pub.phantomblack@gmail.com</p>
+      <p>Instagram : <a href="https://www.instagram.com/urbex.maps.fr/" target="_blank" rel="noopener noreferrer">@urbex.maps.fr</a></p>
       <h2>Hébergement</h2>
       <p>Site hébergé par Lovable.</p>
       <h2>Propriété intellectuelle</h2>
