@@ -1,3 +1,4 @@
+import { FAQS } from "@/lib/faq";
 import shareImage from "@/assets/sanatorium-share.webp.asset.json";
 import { pageHead, assetURL, faqSchema, productSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -17,7 +18,7 @@ const IMG: Record<string, string> = { region: chateau, departement: escalier, pa
 
 export const Route = createFileRoute("/tarifs")({
   staticData: { sitemap: true },
-  head: () => pageHead({ path: "/tarifs", title: "Tarifs des cartes urbex et abonnement local – UrbexMaps", description: "Comparez nos cartes urbex à vie : Région 25 €, Département 15 €, Pays 35 €. Abonnement local à 5,50 €/mois pour les spots autour de votre code postal.", image: assetURL(shareImage.url), schemas: [...PRODUCTS.map(p => productSchema(p.id, p.desc)), productSchema("subscription", "Abonnement local de 50 km à 5,50 € par mois."), faqSchema] }),
+  head: () => pageHead({ path: "/tarifs", title: "Tarifs des cartes urbex et abonnement local – UrbexMaps", description: "Comparez nos cartes urbex à vie : Région 25 €, Département 15 €, Pays 35 €. Abonnement local à 5,50 €/mois pour les spots autour de votre code postal.", image: assetURL(shareImage.url), schemas: [...PRODUCTS.map(p => productSchema(p.id, p.desc)), productSchema("subscription", "Abonnement local de 50 km à 5,50 € par mois."), faqSchema(FAQS.tarifs)] }),
   component: Tarifs,
 });
 
@@ -67,7 +68,7 @@ function Tarifs() {
           </ol>
         </div>
       </section>
-      <Faq />
+      <Faq items={FAQS.tarifs} />
     </PageShell>
   );
 }

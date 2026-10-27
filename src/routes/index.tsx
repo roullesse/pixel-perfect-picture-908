@@ -1,3 +1,4 @@
+import { FAQS } from "@/lib/faq";
 import shareImage from "@/assets/hero-share.webp.asset.json";
 import { pageHead, assetURL, faqSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -26,7 +27,7 @@ const carteAncienne = carteAncienneAsset.url;
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
-  head: () => pageHead({ path: "/", title: "Carte urbex France & francophonie – UrbexMaps", description: "Découvrez des lieux abandonnés géolocalisés en France et en francophonie. Abonnement local à 5,50 €/mois sur 50 km ou cartes à vie dès 15 €.", image: assetURL(shareImage.url), preload: hero, schemas: [faqSchema] }),
+  head: () => pageHead({ path: "/", title: "Carte urbex France & francophonie – UrbexMaps", description: "Découvrez des lieux abandonnés géolocalisés en France et en francophonie. Abonnement local à 5,50 €/mois sur 50 km ou cartes à vie dès 15 €.", image: assetURL(shareImage.url), preload: hero, schemas: [faqSchema(FAQS.home)] }),
   component: Index,
 });
 
@@ -148,7 +149,7 @@ function Index() {
         </div>
       </section>
 
-      <Faq />
+      <Faq items={FAQS.home} />
 
       {/* CTA final */}
       <section className="relative isolate overflow-hidden">

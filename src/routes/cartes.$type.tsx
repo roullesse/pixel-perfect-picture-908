@@ -1,3 +1,4 @@
+import { FAQS } from "@/lib/faq";
 import { pageHead, assetURL, faqSchema, productSchema } from "@/lib/seo";
 import chateauShare from "@/assets/chateau-share.webp.asset.json";
 import escalierShare from "@/assets/escalier-share.webp.asset.json";
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/cartes/$type")({
     const t = TYPES[params.type as T];
     if (!t) return pageHead({ path: `/cartes/${encodeURIComponent(params.type)}`, title: "Carte introuvable – UrbexMaps", description: "Cette carte urbex n’existe pas.", noindex: true });
     const description = `${t.pitch} Consultez les territoires et leurs nombres de spots. Cartes PayPal accessibles dès votre déclaration ; SOL après validation. Respectez la propriété privée.`;
-    return pageHead({ path: `/cartes/${params.type}`, title: `${t.title} – ${formatPrice(t.price)} à vie | UrbexMaps`, description, image: assetURL(t.share), type: "product", preload: t.img, schemas: [productSchema(params.type, description, assetURL(t.share)), faqSchema] });
+    return pageHead({ path: `/cartes/${params.type}`, title: `${t.title} – ${formatPrice(t.price)} à vie | UrbexMaps`, description, image: assetURL(t.share), type: "product", preload: t.img, schemas: [productSchema(params.type, description, assetURL(t.share)), faqSchema(FAQS.cartes)] });
   },
   component: CartesPage,
 });
@@ -105,7 +106,7 @@ function CartesPage() {
       <ProductPreview />
       <AccessComparison />
       <Testimonials />
-      <Faq />
+      <Faq items={FAQS.cartes} />
     </PageShell>
   );
 }

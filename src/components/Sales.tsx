@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { formatPrice } from "@/lib/products";
-import { FAQ } from "@/lib/faq";
+import type { FaqItem } from "@/lib/faq";
 import { Button } from "@/components/ui/button";
 
 const PRINCIPLES = [
@@ -9,7 +9,6 @@ const PRINCIPLES = [
   { name: "Une exploration respectueuse", text: "Respectez la propriété privée, ne forcez jamais un accès et obtenez les autorisations nécessaires avant toute visite." },
 ];
 
-export { FAQ } from "@/lib/faq";
 
 export function Testimonials() {
   return (
@@ -31,14 +30,14 @@ export function Testimonials() {
   );
 }
 
-export function Faq() {
+export function Faq({ items }: { items: readonly FaqItem[] }) {
   return (
     <section className="section-y">
       <div className="mx-auto max-w-3xl px-6">
         <p className="eyebrow text-center">Questions fréquentes</p>
         <h2 className="mt-4 text-center text-4xl md:text-5xl">Vos questions, nos réponses</h2>
         <div className="mt-10 border-t border-border">
-          {FAQ.map(([q, a]) => (
+          {items.map(([q, a]) => (
             <div key={q} className="border-b border-border py-6">
               <h3 className="font-serif text-xl md:text-2xl">{q}</h3>
               <p className="mt-3 leading-relaxed text-muted-foreground">{a}</p>
