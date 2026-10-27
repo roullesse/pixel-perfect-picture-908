@@ -33,7 +33,7 @@ describe("Structured data and territory pages", () => {
     expect((faqSchema(items)["mainEntity"] as { name: string }[]).map(q => q.name)).toEqual(items.map(i => i[0]));
   });
   it("uses distinct FAQs per page", () => {
-    expect(FAQS.home[0][0]).not.toBe(FAQS.tarifs[0][0]);
+    expect(FAQS.home[0]?.[0]).not.toBe(FAQS.tarifs[0]?.[0]);
   });
   it("builds absolute breadcrumb URLs", () => {
     expect(breadcrumbSchema([{ name: "Accueil", path: "/" }])["itemListElement"]).toEqual([{ "@type": "ListItem", position: 1, name: "Accueil", item: "https://urbexmaps.online/" }]);
