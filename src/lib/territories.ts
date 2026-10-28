@@ -1,5 +1,5 @@
 /** Données agrégées publiques uniquement (territory_catalog) : jamais de spot, coordonnée ni photo. */
-export type CatalogItem = { id: string; kind: string; name: string; code: string | null; country: string; spot_count: number; latest_spot_at: string | null };
+export type CatalogItem = { id: string; kind: string; name: string; code: string | null; country: string; spot_count: number; latest_spot_at: string | null; verified_count?: number; to_check_count?: number; closed_count?: number };
 export type TerritoryKind = "region" | "departement" | "pays";
 
 export const slugify = (s: string) =>
@@ -58,3 +58,22 @@ export function parentOf(items: CatalogItem[], t: CatalogItem): CatalogItem | nu
 }
 
 export const KIND_LABEL: Record<TerritoryKind, string> = { region: "Région", departement: "Département", pays: "Pays" };
+
+/** Préposition française correcte par territoire (« dans le Rhône », « en Isère », « dans l’Ain »). */
+type Prep = "le" | "la" | "l" | "les" | "en" | "a" | "au";
+const DEPT_PREP: Record<string, Prep> = {
+  "01":"l","02":"l","03":"l","04":"les","05":"les","06":"les","07":"en","08":"les","09":"en","10":"l","11":"l","12":"en","13":"les","14":"le","15":"le","16":"en","17":"en","18":"le","19":"en","2A":"en","2B":"en","21":"en","22":"les","23":"la","24":"en","25":"le","26":"la","27":"l","28":"en","29":"le","30":"le","31":"en","32":"le","33":"en","34":"l","35":"en","36":"l","37":"en","38":"en","39":"le","40":"les","41":"le","42":"la","43":"en","44":"en","45":"le","46":"le","47":"le","48":"en","49":"en","50":"la","51":"la","52":"en","53":"en","54":"en","55":"la","56":"le","57":"en","58":"la","59":"le","60":"l","61":"l","62":"le","63":"le","64":"les","65":"les","66":"les","67":"le","68":"le","69":"le","70":"en","71":"en","72":"la","73":"en","74":"en","75":"a","76":"en","77":"en","78":"les","79":"les","80":"la","81":"le","82":"le","83":"le","84":"le","85":"en","86":"la","87":"en","88":"les","89":"l","90":"le","91":"l","92":"les","93":"en","94":"le","95":"le","971":"en","972":"en","973":"en","974":"a","976":"a",
+};
+const NAME_PREP: Record<string, Prep> = {
+  "Grand Est": "le", "Hauts-de-France": "les", "Pays de la Loire": "les",
+  "Québec": "au", "Luxembourg": "au", "Monaco": "a",
+};
+export function prepositionOf(t: { kind: string; name: string; code?: string | null }): Prep {
+  if (t.kind === "departement" && t.code && DEPT_PREP[t.code]) return DEPT_PREP[t.code];
+  return NAME_PREP[t.name] ?? "en";
+}
+/** « dans le Rhône », « en Isère », « dans l’Ain », « au Québec ». */
+export function inTerritory(t: { kind: string; name: string; code?: string | null }) {
+  const p = prepositionOf(t);
+  return p === "l" ? `dans l’${t.name}` : p === "a" ? `à ${t.name}` : p === "au" ? `au ${t.name}` : p === "en" ? `en ${t.name}` : `dans ${p} ${t.name}`;
+}
