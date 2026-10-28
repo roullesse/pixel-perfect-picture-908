@@ -47,10 +47,10 @@ function Index() {
         <div className="mx-auto w-full max-w-6xl px-6 pb-14 text-primary-foreground md:pb-24">
           <p className="eyebrow">Collection privée · France & francophonie</p>
           <h1 className="mt-5 max-w-3xl text-[2.75rem] leading-[1.02] md:text-7xl">
-            UrbexMaps, <em className="text-gold">cartes urbex</em> de lieux oubliés.
+            UrbexMaps, <em className="text-gold">cartes urbex</em> des lieux abandonnés.
           </h1>
           <p className="mt-6 max-w-lg leading-relaxed opacity-90">
-            Châteaux, sanatoriums, chapelles endormies. Des spots géolocalisés, accessibles uniquement avec votre carte ou votre abonnement. Consultez leur statut avant de partir.
+            Châteaux, sanatoriums, chapelles endormies : des lieux abandonnés et oubliés. Des spots géolocalisés, accessibles uniquement avec votre carte ou votre abonnement. Consultez leur statut avant de partir.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link to="/paiement" search={{ produit: "subscription" }} className="btn-gold">S'abonner — 5,50 €/mois</Link>
@@ -106,7 +106,7 @@ function Index() {
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {PRODUCTS.map((p) => (
               <article key={p.id} className="flex flex-col border border-border bg-background">
-                <img src={IMG[p.id]} alt={p.id === "region" ? "Salon d’un château abandonné" : p.id === "departement" ? "Escalier d’un manoir abandonné" : "Carte ancienne et objets d’exploration"} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+                <img src={IMG[p.id]} alt={p.id === "region" ? "Salon d’un château abandonné" : p.id === "departement" ? "Escalier d’un manoir abandonné" : "Carte ancienne et objets d’exploration"} loading="lazy" width={1200} height={800} className="aspect-[3/2] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-7 text-center">
                   <h3 className="text-3xl">{p.name}</h3>
                   <p className="mt-3 flex-1 text-sm text-muted-foreground">{p.desc}</p>
@@ -129,7 +129,7 @@ function Index() {
           <h2 className="mt-4 text-center text-4xl md:text-5xl">Ce qui vous attend</h2>
           <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
             {[escalier, chateau, chapelle, orangerie].map((src, i) => (
-              <img key={i} src={src} alt={["Escalier monumental d’un manoir abandonné", "Salon lumineux d’un château abandonné", "Intérieur d’une chapelle abandonnée", "Orangerie abandonnée envahie de lierre"][i]} loading="lazy" className={`w-full object-cover ${i % 2 ? "aspect-[3/4] md:mt-10" : "aspect-[3/4]"}`} />
+              <img key={i} src={src} alt={["Escalier monumental d’un manoir abandonné", "Salon lumineux d’un château abandonné", "Intérieur d’une chapelle abandonnée", "Orangerie abandonnée envahie de lierre"][i]} loading="lazy" width={900} height={1200} className={`w-full object-cover ${i % 2 ? "aspect-[3/4] md:mt-10" : "aspect-[3/4]"}`} />
             ))}
           </div>
         </div>
@@ -153,7 +153,7 @@ function Index() {
 
       {/* CTA final */}
       <section className="relative isolate overflow-hidden">
-        <img src={chateau} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <img src={chateau} alt="" loading="lazy" width={1600} height={1008} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
         <div className="mx-auto max-w-3xl px-6 py-24 text-center text-primary-foreground md:py-32">
           <h2 className="text-4xl md:text-6xl">Les spots urbex autour de votre code postal.</h2>
