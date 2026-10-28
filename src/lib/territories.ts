@@ -69,7 +69,8 @@ const NAME_PREP: Record<string, Prep> = {
   "Québec": "au", "Luxembourg": "au", "Monaco": "a",
 };
 export function prepositionOf(t: { kind: string; name: string; code?: string | null }): Prep {
-  if (t.kind === "departement" && t.code && DEPT_PREP[t.code]) return DEPT_PREP[t.code];
+  const d = t.kind === "departement" && t.code ? DEPT_PREP[t.code] : undefined;
+  if (d) return d;
   return NAME_PREP[t.name] ?? "en";
 }
 /** « dans le Rhône », « en Isère », « dans l’Ain », « au Québec ». */
