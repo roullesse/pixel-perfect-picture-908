@@ -741,6 +741,7 @@ export type Database = {
       territory_catalog: {
         Args: never
         Returns: {
+          closed_count: number
           code: string
           country: string
           id: string
@@ -748,6 +749,8 @@ export type Database = {
           latest_spot_at: string
           name: string
           spot_count: number
+          to_check_count: number
+          verified_count: number
         }[]
       }
     }
