@@ -64,7 +64,7 @@ function Tarifs() {
         <div className="mt-16 text-center">
           <p className="eyebrow">Moyens de paiement acceptés</p>
           <ol className="mt-5 flex flex-col items-center gap-2 font-serif text-xl">
-            {PAYMENT_METHODS.map((m, i) => <li key={m.id}>{i + 1}. {m.label}</li>)}
+            {PAYMENT_METHODS.filter((m) => m.id !== "stripe").map((m, i) => <li key={m.id}>{i + 1}. {m.label}</li>)}
           </ol>
         </div>
       </section>
