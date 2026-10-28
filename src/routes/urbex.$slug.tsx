@@ -1,23 +1,54 @@
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { pageHead, assetURL, breadcrumbSchema } from "@/lib/seo";
+import { pageHead, assetURL, breadcrumbSchema, faqSchema } from "@/lib/seo";
 import { catalogQuery, additionDate } from "@/lib/catalog";
-import { findBySlug, parentOf, territorySlugs, departmentsOfRegion, KIND_LABEL, type CatalogItem, type TerritoryKind } from "@/lib/territories";
+import { findBySlug, parentOf, inTerritory, territorySlugs, departmentsOfRegion, KIND_LABEL, type CatalogItem, type TerritoryKind } from "@/lib/territories";
 import { PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
 import { TERRITORY_TEXTS } from "@/content/territoires";
 import { PageShell } from "@/components/SiteLayout";
+import { Faq } from "@/components/Sales";
+import type { FaqItem } from "@/lib/faq";
 import { Button } from "@/components/ui/button";
 import carteAsset from "@/assets/carte-ancienne.webp.asset.json";
 import carteShare from "@/assets/carte-ancienne-share.webp.asset.json";
 
 const priceOf = (kind: string) => PRODUCTS.find(p => p.id === kind)?.price ?? 0;
 const fr = (n: number) => Number(n).toLocaleString("fr-FR");
-const inName = (t: { kind: string; name: string }) => t.kind === "pays" ? (["Belgique", "Suisse", "France"].includes(t.name) ? `en ${t.name}` : t.name === "Québec" ? "au Québec" : `à ${t.name}`) : `en ${t.name}`;
+const inName = inTerritory;
 
-export function territoryTitle(name: string) {
-  const full = `Urbex ${name} : carte des lieux abandonnés – UrbexMaps`;
+export function territoryTitle(t: { kind: string; name: string; code?: string | null }) {
+  const where = inTerritory(t);
+  const full = `Urbex ${where} : carte des lieux abandonnés – UrbexMaps`;
   if (full.length <= 60) return full;
-  const mid = `Urbex ${name} : carte des lieux abandonnés`;
-  return mid.length <= 60 ? mid : `Urbex ${name} : lieux abandonnés`;
+  const mid = `Urbex ${where} : carte des lieux abandonnés`;
+  return mid.length <= 60 ? mid : `Urbex ${where} : lieux abandonnés`;
+}
+
+const plural = (n: number, one: string, many: string) => `${fr(n)} ${n > 1 ? many : one}`;
+
+/** Texte propre à chaque territoire, généré uniquement à partir des agrégats publics. */
+export function territoryText(t: CatalogItem, parent: { name: string; kind: string; code?: string | null } | null, siblings: { name: string }[]): string[] {
+  const n = Number(t.spot_count), v = Number(t.verified_count ?? 0), a = Number(t.to_check_count ?? 0), c = Number(t.closed_count ?? 0);
+  const kind = KIND_LABEL[t.kind as TerritoryKind].toLowerCase();
+  const where = inTerritory(t);
+  const last = t.latest_spot_at ? additionDate(t.latest_spot_at) : null;
+  const out = [
+    `UrbexMaps répertorie actuellement ${plural(n, "spot urbex", "spots urbex")} ${where}${parent ? `, ${kind} rattaché${t.kind === "region" ? "e" : ""} ${inTerritory(parent)}` : ""}${last ? `. Le dernier lieu a été ajouté à la collection le ${last}` : ""}. Ces lieux abandonnés — friches industrielles, demeures et châteaux délaissés, édifices religieux, équipements publics désaffectés — restent invisibles sur la carte tant que vous n’avez pas l’accès correspondant.`,
+    `Répartition par statut ${where} : ${plural(v, "lieu vérifié", "lieux vérifiés")}, ${plural(a, "lieu à vérifier", "lieux à vérifier")} et ${plural(c, "lieu signalé fermé", "lieux signalés fermés")}. Un lieu « À vérifier » provient d’un signalement que nous n’avons pas encore contrôlé sur place : il peut avoir été démoli, muré ou réhabilité. Consultez toujours le statut avant de préparer une sortie.`,
+    `La carte ${kind} ${t.name} donne un accès à vie à tous ces spots, y compris ceux ajoutés plus tard, pour ${formatPrice(priceOf(t.kind))} en paiement unique. Si vous préférez explorer autour de chez vous, l’abonnement local couvre ${SUBSCRIPTION.radiusKm} km autour de votre code postal pour ${formatPrice(SUBSCRIPTION.price)} par mois.`,
+  ];
+  if (siblings.length) out.push(`Autour ${where}, la même région compte aussi ${siblings.length} autre${siblings.length > 1 ? "s" : ""} département${siblings.length > 1 ? "s" : ""} couvert${siblings.length > 1 ? "s" : ""} par UrbexMaps : ${siblings.map(x => x.name).join(", ")}.`);
+  out.push("Une fiche n’est jamais une autorisation d’entrer : respectez la propriété privée, demandez les autorisations nécessaires, ne forcez aucun accès et lisez notre charte avant toute sortie.");
+  return out;
+}
+
+export function territoryFaq(t: CatalogItem): FaqItem[] {
+  const where = inTerritory(t), kind = KIND_LABEL[t.kind as TerritoryKind].toLowerCase(), n = Number(t.spot_count);
+  return [
+    [`Combien de spots urbex ${where} ?`, `UrbexMaps répertorie ${plural(n, "spot", "spots")} ${where}, dont ${fr(Number(t.verified_count ?? 0))} vérifiés. Le nombre augmente à chaque ajout à la collection.`],
+    [`Combien coûte la carte urbex ${where} ?`, `La carte ${kind} coûte ${formatPrice(priceOf(t.kind))} en paiement unique, avec un accès à vie et les nouveaux spots inclus.`],
+    [`Les adresses des lieux abandonnés ${where} sont-elles publiques ?`, "Non. Les emplacements restent invisibles tant que vous n’avez pas l’accès correspondant, pour préserver les lieux."],
+    ["L’urbex est-il autorisé ?", "Entrer sans autorisation dans une propriété privée peut être sanctionné. Demandez l’accord du propriétaire, ne forcez aucun accès et respectez notre charte."],
+  ] as FaqItem[];
 }
 
 export function territoryDescription(t: Pick<CatalogItem, "kind" | "name" | "spot_count">) {
@@ -27,7 +58,7 @@ export function territoryDescription(t: Pick<CatalogItem, "kind" | "name" | "spo
   return full.length <= 155 ? full : base;
 }
 
-type Loaded = { t: CatalogItem; slug: string; parent: (CatalogItem & { slug: string }) | null; children: (CatalogItem & { slug: string })[] };
+type Loaded = { t: CatalogItem; slug: string; parent: (CatalogItem & { slug: string }) | null; children: (CatalogItem & { slug: string })[]; siblings: (CatalogItem & { slug: string })[] };
 
 export const Route = createFileRoute("/urbex/$slug")({
   staticData: { sitemap: true },
@@ -42,8 +73,10 @@ export const Route = createFileRoute("/urbex/$slug")({
     const kids = t.kind === "region"
       ? items.filter(i => i.kind === "departement" && departmentsOfRegion(t.name).includes(i.code ?? ""))
       : t.kind === "pays" && t.name === "France" ? items.filter(i => i.kind === "region") : [];
+    const sib = t.kind === "departement" && p ? items.filter(i => i.kind === "departement" && i.id !== t.id && departmentsOfRegion(p.name).includes(i.code ?? "")) : [];
     return {
       t, slug: params.slug,
+      siblings: sib.map(k => ({ ...k, slug: slugs.get(k.id)! })),
       parent: p ? { ...p, slug: slugs.get(p.id)! } : null,
       children: kids.sort((a, b) => (a.code ?? a.name).localeCompare(b.code ?? b.name, "fr")).map(k => ({ ...k, slug: slugs.get(k.id)! })),
     };
@@ -51,10 +84,10 @@ export const Route = createFileRoute("/urbex/$slug")({
   head: ({ params, loaderData }) => {
     if (!loaderData) return pageHead({ path: `/urbex/${encodeURIComponent(params.slug)}`, title: "Territoire indisponible – UrbexMaps", description: "Ce territoire urbex n’est pas disponible.", noindex: true });
     const { t, parent } = loaderData;
-    const crumbs = [{ name: "Accueil", path: "/" }, { name: "Lieux abandonnés", path: "/urbex" }, ...(parent ? [{ name: parent.name, path: `/urbex/${parent.slug}` }] : []), { name: t.name, path: `/urbex/${params.slug}` }];
+    const crumbs = [{ name: "Accueil", path: "/" }, { name: "Lieux abandonnés", path: "/urbex" }, ...(parent ? [{ name: parent.name, path: `/urbex/${parent.slug}` }] : []), { name: `Urbex ${inTerritory(t)}`, path: `/urbex/${params.slug}` }];
     return pageHead({
-      path: `/urbex/${params.slug}`, title: territoryTitle(t.name), description: territoryDescription(t),
-      image: assetURL(carteShare.url), noindex: Number(t.spot_count) === 0, schemas: [breadcrumbSchema(crumbs)],
+      path: `/urbex/${params.slug}`, title: territoryTitle(t), description: territoryDescription(t),
+      image: assetURL(carteShare.url), noindex: Number(t.spot_count) === 0, schemas: [breadcrumbSchema(crumbs), faqSchema(territoryFaq(t))],
     });
   },
   component: TerritoryPage,
@@ -72,13 +105,10 @@ function TerritoryError({ reset }: ErrorComponentProps) {
 }
 
 function TerritoryPage() {
-  const { t, parent, children, slug } = Route.useLoaderData();
+  const { t, parent, children, slug, siblings } = Route.useLoaderData();
   const kind = t.kind as TerritoryKind;
   const count = Number(t.spot_count);
-  const paragraphs = TERRITORY_TEXTS[slug] ?? [
-    `${t.name} compte actuellement ${fr(count)} spot${count > 1 ? "s" : ""} urbex répertorié${count > 1 ? "s" : ""} sur UrbexMaps${t.latest_spot_at ? `, avec un dernier ajout le ${additionDate(t.latest_spot_at)}` : ""}. Les lieux abandonnés de ce territoire — bâtiments industriels, demeures, édifices religieux ou équipements publics désaffectés — restent invisibles tant que vous n'avez pas l'accès correspondant.`,
-    "Chaque fiche porte un statut : Vérifié, À vérifier ou Fermé. Une fiche n'est jamais une autorisation d'entrer : respectez la propriété privée, demandez les autorisations nécessaires, ne forcez aucun accès et consultez notre charte avant toute sortie.",
-  ];
+  const paragraphs = [...(TERRITORY_TEXTS[slug] ?? []), ...territoryText(t, parent, siblings)];
 
   return (
     <PageShell mobileCta>
@@ -90,7 +120,7 @@ function TerritoryPage() {
             <Link to="/" className="hover:underline">Accueil</Link> · <Link to="/urbex" className="hover:underline">Lieux abandonnés</Link>
             {parent && <> · <Link to="/urbex/$slug" params={{ slug: parent.slug }} className="hover:underline">{parent.name}</Link></>}
           </nav>
-          <h1 className="mt-4 text-5xl md:text-7xl">Urbex {t.name}</h1>
+          <h1 className="mt-4 text-5xl md:text-7xl">Urbex {inName(t)}</h1>
           <p className="mt-4 text-lg opacity-90">{fr(count)} spots répertoriés{t.latest_spot_at ? ` · Dernier ajout : ${additionDate(t.latest_spot_at)}` : ""}</p>
         </div>
       </section>
@@ -110,7 +140,7 @@ function TerritoryPage() {
           <ul className="mt-6 space-y-2 text-sm">
             <li><Link to="/cartes/$type" params={{ type: kind }} className="underline">Toutes les cartes {KIND_LABEL[kind]}</Link></li>
             <li><Link to="/abonnement" className="underline">Abonnement local : {SUBSCRIPTION.radiusKm} km autour de chez vous, {formatPrice(SUBSCRIPTION.price)}/mois</Link></li>
-            {parent && <li><Link to="/urbex/$slug" params={{ slug: parent.slug }} className="underline">Urbex {parent.name}</Link></li>}
+            {parent && <li><Link to="/urbex/$slug" params={{ slug: parent.slug }} className="underline">Urbex {inName(parent)}</Link></li>}
           </ul>
         </aside>
       </section>
@@ -128,6 +158,17 @@ function TerritoryPage() {
           </ul>
         </section>
       )}
+
+      {siblings.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6 pb-12">
+          <h2 className="text-3xl">Départements voisins</h2>
+          <ul className="mt-6 flex flex-wrap gap-3 text-sm">
+            {siblings.map(c => <li key={c.id}><Link to="/urbex/$slug" params={{ slug: c.slug }} className="underline">Urbex {inName(c)}</Link> <span className="text-muted-foreground">({fr(c.spot_count)})</span></li>)}
+          </ul>
+        </section>
+      )}
+
+      <Faq items={territoryFaq(t)} />
     </PageShell>
   );
 }
