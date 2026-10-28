@@ -4,7 +4,7 @@ import { pageHead, assetURL, faqSchema, productSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/SiteLayout";
 import { Faq, Scarcity } from "@/components/Sales";
-import { COUNTRIES, PAYMENT_METHODS, PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
+import { ACCEPTED_PAYMENT_METHODS, COUNTRIES, PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
 import sanatoriumAsset from "@/assets/sanatorium.webp.asset.json";
 const sanatorium = sanatoriumAsset.url;
 import chateauAsset from "@/assets/chateau.webp.asset.json";
@@ -64,7 +64,7 @@ function Tarifs() {
         <div className="mt-16 text-center">
           <p className="eyebrow">Moyens de paiement acceptés</p>
           <ol className="mt-5 flex flex-col items-center gap-2 font-serif text-xl">
-            {PAYMENT_METHODS.map((m, i) => <li key={m.id}>{i + 1}. {m.label}</li>)}
+            {ACCEPTED_PAYMENT_METHODS.map((m, i) => <li key={m.id}>{i + 1}. {m.label}</li>)}
           </ol>
         </div>
       </section>

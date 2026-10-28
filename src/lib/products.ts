@@ -15,6 +15,9 @@ export const PAYMENT_METHODS = [
   { id: "stripe", label: "Carte bancaire (Stripe)" },
 ] as const;
 
+/** Moyens de paiement réellement acceptés, tels qu'annoncés sur les pages publiques. */
+export const ACCEPTED_PAYMENT_METHODS = PAYMENT_METHODS.filter((m) => m.id !== "stripe");
+
 export const SOL_ADDRESS = "7k766gsXGeyfk8ModL45HyZ6BjAWbgpZ9qTmYYoEf5e3";
 export const PAYPAL_EMAIL = "pub.phantomblack@gmail.com";
 
