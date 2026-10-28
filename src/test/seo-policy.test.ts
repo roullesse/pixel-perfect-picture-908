@@ -16,7 +16,7 @@ describe("SEO product and ambassador policies", () => {
 });
 import { FAQS } from "@/lib/faq";
 import { faqSchema, siteSchemas, breadcrumbSchema } from "@/lib/seo";
-import { territorySlugs, slugify, regionOfDepartment } from "@/lib/territories";
+import { inTerritory, territorySlugs, slugify, regionOfDepartment } from "@/lib/territories";
 import { territoryTitle, territoryDescription } from "@/routes/urbex.$slug";
 import { POSTS } from "@/content/blog";
 
@@ -46,8 +46,11 @@ describe("Structured data and territory pages", () => {
   });
   it("maps Calvados to Normandie", () => { expect(regionOfDepartment("14")).toBe("Normandie"); });
   it("keeps territory titles ≤ 60 and descriptions ≤ 155 with the matching price", () => {
-    expect(territoryTitle("Normandie")).toBe("Urbex Normandie : carte des lieux abandonnés – UrbexMaps");
-    expect(territoryTitle("Provence-Alpes-Côte d'Azur").length).toBeLessThanOrEqual(60);
+    expect(territoryTitle({ kind: "region", name: "Normandie" })).toBe("Urbex en Normandie : carte des lieux abandonnés – UrbexMaps");
+    expect(territoryTitle({ kind: "region", name: "Provence-Alpes-Côte d'Azur" }).length).toBeLessThanOrEqual(60);
+  });
+  it.each([["69", "Rhône", "dans le Rhône"], ["01", "Ain", "dans l’Ain"], ["38", "Isère", "en Isère"], ["33", "Gironde", "en Gironde"], ["13", "Bouches-du-Rhône", "dans les Bouches-du-Rhône"]])("uses the correct French preposition for %s", (code, name, expected) => {
+    expect(inTerritory({ kind: "departement", name, code })).toBe(expected);
     const d = territoryDescription({ kind: "departement", name: "Calvados", spot_count: 1234 });
     expect(d.length).toBeLessThanOrEqual(155);
     expect(d).toContain("15,00");

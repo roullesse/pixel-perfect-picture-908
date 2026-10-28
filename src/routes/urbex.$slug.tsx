@@ -128,7 +128,7 @@ function TerritoryPage() {
       <section className="mx-auto grid max-w-6xl gap-12 px-6 py-12 md:grid-cols-[2fr_1fr] md:py-20">
         <div>
           <h2 className="text-3xl md:text-4xl">Les lieux abandonnés {inName(t)}</h2>
-          <div className="mt-6 space-y-5 leading-relaxed text-muted-foreground">{paragraphs.map(p => <p key={p.slice(0, 24)}>{p}</p>)}</div>
+          <div className="mt-6 space-y-5 leading-relaxed text-muted-foreground">{paragraphs.map((p, i) => <p key={i}>{p}</p>)}</div>
           <p className="mt-6 text-sm"><Link to="/disclaimer" className="underline">Lire notre charte de l’explorateur</Link></p>
         </div>
         <aside className="h-fit border border-border bg-card p-6">
