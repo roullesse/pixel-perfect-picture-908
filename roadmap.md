@@ -1,4 +1,5 @@
 # UrbexMaps roadmap
+- [ ] Recherche Google : vérifier six pages prioritaires, renforcer les liens de l’accueil vers les territoires et guides existants, rechercher des partenaires sans envoyer de message.
 - [x] Google Search Console : balise publiée et vérifiée en ligne, propriété validée et ajoutée avec accès propriétaire, sitemap soumis avec succès.
 - [x] Publier l’envoi collectif Brevo existant sur urbexmaps.online avec la balise Google.
 - [ ] Email de confirmation : objet « Confirmation du compte », remerciement et présentation simple/propre — attend la configuration du domaine d'envoi.
