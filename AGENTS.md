@@ -24,3 +24,4 @@
 - Territory pages `/urbex/$slug` derive slugs and parents from the aggregate catalogue only (`src/lib/territories.ts`); editorial copy lives in `src/content/territoires.ts`, zero-spot territories are noindex and left out of the sitemap.
 - Each page shows its own FAQ set from `src/lib/faq.ts` and emits `faqSchema(sameItems)`, so displayed and structured FAQs never diverge.
 - Blog posts and the free-map selection are static content modules under `src/content/`; the free map stays empty until verified public or owner-approved places are supplied.
+- Homepage territory links derive from the shared aggregate catalogue and omit zero-spot regions; guide links derive from POSTS so published slugs are never guessed.

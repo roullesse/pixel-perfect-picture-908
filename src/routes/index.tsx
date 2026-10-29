@@ -7,6 +7,8 @@ import { Faq, Scarcity, SubscriptionBlock, Testimonials } from "@/components/Sal
 import { PRODUCTS, formatPrice } from "@/lib/products";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQuery, additionDate } from "@/lib/catalog";
+import { territorySlugs } from "@/lib/territories";
+import { POSTS } from "@/content/blog";
 import { ProductPreview, AccessComparison } from "@/components/ProductPreview";
 import { GuestSpotForm } from "@/components/GuestSpotForm";
 import heroAsset from "@/assets/hero.webp.asset.json";
@@ -38,6 +40,10 @@ function Index() {
   const countries = catalog.items.filter(i => i.kind === "pays");
   const spotCount = countries.reduce((n, i) => n + Number(i.spot_count), 0);
   const latest = countries.map(i => i.latest_spot_at).filter(Boolean).sort().at(-1);
+  const slugs = territorySlugs(catalog.items);
+  const regions = catalog.items
+    .filter(i => i.kind === "region" && Number(i.spot_count) > 0)
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
   return (
     <PageShell mobileCta>
       {/* Hero */}
@@ -70,6 +76,34 @@ function Index() {
           ))}
         </div>
         {latest && <p className="pb-5 text-center text-xs text-muted-foreground">Dernier ajout à la collection : {additionDate(latest)} · Consultez le statut de chaque lieu.</p>}
+      </section>
+
+      <section className="section-y">
+        <div className="mx-auto max-w-6xl px-6">
+          <p className="eyebrow">Les territoires</p>
+          <h2 className="mt-4 text-4xl md:text-5xl">Lieux abandonnés par région</h2>
+          <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {regions.map(region => {
+              const slug = slugs.get(region.id);
+              if (!slug) return null;
+              return <li key={region.id}>
+                <Link to="/urbex/$slug" params={{ slug }} className="flex items-baseline justify-between gap-4 border-b border-border py-4 hover:text-gold">
+                  <span>{region.name}</span>
+                  <span className="shrink-0 text-sm text-muted-foreground">{Number(region.spot_count).toLocaleString("fr-FR")} spots</span>
+                </Link>
+              </li>;
+            })}
+          </ul>
+          <Link to="/urbex" className="mt-6 inline-block text-sm text-muted-foreground underline hover:text-gold">Tous les départements et pays</Link>
+          <div className="mt-12 border-t border-border pt-10">
+            <h2 className="text-3xl md:text-4xl">Préparer une exploration responsable</h2>
+            <ul className="mt-5 space-y-3">
+              {POSTS.map(post => <li key={post.slug}>
+                <Link to="/blog/$slug" params={{ slug: post.slug }} className="text-muted-foreground underline hover:text-gold">{post.title}</Link>
+              </li>)}
+            </ul>
+          </div>
+        </div>
       </section>
 
       <ProductPreview />

@@ -1,4 +1,6 @@
 # UrbexMaps roadmap
+- [x] Recherche Google : six pages prioritaires inspectées (non reconnues par Google), maillage accueil vers 13 régions et trois guides préparé/testé, trois partenaires recherchés sans envoyer de message.
+- [ ] Publier le maillage de l’accueil : attend l’accord de publication ; demande d’indexation à faire directement dans Search Console par le propriétaire (API de lecture uniquement).
 - [x] Google Search Console : balise publiée et vérifiée en ligne, propriété validée et ajoutée avec accès propriétaire, sitemap soumis avec succès.
 - [x] Publier l’envoi collectif Brevo existant sur urbexmaps.online avec la balise Google.
 - [ ] Email de confirmation : objet « Confirmation du compte », remerciement et présentation simple/propre — attend la configuration du domaine d'envoi.
