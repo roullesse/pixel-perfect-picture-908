@@ -1,9 +1,10 @@
 # UrbexMaps roadmap
 - [x] Recherche Google : six pages prioritaires inspectées (non reconnues par Google), maillage accueil vers 13 régions et trois guides préparé/testé, trois partenaires recherchés sans envoyer de message.
-- [ ] Publier le maillage de l’accueil : attend l’accord de publication ; demande d’indexation à faire directement dans Search Console par le propriétaire (API de lecture uniquement).
+- [x] Publier le maillage de l’accueil : en ligne (13 liens régions + 3 liens guides sur l’accueil publié) ; demande d’indexation à faire directement dans Search Console par le propriétaire (API de lecture uniquement).
+- [ ] Indexation Google : seule l’accueil est « envoyée et indexée » (vérifié 2026-10-30). /urbex/bretagne et le guide loi : « Google ne reconnaît pas cette URL ». Sitemap relu le 2026-10-29, 123 URLs, 0 erreur. À corriger par le propriétaire dans Search Console (Demander l’indexation) ou attendre.
 - [x] Google Search Console : balise publiée et vérifiée en ligne, propriété validée et ajoutée avec accès propriétaire, sitemap soumis avec succès.
 - [x] Publier l’envoi collectif Brevo existant sur urbexmaps.online avec la balise Google.
-- [ ] Email de confirmation : objet « Confirmation du compte », remerciement et présentation simple/propre — attend la configuration du domaine d'envoi.
+- [ ] Email de confirmation : objet « Confirmation du compte », remerciement et présentation simple/propre — domaine d'envoi notify.urbexmaps.online vérifié (2026-10-30), templates encore par défaut, à rédiger.
 - [x] Section admin « Envoyer un email à tous » : Brevo connecté, objet/message, confirmation des 10 adresses actuelles, contrôle admin et respect des désinscriptions ; formulaire connecté vérifié sans envoyer aux membres, livraison réelle non testée.
 - [x] Lien ambassadeur : code appliqué automatiquement (bandeau de confirmation + prix barré au paiement), vente rattachée à l'ambassadeur même en cas de clic rapide ; vérifié en navigateur.
 - [x] Export KML des spots accessibles depuis Ma carte : ajouté, tests passés, publication demandée.
@@ -34,4 +35,4 @@
 - [x] Vérifier le parcours PayPal (lien OK, PayPal bloque les robots : test réel à faire par l'utilisateur)
 - [x] 15 spots documentés ajoutés (à vérifier) — en ajouter via import CSV
 - [x] Proposition de spots par les membres + cagnotte 0,50 € par spot validé, publié.
-- [ ] Mentions légales : nom\/raison sociale et adresse complète à fournir ; logo pour les données structurées à fournir.
+- [ ] Mentions légales : « à compléter » volontairement conservés (nom/raison sociale + adresse) à la demande du propriétaire, rien d'inventé ; logo pour les données structurées à fournir.
