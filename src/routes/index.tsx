@@ -50,7 +50,7 @@ function Index() {
       <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden md:min-h-[85vh]">
         <img src={hero} alt="Grand salon d'un château abandonné baigné de lumière" width={1600} height={1008} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
-        <div className="mx-auto w-full max-w-6xl px-6 pb-14 text-primary-foreground md:pb-24">
+        <div className="mx-auto w-full max-w-6xl px-6 pb-14 text-foreground md:pb-24">
           <p className="eyebrow">Collection privée · France & francophonie</p>
           <h1 className="mt-5 max-w-3xl text-[2.75rem] leading-[1.02] md:text-7xl">
             UrbexMaps, <em className="text-gold">cartes urbex</em> des lieux abandonnés.
@@ -60,7 +60,7 @@ function Index() {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link to="/paiement" search={{ produit: "subscription" }} className="btn-gold">S'abonner — 5,50 €/mois</Link>
-            <Link to="/tarifs" className="btn-outline !border-primary-foreground !text-primary-foreground hover:!bg-primary-foreground hover:!text-primary">Voir les cartes à vie</Link>
+            <Link to="/tarifs" className="btn-outline">Voir les cartes à vie</Link>
           </div>
         </div>
       </section>
@@ -189,11 +189,11 @@ function Index() {
       <section className="relative isolate overflow-hidden">
         <img src={chateau} alt="" loading="lazy" width={1600} height={1008} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
-        <div className="mx-auto max-w-3xl px-6 py-24 text-center text-primary-foreground md:py-32">
+        <div className="mx-auto max-w-3xl px-6 py-24 text-center text-foreground md:py-32">
           <h2 className="text-4xl md:text-6xl">Les spots urbex autour de votre code postal.</h2>
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
             <Link to="/paiement" search={{ produit: "subscription" }} className="btn-gold">Commencer — 5,50 €/mois</Link>
-            <Link to="/tarifs" className="btn-outline !border-primary-foreground !text-primary-foreground">Voir les cartes</Link>
+            <Link to="/tarifs" className="btn-outline">Voir les cartes</Link>
           </div>
         </div>
       </section>

@@ -24,7 +24,7 @@ function Abonnement() {
       <section className="relative isolate flex min-h-[80svh] items-end overflow-hidden">
         <img src={orangerie} alt="Orangerie abandonnée envahie de lierre" width={1200} height={1504} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
-        <div className="mx-auto w-full max-w-6xl px-6 pb-14 text-primary-foreground md:pb-24">
+        <div className="mx-auto w-full max-w-6xl px-6 pb-14 text-foreground md:pb-24">
           <p className="eyebrow">Abonnement local</p>
           <h1 className="mt-4 max-w-3xl text-5xl leading-[1.05] md:text-7xl">Abonnement local <em className="text-gold">urbex</em>.</h1>
           <p className="mt-5 max-w-lg opacity-90">Chaque spot à moins de {SUBSCRIPTION.radiusKm} km de votre code postal, accessible après validation du paiement. Sans carte. Sans engagement.</p>

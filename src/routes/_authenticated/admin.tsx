@@ -71,7 +71,7 @@ function Admin() {
           </table>
         </div>
         {toDelete && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/60 p-5" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 p-5" role="dialog" aria-modal="true" aria-labelledby="delete-title">
             <div className="w-full max-w-md border border-border bg-background p-8">
               <h2 id="delete-title" className="font-serif text-3xl">Supprimer ce compte ?</h2>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">

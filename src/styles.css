@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Karla", system-ui, sans-serif;
+  --font-serif: "Manrope", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -33,27 +33,27 @@
 }
 
 :root {
-  --radius: 2px;
-  --background: oklch(0.975 0.012 85);
-  --foreground: oklch(0.24 0.015 60);
-  --card: oklch(0.99 0.008 85);
-  --card-foreground: oklch(0.24 0.015 60);
-  --popover: oklch(0.99 0.008 85);
-  --popover-foreground: oklch(0.24 0.015 60);
-  --primary: oklch(0.26 0.02 60);
-  --primary-foreground: oklch(0.975 0.012 85);
-  --secondary: oklch(0.93 0.02 80);
-  --secondary-foreground: oklch(0.26 0.02 60);
-  --muted: oklch(0.945 0.015 82);
-  --muted-foreground: oklch(0.5 0.02 65);
-  --accent: oklch(0.9 0.03 80);
-  --accent-foreground: oklch(0.26 0.02 60);
-  --gold: oklch(0.68 0.09 78);
-  --destructive: oklch(0.55 0.18 27);
+  --radius: 10px;
+  --background: oklch(0.16 0.012 240);
+  --foreground: oklch(0.96 0.005 240);
+  --card: oklch(0.2 0.015 240);
+  --card-foreground: oklch(0.96 0.005 240);
+  --popover: oklch(0.2 0.015 240);
+  --popover-foreground: oklch(0.96 0.005 240);
+  --primary: oklch(0.8 0.16 75);
+  --primary-foreground: oklch(0.16 0.012 240);
+  --secondary: oklch(0.24 0.015 240);
+  --secondary-foreground: oklch(0.96 0.005 240);
+  --muted: oklch(0.22 0.014 240);
+  --muted-foreground: oklch(0.72 0.015 240);
+  --accent: oklch(0.27 0.02 240);
+  --accent-foreground: oklch(0.96 0.005 240);
+  --gold: oklch(0.8 0.16 75);
+  --destructive: oklch(0.6 0.2 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.88 0.02 80);
-  --input: oklch(0.88 0.02 80);
-  --ring: oklch(0.68 0.09 78);
+  --border: oklch(0.3 0.015 240);
+  --input: oklch(0.3 0.015 240);
+  --ring: oklch(0.8 0.16 75);
 }
 
 @layer base {
@@ -63,7 +63,7 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
-  h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.01em; }
+  h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 800; letter-spacing: -0.02em; }
 }
 
 @utility eyebrow {
@@ -76,7 +76,7 @@
 
 @utility btn-primary {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; text-align: center;
+  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0; font-weight: 700; font-size: 0.95rem; border-radius: var(--radius); text-align: center;
   background: var(--color-primary); color: var(--color-primary-foreground);
   transition: background 0.3s;
   &:hover { background: color-mix(in oklab, var(--color-primary) 85%, var(--color-gold)); }
@@ -84,7 +84,7 @@
 
 @utility btn-outline {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; text-align: center;
+  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0; font-weight: 700; font-size: 0.95rem; border-radius: var(--radius); text-align: center;
   border: 1px solid var(--color-foreground); color: var(--color-foreground);
   transition: all 0.3s;
   &:hover { background: var(--color-foreground); color: var(--color-background); }
@@ -102,8 +102,8 @@
 
 @utility btn-gold {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
-  background: var(--color-gold); color: var(--color-primary);
+  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0; font-weight: 700; font-size: 0.95rem; border-radius: var(--radius);
+  background: var(--color-gold); color: var(--color-primary-foreground);
   transition: filter 0.3s;
   &:hover { filter: brightness(1.06); }
 }
@@ -114,7 +114,7 @@
 }
 
 @utility hero-overlay {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--color-foreground) 10%, transparent) 0%, color-mix(in oklab, var(--color-foreground) 65%, transparent) 100%);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--color-background) 55%, transparent) 0%, color-mix(in oklab, var(--color-background) 92%, transparent) 100%);
 }
 
 html { -webkit-tap-highlight-color: transparent; }

@@ -65,7 +65,7 @@ function AdminEmails() {
     {error && <p role="alert" className="mt-6 break-words text-sm text-destructive">{error}</p>}
     {success && <p role="status" className="mt-6 text-sm">{success}</p>}
     <Button variant="link" onClick={() => refetch()} disabled={busy || !!prepared} className="mt-6">Actualiser les destinataires</Button>
-    {confirm && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/60 p-5" role="dialog" aria-modal="true" aria-labelledby="send-title"><div className="w-full max-w-md border border-border bg-background p-8">
+    {confirm && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 p-5" role="dialog" aria-modal="true" aria-labelledby="send-title"><div className="w-full max-w-md border border-border bg-background p-8">
       <h2 id="send-title" className="text-3xl">Confirmer l’envoi</h2><p className="mt-4">Tu es sûr de vouloir envoyer cet email à {audience.count} utilisateurs ?</p><p className="mt-3 break-words text-sm text-muted-foreground">{subject}</p>
       <div className="mt-6 flex flex-wrap gap-3"><Button onClick={submit} disabled={busy}><Send />{busy ? "Préparation…" : "Confirmer l’envoi"}</Button><Button variant="outline" onClick={() => setConfirm(false)} disabled={busy}>Annuler</Button></div>
     </div></div>}

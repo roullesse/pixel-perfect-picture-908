@@ -63,7 +63,7 @@ function CartesPage() {
       <section className="relative isolate flex min-h-[60svh] items-end overflow-hidden">
         <img src={t.img} alt={t.alt} fetchPriority="high" width={1600} height={1008} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
-        <div className="mx-auto w-full max-w-6xl px-6 pb-12 text-primary-foreground md:pb-20">
+        <div className="mx-auto w-full max-w-6xl px-6 pb-12 text-foreground md:pb-20">
           <p className="eyebrow">Accès à vie · paiement unique</p>
           <h1 className="mt-4 text-5xl md:text-7xl">{t.title}</h1>
           <p className="mt-4 max-w-xl opacity-90">{t.pitch}</p>

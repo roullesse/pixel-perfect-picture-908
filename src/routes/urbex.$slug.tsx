@@ -115,7 +115,7 @@ function TerritoryPage() {
       <section className="relative isolate flex min-h-[50svh] items-end overflow-hidden">
         <img src={carteAsset.url} alt={`Carte ancienne illustrant les lieux abandonnés ${inName(t)}`} width={1600} height={1008} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
-        <div className="mx-auto w-full max-w-6xl px-6 pb-12 text-primary-foreground md:pb-16">
+        <div className="mx-auto w-full max-w-6xl px-6 pb-12 text-foreground md:pb-16">
           <nav aria-label="Fil d'Ariane" className="text-xs uppercase tracking-[0.2em] opacity-90">
             <Link to="/" className="hover:underline">Accueil</Link> · <Link to="/urbex" className="hover:underline">Lieux abandonnés</Link>
             {parent && <> · <Link to="/urbex/$slug" params={{ slug: parent.slug }} className="hover:underline">{parent.name}</Link></>}
