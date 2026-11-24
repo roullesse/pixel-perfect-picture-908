@@ -19,7 +19,7 @@ function dismissedRecently(): boolean {
   }
 }
 
-/** Popup « 3 spots gratuits » affiché 5 s après l'arrivée, visiteurs non connectés uniquement. */
+/** Popup « 5 spots gratuits » affiché 5 s après l'arrivée, visiteurs non connectés uniquement. */
 export function VisitorOfferPopup() {
   const [show, setShow] = useState(false);
 
@@ -50,10 +50,10 @@ export function VisitorOfferPopup() {
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-foreground/60 p-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="offer-title">
       <div className="w-full max-w-md border border-border bg-background p-8 text-center shadow-2xl md:p-10">
         <p className="eyebrow">Offre de bienvenue</p>
-        <h2 id="offer-title" className="mt-4 font-serif text-4xl">3 spots gratuits pour toi</h2>
+        <h2 id="offer-title" className="mt-4 font-serif text-4xl">5 spots gratuits pour toi</h2>
         <div className="gold-rule mx-auto mt-6" />
         <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-          Crée ton compte maintenant et reçois immédiatement 3 spots gratuits.
+          Crée ton compte maintenant et reçois immédiatement 5 spots gratuits.
         </p>
         <Link to="/auth" onClick={dismiss} className="btn-gold mt-8 w-full">Créer mon compte</Link>
         <button onClick={dismiss} className="mt-4 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">

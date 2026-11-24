@@ -38,7 +38,7 @@ export function GuestSpotForm({ onClose }: { onClose?: () => void }) {
           Votre proposition a bien été envoyée. Notre équipe l'examinera avant publication.
         </p>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-          Créez un compte pour suivre votre demande et recevoir 3 spots gratuits.
+          Créez un compte pour suivre votre demande et recevoir 5 spots gratuits.
         </p>
         <Link to="/auth" className="btn-gold mt-6 w-full">Créer mon compte</Link>
         {onClose && <button onClick={onClose} className="mt-4 text-sm text-muted-foreground underline underline-offset-4">Fermer</button>}

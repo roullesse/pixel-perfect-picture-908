@@ -8,7 +8,7 @@ export const Route = createFileRoute("/carte-urbex-gratuite")({
   staticData: { sitemap: true },
   head: () => pageHead({
     path: "/carte-urbex-gratuite", title: "Carte urbex gratuite : lieux abandonnés à visiter en sécurité",
-    description: "Ce qui est gratuit sur UrbexMaps : lieux ouverts au public, 3 spots offerts à l'inscription. Ce qui est payant : cartes à vie et abonnement local.",
+    description: "Ce qui est gratuit sur UrbexMaps : lieux ouverts au public, 5 spots offerts à l'inscription. Ce qui est payant : cartes à vie et abonnement local.",
     schemas: [breadcrumbSchema([{ name: "Accueil", path: "/" }, { name: "Carte urbex gratuite", path: "/carte-urbex-gratuite" }])],
   }),
   component: FreeMap,
@@ -30,7 +30,7 @@ function FreeMap() {
             <h3 className="font-serif text-2xl">Gratuit</h3>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               <li>Cette sélection de lieux ouverts au public</li>
-              <li>3 spots offerts dès la création de votre compte, proches de chez vous</li>
+              <li>5 spots offerts dès la création de votre compte, proches de chez vous</li>
               <li>Le blog et la charte de l’explorateur</li>
             </ul>
           </div>

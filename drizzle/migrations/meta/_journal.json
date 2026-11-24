@@ -113,6 +113,13 @@
       "when": 1793187414548,
       "tag": "0015_territory_catalog_status_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795544517270,
+      "tag": "0016_five_free_spots",
+      "breakpoints": true
     }
   ]
 }
