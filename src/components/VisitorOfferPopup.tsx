@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const STORAGE_KEY = "urbex_offer_dismissed_at";
 const DISMISS_DAYS = 7;
-const DELAY_MS = 30_000;
+const DELAY_MS = 5_000;
 
 function dismissedRecently(): boolean {
   try {
@@ -19,7 +19,7 @@ function dismissedRecently(): boolean {
   }
 }
 
-/** Popup « 3 spots gratuits » affiché 30 s après l'arrivée, visiteurs non connectés uniquement. */
+/** Popup « 3 spots gratuits » affiché 5 s après l'arrivée, visiteurs non connectés uniquement. */
 export function VisitorOfferPopup() {
   const [show, setShow] = useState(false);
 
