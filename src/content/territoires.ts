@@ -1,56 +1,168 @@
 /**
  * Textes éditoriaux des pages /urbex/$slug, indexés par slug.
  * Règle : aucun nom de lieu précis non public, aucune adresse, aucun conseil d'accès.
+ * Un texte en draft:true n'est jamais affiché (editorialText le filtre) ; publication soumise à validation.
  */
-export const TERRITORY_TEXTS: Record<string, string[]> = {
-  "hauts-de-france": [
+export type TerritoryText = { paragraphs: string[]; draft: boolean };
+
+export const TERRITORY_TEXTS: Record<string, TerritoryText> = {
+  /* --- Régions publiées --- */
+  "hauts-de-france": { draft: false, paragraphs: [
     "Les Hauts-de-France portent l'empreinte de deux siècles d'industrie. Le bassin minier, le textile, la sidérurgie et la métallurgie ont façonné les villes du Nord, du Pas-de-Calais et de l'Aisne, avant que les fermetures successives ne laissent derrière elles friches, ateliers et bâtiments administratifs désertés.",
     "Les explorateurs y rencontrent surtout des lieux liés au travail : filatures en brique, entrepôts, anciennes cités ouvrières, bâtiments ferroviaires. La région compte aussi des demeures bourgeoises, des chapelles et des vestiges militaires, héritage des deux guerres mondiales qui ont profondément marqué ces territoires. Beaucoup de ces sites font aujourd'hui l'objet de reconversions ou de projets de démolition : leur état change vite.",
     "Sur UrbexMaps, chaque fiche de la région indique un statut — Vérifié, À vérifier ou Fermé — et les lieux restent invisibles tant que vous n'avez pas l'accès correspondant. Une fiche n'est jamais une autorisation d'entrer : la plupart de ces bâtiments sont des propriétés privées. Avant toute sortie, renseignez-vous sur le propriétaire, demandez l'autorisation, ne forcez aucun accès et ne laissez aucune trace de votre passage. Notre charte rappelle ces règles de base pour une exploration respectueuse du patrimoine et des personnes.",
-  ],
-  "ile-de-france": [
+  ] },
+  "ile-de-france": { draft: false, paragraphs: [
     "L'Île-de-France est une région dense où les lieux abandonnés se cachent souvent au milieu de la ville. L'histoire industrielle de la banlieue, les anciennes emprises ferroviaires, les équipements publics désaffectés et les grandes propriétés de la couronne forment un paysage très varié pour l'exploration urbaine.",
     "On y croise des usines et ateliers en attente de reconversion, des bâtiments hospitaliers ou scolaires fermés, des demeures de maître dans les départements plus ruraux de la grande couronne, ainsi que des ouvrages souterrains qui fascinent depuis longtemps. La pression immobilière est forte : un site répertorié peut être muré, gardienné ou démoli en quelques mois, et beaucoup sont surveillés.",
     "Les fiches UrbexMaps de la région indiquent un statut et restent réservées aux personnes disposant de l'accès. Gardez en tête qu'en Île-de-France plus qu'ailleurs, un bâtiment vide n'est presque jamais un bâtiment sans propriétaire. Les réseaux souterrains et les emprises ferroviaires présentent en outre des dangers réels. Obtenez les autorisations nécessaires, n'entrez jamais par effraction, ne prenez aucun objet et respectez les riverains. Notre charte détaille ces principes : l'exploration doit rester discrète, prudente et légale.",
-  ],
-  normandie: [
+  ] },
+  normandie: { draft: false, paragraphs: [
     "La Normandie mêle patrimoine rural, héritage industriel de la vallée de la Seine et souvenirs de la Seconde Guerre mondiale. Ses paysages de bocage et de littoral abritent de nombreux bâtiments laissés à l'abandon, souvent marqués par l'humidité et la végétation qui reprend ses droits.",
     "Les explorateurs y trouvent des manoirs et maisons de maître, des fermes et corps de bâtiments agricoles, des chapelles, d'anciennes filatures et sites industriels le long des rivières, ainsi que des vestiges militaires sur la côte. Le climat océanique accélère la dégradation des toitures et des planchers : beaucoup de structures sont fragiles et peuvent devenir dangereuses.",
     "Chaque fiche de la région porte un statut — Vérifié, À vérifier ou Fermé — et reste invisible sans accès. La présence d'un lieu sur UrbexMaps ne vaut jamais autorisation d'entrer. Les propriétés rurales sont souvent encore habitées à proximité ou surveillées par leurs propriétaires : demandez l'autorisation, respectez les clôtures et les cultures, et ne vous aventurez jamais sur un plancher douteux. Notre charte rappelle les bonnes pratiques d'une exploration respectueuse du patrimoine normand.",
-  ],
-  "grand-est": [
+  ] },
+  "grand-est": { draft: false, paragraphs: [
     "Le Grand Est est l'une des régions les plus riches pour l'exploration urbaine. La sidérurgie lorraine, les houillères, le textile vosgien et les grandes brasseries ont laissé un patrimoine industriel considérable, tandis que les fortifications et ouvrages militaires rappellent l'histoire frontalière mouvementée de l'Alsace, de la Lorraine et de la Champagne-Ardenne.",
     "On y rencontre des usines et halls métallurgiques, des cités ouvrières, des gares et installations ferroviaires, des sanatoriums et établissements de soin, ainsi que des forts et casemates. Les vallées vosgiennes cachent aussi d'anciennes filatures et tissages. De nombreux sites industriels sont classés comme dangereux en raison de pollution des sols, d'amiante ou de structures instables.",
     "Sur UrbexMaps, les spots du Grand Est sont accompagnés d'un statut et restent réservés aux membres disposant de l'accès. Aucune fiche ne vous autorise à entrer : la plupart des friches ont un propriétaire, public ou privé, et certains ouvrages militaires sont interdits d'accès. Renseignez-vous, demandez les autorisations, évitez tout site pollué ou instable et ne touchez à rien. Notre charte rappelle ces règles pour une exploration prudente et respectueuse.",
-  ],
-  occitanie: [
+  ] },
+  occitanie: { draft: false, paragraphs: [
     "L'Occitanie s'étend des Pyrénées à la Méditerranée et du Massif central à la Garonne. Cette diversité se retrouve dans ses lieux abandonnés : bâtiments viticoles, domaines agricoles, hameaux de montagne désertés, anciennes mines et sites industriels du piémont, établissements thermaux ou de cure.",
     "La région a connu un fort exode rural au XXe siècle, laissant derrière lui fermes, moulins et maisons de village. Le littoral et les villes comptent aussi des équipements touristiques, hôtels ou colonies de vacances fermés. Le soleil préserve parfois mieux les structures qu'ailleurs, mais les toitures effondrées, les puits et les galeries minières représentent de vrais dangers.",
     "Chaque fiche UrbexMaps de la région indique un statut et reste invisible sans accès. Une fiche n'est pas une autorisation : la majorité de ces lieux sont des propriétés privées, et les anciennes mines peuvent être interdites pour des raisons de sécurité. Demandez l'accord du propriétaire, ne pénétrez jamais dans une galerie, respectez les terres agricoles et laissez les lieux tels que vous les avez trouvés. Notre charte rappelle ces principes d'une exploration responsable.",
-  ],
-  bretagne: [
+  ] },
+  bretagne: { draft: false, paragraphs: [
     "La Bretagne offre un terrain d'exploration marqué par la mer, la pierre et le bocage. Son patrimoine abandonné reflète une histoire maritime, agricole et religieuse : maisons de granit, manoirs, chapelles isolées, anciennes conserveries et installations portuaires, ainsi que des vestiges militaires du littoral.",
     "Les lieux bretons sont souvent noyés dans la végétation et exposés aux embruns, ce qui leur donne une atmosphère particulière mais fragilise charpentes et planchers. On rencontre aussi des bâtiments d'enseignement ou de colonies de vacances, et des ateliers liés à l'agroalimentaire. Les sites côtiers peuvent être exposés aux marées et aux falaises instables.",
     "Sur UrbexMaps, les spots de Bretagne sont accompagnés d'un statut — Vérifié, À vérifier ou Fermé — et réservés aux personnes disposant de l'accès. Leur présence sur la carte ne signifie jamais que l'entrée est autorisée. Beaucoup de maisons abandonnées appartiennent encore à des familles : demandez l'autorisation, respectez les clôtures et les champs, et restez prudent sur le littoral. Notre charte détaille les règles d'une exploration discrète et respectueuse.",
-  ],
-  "nouvelle-aquitaine": [
+  ] },
+  "nouvelle-aquitaine": { draft: false, paragraphs: [
     "Plus grande région de France, la Nouvelle-Aquitaine réunit des paysages très différents : vignobles du Bordelais, forêt landaise, Limousin rural, côte atlantique et piémont pyrénéen. Ses lieux abandonnés en sont le reflet, entre châteaux et chais, fermes isolées, papeteries et porcelaineries, bâtiments thermaux et équipements balnéaires.",
     "L'exode rural a vidé de nombreux hameaux du Limousin et du Périgord, tandis que la désindustrialisation a touché plusieurs vallées. Le littoral compte aussi des vestiges militaires de la Seconde Guerre mondiale, exposés à l'érosion. Chaque type de lieu a ses risques : planchers vermoulus, caves, structures rongées par le sel ou ensablées.",
     "Les fiches UrbexMaps de la région portent un statut et restent invisibles sans accès. Une fiche n'autorise jamais l'entrée : domaines viticoles et demeures rurales sont généralement privés, parfois encore exploités. Demandez l'autorisation, ne franchissez aucune clôture, respectez les vignes et les cultures, et méfiez-vous des sites côtiers instables. Notre charte rappelle comment explorer avec prudence et respect.",
-  ],
-  "auvergne-rhone-alpes": [
+  ] },
+  "auvergne-rhone-alpes": { draft: false, paragraphs: [
     "Auvergne-Rhône-Alpes conjugue grandes villes industrielles, vallées alpines et plateaux volcaniques. L'agglomération lyonnaise, la vallée du Rhône et le bassin stéphanois ont accueilli soieries, mécanique, chimie et mines, tandis que la montagne a vu naître sanatoriums, hôtels et stations aujourd'hui pour certains désaffectés.",
     "Les explorateurs y rencontrent des usines et ateliers en brique, des bâtiments de soin d'altitude, des hôtels et remontées mécaniques abandonnés, des fermes et burons des plateaux auvergnats, ainsi que des barrages et ouvrages hydrauliques. En montagne, l'accès peut être dangereux selon la saison : neige, éboulements et bâtiments isolés imposent une grande prudence.",
     "Sur UrbexMaps, chaque spot de la région est accompagné d'un statut et reste réservé aux personnes disposant de l'accès. Aucune fiche ne vaut autorisation : la plupart des friches et bâtiments de montagne ont un propriétaire, et certains sites industriels présentent des risques de pollution. Renseignez-vous, demandez l'accord du propriétaire, ne partez jamais seul en montagne et ne laissez aucune trace. Notre charte rappelle ces règles essentielles.",
-  ],
-  belgique: [
+  ] },
+  belgique: { draft: false, paragraphs: [
     "La Belgique est souvent citée comme l'un des pays européens les plus riches en lieux abandonnés. Son passé industriel — charbonnages, sidérurgie, verreries — a profondément marqué la Wallonie, tandis que la Flandre et Bruxelles comptent de nombreuses demeures, bâtiments religieux et équipements publics désaffectés.",
     "On y trouve des châteaux et maisons de maître, des églises et couvents, des centrales et halls industriels, des écoles, hôpitaux et pensionnats fermés. La densité du territoire fait que ces lieux sont souvent proches des habitations. Beaucoup ont été sécurisés, reconvertis ou démolis ces dernières années, et leur état évolue rapidement.",
     "Les fiches UrbexMaps de Belgique indiquent un statut et restent invisibles sans accès. La législation belge protège la propriété privée comme en France : une fiche ne vous autorise jamais à entrer. Renseignez-vous sur les règles locales, demandez l'autorisation du propriétaire, ne forcez aucun accès et respectez le voisinage. Notre charte rappelle les principes d'une exploration discrète, prudente et légale, valables dans tous les pays couverts.",
-  ],
-  suisse: [
+  ] },
+  suisse: { draft: false, paragraphs: [
     "La Suisse est moins associée à l'urbex que ses voisins, mais son territoire abrite pourtant de nombreux lieux abandonnés. Hôtels de montagne de la Belle Époque, sanatoriums, usines hydroélectriques, ateliers horlogers et bâtiments agricoles d'alpage témoignent d'une histoire touristique et industrielle singulière.",
     "Les sites suisses sont souvent bien entretenus ou surveillés, et beaucoup sont rapidement reconvertis. En montagne, l'accès dépend fortement de la saison et du terrain : avalanches, éboulements et isolement imposent une préparation sérieuse. Certains ouvrages militaires restent sous le contrôle de l'armée et leur accès est interdit.",
     "Sur UrbexMaps, les spots de Suisse sont accompagnés d'un statut et réservés aux membres disposant de l'accès. Une fiche n'est jamais une autorisation d'entrer : renseignez-vous sur les règles cantonales, demandez l'accord du propriétaire, respectez les clôtures et les pâturages, et ne partez jamais sans prévenir quelqu'un en montagne. Notre charte rappelle comment explorer avec prudence et respect.",
-  ],
+  ] },
+
+  /* --- Brouillons (draft:true, jamais affichés sans validation) --- */
+  jura: { draft: true, paragraphs: [
+    "Le Jura doit une grande partie de son patrimoine bâti à une industrialisation précoce et dispersée : le long des rivières et des vallées se sont installés des ateliers de taillanderie, des forges, des moulinages et des fabriques qui exploitaient la force de l'eau. La fromagerie, la tournerie sur bois et la lunetterie ont aussi laissé des ateliers et des bâtiments d'exploitation aujourd'hui parfois désaffectés.",
+    "On y croise des anciennes usines et scieries au bord des cours d'eau, des fermes et bâtiments d'élevage de la région des lacs et des plateaux, des maisons de maître bourgeoises, des petites gares et installations ferroviaires de lignes secondaires, ainsi que des établissements thermaux et hôteliers liés au thermalisme et au tourisme de montagne. Les hivers rigoureux et l'humidité accélèrent la dégradation des toitures et des planchers : beaucoup de bâtiments sont fragiles.",
+    "Sur UrbexMaps, les spots du département sont accompagnés d'un statut — Vérifié, À vérifier ou Fermé — et restent invisibles sans l'accès correspondant. Une fiche n'est jamais une autorisation d'entrer : la plupart de ces lieux sont des propriétés privées ou exploités. Demandez l'accord du propriétaire, ne forcez aucun accès, méfiez-vous des planchers et des berges instables, et ne laissez aucune trace. Notre charte rappelle les principes d'une exploration prudente et respectueuse.",
+  ] },
+  "territoire-de-belfort": { draft: true, paragraphs: [
+    "Le Territoire de Belfort, plus petit département de France métropolitaine, doit son visage industriel à la mécanique, à la construction mécanique et textile qui se sont développées autour de sa ville-centre et dans les vallées voisines. Les ateliers, halls d'usine et cités ouvrières associées à cette histoire jalonnent encore le territoire, certains aujourd'hui en attente de reconversion.",
+    "Les explorateurs y rencontrent des friches industrielles et ateliers, des bâtiments ferroviaires et de gare, des fortifications et ouvrages militaires hérités d'une position frontalière très fortifiée, ainsi que des fermes et maisons de maître dans les villages du sud du département. La densité du bâti et la vigilance des riverains rendent la discrétion indispensable.",
+    "Sur UrbexMaps, chaque fiche du département indique un statut et reste invisible sans accès. Une fiche ne vaut jamais autorisation d'entrer : la plupart des bâtiments ont un propriétaire, et certains ouvrages militaires sont interdits d'accès. Renseignez-vous, demandez les autorisations nécessaires, n'entrez jamais par effraction et respectez les lieux. Notre charte détaille ces règles pour une exploration légale et respectueuse.",
+  ] },
+  luxembourg: { draft: true, paragraphs: [
+    "Le Luxembourg mêle un patrimoine rural et artisanal ancien à une industrialisation marquée, surtout dans le sud du pays, où la sidérurgie et les mines de fer ont laissé halls d'usine, castles-minières, cités ouvrières et installations ferroviaires aujourd'hui pour certains désaffectés ou reconvertés.",
+    "On y rencontre d'anciennes usines et mines, des bâtiments agricoles et moulins dans les campagnes, des maisons et demeures bourgeoises, des chapelles et petits édifices religieux, ainsi que des fortifications et ouvrages militaires remarquablement conservés. Beaucoup de sites ont été sécurisés, réhabilités ou transformés en musées : leur état évolue vite et l'accès est souvent encadré.",
+    "Sur UrbexMaps, les spots du pays sont accompagnés d'un statut et restent invisibles sans l'accès correspondant. La législation luxembourgeoise protège la propriété privée comme ailleurs : une fiche ne vous autorise jamais à entrer. Renseignez-vous sur les règles locales, demandez l'accord du propriétaire, ne forcez aucun accès et respectez le voisinage. Notre charte rappelle les principes d'une exploration discrète et légale.",
+  ] },
+  moselle: { draft: true, paragraphs: [
+    "La Moselle doit son patrimoine industriel à la sidérurgie, aux houillères, au textile et à la verrerie qui ont marqué ses bassins urbains, tandis que sa position frontalière lui a légué un réseau dense de fortifications et d'ouvrages militaires. Les fermetures successives ont laissé des friches, des cités ouvrières et des bâtiments administratifs désaffectés.",
+    "Les explorateurs y croisent des halls métallurgiques et ateliers, des gares et emprises ferroviaires, des forts et casemates, des maisons de maître et fermes dans le monde rural, ainsi que des équipements publics désaffectés. Certains sites industriels présentent des risques réels : pollution des sols, amiante, structures instables.",
+    "Sur UrbexMaps, chaque fiche du département indique un statut et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : la plupart de ces lieux sont des propriétés privées ou publiques surveillées. Demandez les autorisations, ne forcez aucun accès, évitez les sites pollués ou interdits et ne laissez aucune trace. Notre charte rappelle ces règles essentielles.",
+  ] },
+  nord: { draft: true, paragraphs: [
+    "Le Nord est l'un des berceaux de l'industrie française : filatures, brasseries, charbonnages et métallurgie y ont concentré pendant deux siècles une activité considérable, laissant derrière elles un patrimoine de friches, d'ateliers en brique, de cités ouvrières et de bâtiments administratifs.",
+    "On y rencontre des usines et entrepôts, des bâtiments ferroviaires, des demeures bourgeoises et maisons de maître, des fermes du Hainaut et de la Flandre intérieure, ainsi que des vestiges militaires des deux guerres mondiales. Beaucoup de sites sont en cours de reconversion ou de démolition : leur état change rapidement et la surveillance est fréquente.",
+    "Sur UrbexMaps, les spots du département sont accompagnés d'un statut et restent invisibles sans l'accès correspondant. Une fiche ne vaut jamais autorisation d'entrer : la plupart de ces bâtiments sont des propriétés privées. Renseignez-vous sur le propriétaire, demandez l'autorisation, ne forcez aucun accès et respectez le voisinage. Notre charte rappelle les règles d'une exploration discrète et respectueuse.",
+  ] },
+  gironde: { draft: true, paragraphs: [
+    "La Gironde conjugue un vaste monde rural viticole avec un littoral et un bassin industriel marqués. Les chais, cabanes de vigne et domaines agricoles côtoient les friches portuaires et militaires, les ateliers et entrepôts liés au commerce, et les équipements balnéaires désaffectés de la côte.",
+    "On y trouve des châteaux et maisons de maître parfois inoccupés, des bâtiments viticoles et agricoles, d'anciens hangars et installations portuaires, des blockhaus et vestiges de la Seconde Guerre mondiale exposés à l'érosion du littoral, ainsi que des maisons forestières et bâtiments de la lande. Le climat humide et le sel accélèrent la dégradation des structures.",
+    "Sur UrbexMaps, chaque fiche du département indique un statut et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : domaines viticoles et demeures sont généralement privés, parfois encore exploités. Demandez l'accord du propriétaire, ne franchissez aucune clôture, respectez les vignes et les cultures, et méfiez-vous des sites côtiers instables. Notre charte détaille ces principes.",
+  ] },
+  herault: { draft: true, paragraphs: [
+    "L'Hérault mêle un patrimoine viticole et agricole étendu à une histoire industrielle plus discrète : caves coopératives, chais, domaines et moulins côtoient d'anciennes mines, des ateliers et des installations liées au littoral. L'exode rural et la mutation du vignoble ont laissé des bâtiments d'exploitation inoccupés.",
+    "On y rencontre des mas et maisons de maître, des chais et caves coopératives, des gares et bâtiments ferroviaires de lignes secondaires, des équipements touristiques et hôtels fermés sur le littoral, ainsi que des bergeries et cabanes des garrigues et contreforts. Le soleil préserve parfois les structures, mais les toitures et les puits restent des dangers réels.",
+    "Sur UrbexMaps, les spots du département sont accompagnés d'un statut et restent invisibles sans l'accès correspondant. Une fiche ne vaut jamais autorisation d'entrer : la majorité de ces lieux sont des propriétés privées, parfois encore exploitées. Demandez l'autorisation, respectez les cultures et les vignes, ne pénétrez jamais dans une cave ou un puits, et ne laissez aucune trace. Notre charte rappelle ces règles.",
+  ] },
+  yvelines: { draft: true, paragraphs: [
+    "Les Yvelines, à la périphérie immédiate de Paris, combinent un monde rural préservé avec une histoire industrielle et aéronautique discrète mais réelle : ateliers, usines, emprises ferroviaires et installations techniques jalonnent les vallées, tandis que la pression immobilière transforme rapidement le bâti ancien.",
+    "On y croise des fermes et corps de bâtiments d'Île-de-France, des maisons de maître et propriétés bourgeoises parfois inoccupées, d'anciens ateliers et usines, des bâtiments hospitaliers ou scolaires désaffectés, ainsi que des installations militaires et techniques. Beaucoup de sites sont surveillés ou murés, et la densité de population rend la discrétion indispensable.",
+    "Sur UrbexMaps, chaque fiche du département indique un statut et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : un bâtiment vide y est presque toujours une propriété avec un propriétaire identifié. Renseignez-vous, demandez l'autorisation, n'entrez jamais par effraction et respectez les riverains. Notre charte rappelle ces principes d'une exploration prudente et légale.",
+  ] },
+  rhone: { draft: true, paragraphs: [
+    "Le Rhône doit son patrimoine industriel à la soierie, à la chimie, à la mécanique et à l'activité des vallées qui entourent sa métropole. Les ateliers, usines et entrepôts associés à cette histoire se sont souvent fermés ou déplacés, laissant des friches parfois importantes en attente de reconversion.",
+    "On y rencontre des usines et ateliers en brique, des bâtiments administratifs et ferroviaires, des demeures bourgeoises et maisons de maître dans les communes périurbaines, des fermes des Monts du Lyonnais et du Beaujolais, ainsi que des équipements publics désaffectés. Beaucoup de sites sont surveillés, réhabilités ou démolis : leur état évolue rapidement.",
+    "Sur UrbexMaps, les spots du département sont accompagnés d'un statut et restent invisibles sans l'accès correspondant. Une fiche ne vaut jamais autorisation d'entrer : la plupart de ces bâtiments ont un propriétaire, public ou privé. Demandez les autorisations, ne forcez aucun accès, évitez tout site pollué ou instable et ne laissez aucune trace. Notre charte rappelle ces règles essentielles.",
+  ] },
+  "bouches-du-rhone": { draft: true, paragraphs: [
+    "Les Bouches-du-Rhône portent l'empreinte d'une industrie portuaire et chimique importante, ainsi qu'un patrimoine agricole et pastoral ancien : friches industrielles, entrepôts et installations portuaires coexistent avec des mas, bergeries et bâtiments de la Crau et de l'arrière-pays.",
+    "On y trouve des usines et halls industriels, des hangars et installations liées au port, des gares et bâtiments ferroviaires, des mas et maisons de maître, des vestiges militaires et blockhaus du littoral, ainsi que des équipements balnéaires désaffectés. Le mistral et le sel accélèrent la dégradation, et certains sites industriels présentent des risques de pollution.",
+    "Sur UrbexMaps, chaque fiche du département indique un statut et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : la plupart de ces lieux sont des propriétés privées ou des emprises encadrées. Demandez les autorisations, ne forcez aucun accès, méfiez-vous des structures exposées au sel et au vent, et respectez les lieux. Notre charte détaille ces principes.",
+  ] },
+  gard: { draft: true, paragraphs: [
+    "Le Gard doit une partie de son patrimoine à ses mines et à ses filatures, héritage d'une industrialisation liée au bassin minier et au textile, aujourd'hui en grande partie arrêtés. Le monde viticole et agricole, très présent, a laissé caves coopératives, chais et bâtiments d'exploitation dont certains sont inoccupés.",
+    "On y rencontre d'anciennes mines et installations minières, des filatures et ateliers, des mas et maisons de maître gardoises, des gares et bâtiments ferroviaires de lignes secondaires, ainsi que des équipements thermaux et bâtiments publics désaffectés. Les galeries et puits miniers présentent des dangers réels et sont souvent interdits d'accès.",
+    "Sur UrbexMaps, les spots du département sont accompagnés d'un statut et restent invisibles sans l'accès correspondant. Une fiche ne vaut jamais autorisation d'entrer : la majorité de ces lieux sont des propriétés privées, parfois encore exploitées. Demandez l'autorisation, ne pénétrez jamais dans une galerie ou un puits, respectez les cultures et les vignes, et ne laissez aucune trace. Notre charte rappelle ces règles.",
+  ] },
+  paris: { draft: true, paragraphs: [
+    "Paris concentre un bâti dense où les lieux abandonnés sont rares, discrets et souvent insoupçonnés : anciennes arrière-cours industrielles, passages et ateliers désaffectés, dépendances d'immeubles, sous-sols et installations techniques hors service. La capitale a aussi un patrimoine ferroviaire ancien, aujourd'hui en grande partie réaffecté.",
+    "On y croise des ateliers et cours d'immeubles inoccupés, des équipements publics désaffectés, des installations techniques et ouvrages anciens, ainsi que des bâtiments en attente de réhabilitation. La pression immobilière et la surveillance permanente font que ces lieux changent vite d'état, et beaucoup sont murés ou gardiennés.",
+    "Sur UrbexMaps, chaque fiche du département indique un statut et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : un bâtiment vide à Paris a presque toujours un propriétaire identifié et souvent un projet. Renseignez-vous, demandez l'autorisation, n'entrez jamais par effraction et respectez le voisinage. Notre charte rappelle ces principes d'une exploration discrète et légale.",
+  ] },
+  "bas-rhin": { draft: true, paragraphs: [
+    "Le Bas-Rhin doit son patrimoine à une industrie diversifiée — mécanique, textile, agroalimentaire, brasserie — et à une histoire frontalière qui a laissé un réseau dense de fortifications et d'ouvrages militaires. Les reconversions et démolitions récentes ont transformé le paysage des friches.",
+    "On y rencontre des usines et halls industriels, des gares et emprises ferroviaires, des forts et casemates, des fermes et maisons à colombage parfois inoccupées, ainsi que des demeures bourgeoises et équipements publics désaffectés. Certains ouvrages militaires restent interdits d'accès, et beaucoup de sites sont surveillés.",
+    "Sur UrbexMaps, les spots du département sont accompagnés d'un statut et restent invisibles sans l'accès correspondant. Une fiche ne vaut jamais autorisation d'entrer : la plupart de ces lieux ont un propriétaire, public ou privé. Renseignez-vous, demandez les autorisations, ne forcez aucun accès et respectez les lieux. Notre charte rappelle les règles d'une exploration prudente et respectueuse.",
+  ] },
+  essonne: { draft: true, paragraphs: [
+    "L'Essonne conjugue un monde rural préservé avec une histoire industrielle et technique liée aux vallées, aux carrières et à la proximité parisienne. Ateliers, usines et installations diverses jalonnent le département, souvent réhabilités mais parfois laissés en attente.",
+    "On y trouve des fermes et corps de bâtiments d'Île-de-France, des maisons de maître et propriétés parfois inoccupées, d'anciens ateliers et usines, des carrières et installations souterraines, ainsi que des équipements publics et bâtiments hospitaliers désaffectés. Beaucoup de sites sont murés ou surveillés, et la densité de population rend la discrétion indispensable.",
+    "Sur UrbexMaps, chaque fiche du département indique un statut et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : un bâtiment vide y a presque toujours un propriétaire identifié. Renseignez-vous, demandez l'autorisation, n'entrez jamais par effraction et respectez les riverains. Notre charte rappelle ces principes d'une exploration prudente et légale.",
+  ] },
+  finistere: { draft: true, paragraphs: [
+    "Le Finistère doit son patrimoine à la mer et à la terre : anciennes conserveries, ateliers portuaires, installations maritimes désaffectées côtoient des fermes de pierre, des manoirs et des chapelles isolées. Son histoire militaire a laissé des forts et ouvrages côtiers remarquables.",
+    "On y rencontre des usines et ateliers liés à la pêche et à l'agroalimentaire, des bâtiments portuaires et maritimes, des maisons de granit et fermes du Léon ou de Cornouaille, des phares et ouvrages côtiers, ainsi que des vestiges militaires exposés aux éléments. Les embruns et l'humidité fragilisent rapidement charpentes et planchers, et le littoral présente des dangers réels.",
+    "Sur UrbexMaps, les spots du département sont accompagnés d'un statut et restent invisibles sans l'accès correspondant. Une fiche ne vaut jamais autorisation d'entrer : beaucoup de maisons et ateliers abandonnés appartiennent encore à des familles ou à des entreprises. Demandez l'autorisation, respectez les clôtures et les champs, restez prudent sur le littoral et ne laissez aucune trace. Notre charte détaille ces règles.",
+  ] },
+  "bourgogne-franche-comte": { draft: true, paragraphs: [
+    "La Bourgogne-Franche-Comté réunit des mondes très différents : vignobles et bocages bourguignons, plateaux et montagnes comtoises, vallées industrielles. Chacun a laissé son patrimoine de bâtiments parfois inoccupés, entre fermes, maisons de maître, caves et ateliers.",
+    "On y rencontre d'anciennes forges et taillanderies au bord des rivières, des usines horlogères et métallurgiques, des gares et bâtiments ferroviaires, des fermes et burons, des caves et bâtiments viticoles, ainsi que des maisons fortes et demeures bourgeoises. Les hivers rigoureux et l'humidité fragilisent toitures et planchers : beaucoup de bâtiments sont fragiles.",
+    "Sur UrbexMaps, chaque fiche de la région indique un statut — Vérifié, À vérifier ou Fermé — et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : la plupart de ces lieux sont des propriétés privées, parfois encore exploitées. Demandez l'accord du propriétaire, ne forcez aucun accès, méfiez-vous des planchers et des berges instables, et ne laissez aucune trace. Notre charte rappelle les principes d'une exploration prudente et respectueuse.",
+  ] },
+  "centre-val-de-loire": { draft: true, paragraphs: [
+    "Le Centre-Val de Loire doit son patrimoine à une longue histoire agricole, viticole et artisanale, ponctuée de châteaux et demeures dont certains sont aujourd'hui inoccupés ou en attente de sauvegarde. Les anciennes filatures, tuileries et carrières jalonnent les vallées.",
+    "On y rencontre des châteaux et maisons de maître, des fermes et granges du Beauce ou de la Sologne, des caves troglodytiques et carrières souterraines, d'anciennes filatures et tuileries au bord des rivières, ainsi que des gares et bâtiments ferroviaires de lignes secondaires. Les caves et souterrains présentent des dangers réels, et beaucoup de demeures sont des propriétés privées encore habitées à proximité.",
+    "Sur UrbexMaps, les spots de la région sont accompagnés d'un statut et restent invisibles sans l'accès correspondant. Une fiche ne vaut jamais autorisation d'entrer : domaines et demeures sont généralement privés. Demandez l'autorisation, ne franchissez aucune clôture, ne pénétrez jamais dans une cave ou carrière sans en mesurer les risques, et respectez les lieux. Notre charte rappelle ces principes.",
+  ] },
+  corse: { draft: true, paragraphs: [
+    "La Corse concentre un patrimoine de montagne et de littoral singulier : villages anciens aux maisons fermées, bergeries et ponts génois, installations touristiques et hôtels désaffectés, anciens sites militaires et industriels parfois à l'abandon. L'exode rural du XXe siècle a laissé de nombreuses demeures inoccupées à l'intérieur des terres.",
+    "On y rencontre des maisons et bâtiments de villages de l'intérieur, des bergeries et bâtiments pastoraux, des hôtels et équipements touristiques fermés, des installations militaires et portuaires, ainsi que des moulins et ponts anciens. La montagne impose une préparation sérieuse, et le littoral présente des accès souvent encadrés.",
+    "Sur UrbexMaps, chaque fiche de la région indique un statut et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : beaucoup de bâtiments appartiennent encore à des familles, et certains sites sont protégés. Renseignez-vous, demandez l'accord du propriétaire, ne partez jamais seul en montagne et respectez les lieux. Notre charte rappelle les règles d'une exploration prudente et respectueuse.",
+  ] },
+  "pays-de-la-loire": { draft: true, paragraphs: [
+    "Les Pays de la Loire mêlent un monde rural ancien à une histoire industrielle discrète mais réelle : filatures, tuileries, carrières et ateliers au bord des rivières, mais aussi friches portuaires et installations liées à l'océan. Le patrimoine de demeures et de fermes y est étendu.",
+    "On y rencontre des châteaux et maisons de maître parfois inoccupés, des fermes et bâtiments agricoles, d'anciennes filatures et tuileries, des installations portuaires et ateliers désaffectés, ainsi que des gares et bâtiments ferroviaires. Le climat océanique accélère la dégradation des toitures, et beaucoup de demeures sont des propriétés privées encore exploitées ou habitées à proximité.",
+    "Sur UrbexMaps, les spots de la région sont accompagnés d'un statut — Vérifié, À vérifier ou Fermé — et restent invisibles sans accès. Une fiche n'est jamais une autorisation d'entrer : la plupart de ces lieux ont un propriétaire identifié. Demandez l'autorisation, ne franchissez aucune clôture, respectez les cultures et les riverains, et ne laissez aucune trace. Notre charte détaille ces principes d'une exploration discrète et respectueuse.",
+  ] },
+  "provence-alpes-cote-d-azur": { draft: true, paragraphs: [
+    "Provence-Alpes-Côte d'Azur réunit des paysages très contrastés : littoral urbanisé, arrière-pays provençal, montagnes alpines. Son patrimoine abandonné reflète cette diversité : installations touristiques et hôtels fermés, bâtiments agricoles et pastoraux, friches industrielles et sites militaires.",
+    "On y rencontre d'anciens hôtels et équipements balnéaires désaffectés, des mas et maisons de maître, des bergeries et bâtiments de montagne, des usines et ateliers des vallées, ainsi que des ouvrages militaires et fortifications de haute altitude ou de frontière alpine. L'accès en montagne dépend fortement de la saison, et beaucoup de sites littoraux sont surveillés.",
+    "Sur UrbexMaps, chaque fiche de la région indique un statut et reste invisible sans accès. Une fiche n'est jamais une autorisation d'entrer : la plupart de ces lieux sont des propriétés privées ou des emprises encadrées. Renseignez-vous, demandez les autorisations, ne partez jamais seul en montagne et respectez les lieux. Notre charte rappelle les principes d'une exploration prudente et légale.",
+  ] },
 };
+
+/** Paragraphes éditoriaux publiés d'un territoire : les brouillons (draft:true) ne sont jamais retournés. */
+export function editorialText(slug: string): string[] {
+  const entry = TERRITORY_TEXTS[slug];
+  return entry && !entry.draft ? entry.paragraphs : [];
+}
