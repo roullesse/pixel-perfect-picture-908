@@ -13,6 +13,9 @@ import { ProductPreview, AccessComparison } from "@/components/ProductPreview";
 import { GuestSpotForm } from "@/components/GuestSpotForm";
 import heroAsset from "@/assets/hero.webp.asset.json";
 const hero = heroAsset.url;
+import hero640 from "@/assets/hero-640.webp.asset.json";
+import hero1024 from "@/assets/hero-1024.webp.asset.json";
+const heroSrcSet = `${hero640.url} 640w, ${hero1024.url} 1024w, ${hero} 1600w`;
 import chateauAsset from "@/assets/chateau.webp.asset.json";
 const chateau = chateauAsset.url;
 import orangerieAsset from "@/assets/orangerie.webp.asset.json";
@@ -29,7 +32,7 @@ const carteAncienne = carteAncienneAsset.url;
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
-  head: () => pageHead({ path: "/", title: "Carte urbex France & francophonie – UrbexMaps", description: "Découvrez des lieux abandonnés géolocalisés en France et en francophonie. Abonnement local à 5,50 €/mois sur 50 km ou cartes à vie dès 15 €.", image: assetURL(shareImage.url), preload: hero, schemas: [faqSchema(FAQS.home)] }),
+  head: () => pageHead({ path: "/", title: "Carte urbex France & francophonie – UrbexMaps", description: "Découvrez des lieux abandonnés géolocalisés en France et en francophonie. Abonnement local à 5,50 €/mois sur 50 km ou cartes à vie dès 15 €.", image: assetURL(shareImage.url), preload: hero, preloadSrcSet: heroSrcSet, schemas: [faqSchema(FAQS.home)] }),
   component: Index,
 });
 
@@ -44,11 +47,15 @@ function Index() {
   const regions = catalog.items
     .filter(i => i.kind === "region" && Number(i.spot_count) > 0)
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const topDepartments = catalog.items
+    .filter(i => i.kind === "departement" && Number(i.spot_count) > 0)
+    .sort((a, b) => Number(b.spot_count) - Number(a.spot_count) || a.name.localeCompare(b.name, "fr"))
+    .slice(0, 12);
   return (
     <PageShell mobileCta>
       {/* Hero */}
       <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden md:min-h-[85vh]">
-        <img src={hero} alt="Grand salon d'un château abandonné baigné de lumière" width={1600} height={1008} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <img src={hero} srcSet={heroSrcSet} sizes="100vw" alt="Grand salon d'un château abandonné baigné de lumière" width={1600} height={1008} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
         <div className="mx-auto w-full max-w-6xl px-6 pb-14 text-foreground md:pb-24">
           <p className="eyebrow">Collection privée · France & francophonie</p>
@@ -94,6 +101,21 @@ function Index() {
               </li>;
             })}
           </ul>
+          {topDepartments.length > 0 && <>
+            <h3 className="mt-12 text-2xl md:text-3xl">Départements les plus fournis</h3>
+            <ul className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+              {topDepartments.map(d => {
+                const slug = slugs.get(d.id);
+                if (!slug) return null;
+                return <li key={d.id}>
+                  <Link to="/urbex/$slug" params={{ slug }} className="flex items-baseline justify-between gap-4 border-b border-border py-4 hover:text-gold">
+                    <span>{d.name}{d.code ? ` (${d.code})` : ""}</span>
+                    <span className="shrink-0 text-sm text-muted-foreground">{Number(d.spot_count).toLocaleString("fr-FR")} spots</span>
+                  </Link>
+                </li>;
+              })}
+            </ul>
+          </>}
           <Link to="/urbex" className="mt-6 inline-block text-sm text-muted-foreground underline hover:text-gold">Tous les départements et pays</Link>
           <div className="mt-12 border-t border-border pt-10">
             <h2 className="text-3xl md:text-4xl">Préparer une exploration responsable</h2>

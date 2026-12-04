@@ -24,7 +24,7 @@ export const Route = createFileRoute("/sitemap.xml")({
     const slugs = territorySlugs(items);
     // Territoires sans spot : noindex, donc exclus du sitemap.
     for (const t of items) if (Number(t.spot_count) > 0) add("/urbex/$slug", { slug: slugs.get(t.id)! }, "/urbex/$slug", t.latest_spot_at ? t.latest_spot_at.slice(0, 10) : undefined);
-    for (const p of POSTS) add("/blog/$slug", { slug: p.slug }, "/blog/$slug");
+    for (const p of POSTS) add("/blog/$slug", { slug: p.slug }, "/blog/$slug", p.updated ?? p.date);
     return new Response(sitemapXML(SITE_URL, entries), { headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600" } });
   } } },
 });

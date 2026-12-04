@@ -3,14 +3,17 @@ import { pageHead, assetURL, breadcrumbSchema, faqSchema } from "@/lib/seo";
 import { catalogQuery, additionDate } from "@/lib/catalog";
 import { findBySlug, parentOf, inTerritory, territorySlugs, departmentsOfRegion, KIND_LABEL, type CatalogItem, type TerritoryKind } from "@/lib/territories";
 import { PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
-import { TERRITORY_TEXTS } from "@/content/territoires";
+import { editorialText } from "@/content/territoires";
 import { PageShell } from "@/components/SiteLayout";
 import { Faq } from "@/components/Sales";
 import type { FaqItem } from "@/lib/faq";
 import { Button } from "@/components/ui/button";
 import carteAsset from "@/assets/carte-ancienne.webp.asset.json";
+import carte640 from "@/assets/carte-ancienne-640.webp.asset.json";
+import carte1024 from "@/assets/carte-ancienne-1024.webp.asset.json";
 import carteShare from "@/assets/carte-ancienne-share.webp.asset.json";
 
+const heroSrcSet = `${carte640.url} 640w, ${carte1024.url} 1024w, ${carteAsset.url} 1600w`;
 const priceOf = (kind: string) => PRODUCTS.find(p => p.id === kind)?.price ?? 0;
 const fr = (n: number) => Number(n).toLocaleString("fr-FR");
 const inName = inTerritory;
@@ -87,7 +90,7 @@ export const Route = createFileRoute("/urbex/$slug")({
     const crumbs = [{ name: "Accueil", path: "/" }, { name: "Lieux abandonnés", path: "/urbex" }, ...(parent ? [{ name: parent.name, path: `/urbex/${parent.slug}` }] : []), { name: `Urbex ${inTerritory(t)}`, path: `/urbex/${params.slug}` }];
     return pageHead({
       path: `/urbex/${params.slug}`, title: territoryTitle(t), description: territoryDescription(t),
-      image: assetURL(carteShare.url), noindex: Number(t.spot_count) === 0, schemas: [breadcrumbSchema(crumbs), faqSchema(territoryFaq(t))],
+      image: assetURL(carteShare.url), preload: carteAsset.url, preloadSrcSet: heroSrcSet, noindex: Number(t.spot_count) === 0, schemas: [breadcrumbSchema(crumbs), faqSchema(territoryFaq(t))],
     });
   },
   component: TerritoryPage,
@@ -108,12 +111,12 @@ function TerritoryPage() {
   const { t, parent, children, slug, siblings } = Route.useLoaderData();
   const kind = t.kind as TerritoryKind;
   const count = Number(t.spot_count);
-  const paragraphs = [...(TERRITORY_TEXTS[slug] ?? []), ...territoryText(t, parent, siblings)];
+  const paragraphs = [...editorialText(slug), ...territoryText(t, parent, siblings)];
 
   return (
     <PageShell mobileCta>
       <section className="relative isolate flex min-h-[50svh] items-end overflow-hidden">
-        <img src={carteAsset.url} alt={`Carte ancienne illustrant les lieux abandonnés ${inName(t)}`} width={1600} height={1008} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <img src={carteAsset.url} srcSet={heroSrcSet} sizes="100vw" alt={`Carte ancienne illustrant les lieux abandonnés ${inName(t)}`} width={1600} height={1008} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
         <div className="mx-auto w-full max-w-6xl px-6 pb-12 text-foreground md:pb-16">
           <nav aria-label="Fil d'Ariane" className="text-xs uppercase tracking-[0.2em] opacity-90">

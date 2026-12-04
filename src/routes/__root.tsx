@@ -1,4 +1,5 @@
 import { siteSchemas } from "@/lib/seo";
+import { catalogQuery } from "@/lib/catalog";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -13,6 +14,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import manropeWoff2 from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -75,6 +77,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
+  // Catalogue agrégé public, utilisé par le pied de page (liens Territoires) dès le rendu serveur.
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -82,14 +86,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "google-site-verification", content: "EuCm6G5DhPkMxJQ5Jz8F3vrvylhYxNnjmnK2TTd09ds" },
       { property: "og:site_name", content: "UrbexMaps" },
       { property: "og:locale", content: "fr_FR" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
     scripts: siteSchemas.map(schema => ({ type: "application/ld+json", children: JSON.stringify(schema) })),
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" },
+      { rel: "preload", href: manropeWoff2, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
         href: appCss,

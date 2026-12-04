@@ -5,10 +5,12 @@ import { PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
 import { PageShell } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/carte-urbex-gratuite")({
-  staticData: { sitemap: true },
+  // Tant que la sélection est vide : hors sitemap et noindex ; réactivé dès qu’un lieu est ajouté.
+  staticData: { sitemap: FREE_SPOTS.length > 0 },
   head: () => pageHead({
     path: "/carte-urbex-gratuite", title: "Carte urbex gratuite : lieux abandonnés à visiter en sécurité",
     description: "Ce qui est gratuit sur UrbexMaps : lieux ouverts au public, 5 spots offerts à l'inscription. Ce qui est payant : cartes à vie et abonnement local.",
+    noindex: FREE_SPOTS.length === 0,
     schemas: [breadcrumbSchema([{ name: "Accueil", path: "/" }, { name: "Carte urbex gratuite", path: "/carte-urbex-gratuite" }])],
   }),
   component: FreeMap,

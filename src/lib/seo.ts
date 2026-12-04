@@ -1,29 +1,32 @@
 import type { FaqItem } from "@/lib/faq";
 import { PRODUCTS, SUBSCRIPTION } from "@/lib/products";
+import defaultShare from "@/assets/hero-share.webp.asset.json";
 
 export const SITE_URL = "https://urbexmaps.online";
 export const INSTAGRAM_URL = "https://www.instagram.com/urbex.maps.fr/";
 export const CONTACT_EMAIL = "pub.phantomblack@gmail.com";
 export const assetURL = (path: string) => new URL(path, SITE_URL).href;
+/** Image de partage par défaut (1200x630). */
+export const DEFAULT_SHARE_IMAGE = assetURL(defaultShare.url);
 
 type Schema = Record<string, unknown>;
-type PageSEO = { path: string; title: string; description: string; image?: string; type?: string; noindex?: boolean; schemas?: Schema[]; preload?: string };
+type PageSEO = { path: string; title: string; description: string; image?: string; type?: string; noindex?: boolean; schemas?: Schema[]; preload?: string; preloadSrcSet?: string; preloadSizes?: string };
 
-export function pageHead({ path, title, description, image, type = "website", noindex = false, schemas = [], preload }: PageSEO) {
+export function pageHead({ path, title, description, image = DEFAULT_SHARE_IMAGE, type = "website", noindex = false, schemas = [], preload, preloadSrcSet, preloadSizes }: PageSEO) {
   const url = new URL(path, SITE_URL).href;
   return {
     meta: [
       { title }, { name: "description", content: description },
       { property: "og:title", content: title }, { property: "og:description", content: description },
       { property: "og:type", content: type }, { property: "og:url", content: url },
-      { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title }, { name: "twitter:description", content: description },
-      ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }] : []),
+      { property: "og:image", content: image }, { name: "twitter:image", content: image }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" },
       ...(noindex ? [{ name: "robots", content: "noindex, follow" }] : []),
     ],
     links: [
       { rel: "canonical", href: url },
-      ...(preload ? [{ rel: "preload", as: "image", href: preload, fetchPriority: "high" as const }] : []),
+      ...(preload ? [{ rel: "preload", as: "image", href: preload, fetchPriority: "high" as const, ...(preloadSrcSet ? { imageSrcSet: preloadSrcSet, imageSizes: preloadSizes ?? "100vw" } : {}) }] : []),
     ],
     scripts: schemas.map(schema => ({ type: "application/ld+json", children: JSON.stringify(schema).replace(/</g, "\\u003c") })),
   };
@@ -46,11 +49,13 @@ export function breadcrumbSchema(items: { name: string; path: string }[]): Schem
   };
 }
 
-export function articleSchema(a: { slug: string; title: string; description: string; date: string }): Schema {
+export function articleSchema(a: { slug: string; title: string; description: string; date: string; updated?: string; image?: string; author?: { name: string; url?: string } }): Schema {
   return {
     "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.description,
-    datePublished: a.date, inLanguage: "fr", mainEntityOfPage: `${SITE_URL}/blog/${a.slug}`,
-    author: { "@id": `${SITE_URL}/#organization` }, publisher: { "@id": `${SITE_URL}/#organization` },
+    datePublished: a.date, dateModified: a.updated ?? a.date, image: a.image ?? DEFAULT_SHARE_IMAGE,
+    inLanguage: "fr", mainEntityOfPage: `${SITE_URL}/blog/${a.slug}`,
+    author: a.author ? { "@type": "Person", name: a.author.name, ...(a.author.url ? { url: a.author.url } : {}) } : { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
   };
 }
 

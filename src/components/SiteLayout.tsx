@@ -6,6 +6,9 @@ import { VisitorOfferPopup } from "@/components/VisitorOfferPopup";
 import { discountLabel, getStoredCoupon } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
 import { INSTAGRAM_URL } from "@/lib/seo";
+import { useQuery } from "@tanstack/react-query";
+import { catalogQuery } from "@/lib/catalog";
+import { territorySlugs } from "@/lib/territories";
 
 const nav = [
   { to: "/cartes/$type", params: { type: "region" }, label: "Cartes Région" },
@@ -73,6 +76,10 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const { data: catalog } = useQuery(catalogQuery);
+  const items = catalog && !catalog.error ? catalog.items : [];
+  const slugs = territorySlugs(items);
+  const regions = items.filter(i => i.kind === "region" && Number(i.spot_count) > 0).sort((a, b) => a.name.localeCompare(b.name, "fr"));
   return (
     <footer className="mt-20 border-t border-border md:mt-32">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-3 md:py-16">
@@ -98,6 +105,14 @@ export function SiteFooter() {
           <Link to="/disclaimer" className="py-1.5">Disclaimer urbex</Link>
         </div>
       </div>
+      {regions.length > 0 && (
+        <nav aria-label="Territoires" className="mx-auto max-w-6xl border-t border-border px-6 py-10">
+          <p className="eyebrow">Territoires</p>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+            {regions.map(r => { const slug = slugs.get(r.id); return slug ? <li key={r.id}><Link to="/urbex/$slug" params={{ slug }} className="inline-block py-1.5 hover:text-gold">Urbex {r.name}</Link></li> : null; })}
+          </ul>
+        </nav>
+      )}
       <p className="pb-28 text-center text-xs tracking-[0.2em] text-muted-foreground md:pb-10">© {new Date().getFullYear()} URBEXMAPS</p>
     </footer>
   );

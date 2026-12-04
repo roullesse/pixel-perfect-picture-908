@@ -5,7 +5,7 @@ export const urbexEtLoi: BlogPost = {
   title: "Urbex et loi : que risque-t-on en France ?",
   description: "Propriété privée, violation de domicile, dégradations, sites dangereux : les grands principes juridiques à connaître avant une exploration urbaine en France.",
   date: "2026-10-27",
-  review: "Cet article présente des principes généraux et ne constitue pas un avis juridique. Il est à faire relire par un professionnel du droit ; pour une situation précise, consultez un avocat.",
+  review: "Informations générales, ne constituant pas un avis juridique",
   intro: "L'exploration urbaine fascine : bâtiments figés dans le temps, architecture oubliée, lumière qui traverse des fenêtres brisées. Mais derrière la photo se pose une question que tout explorateur devrait se poser avant de partir : est-ce légal ? En France, il n'existe pas de loi spécifique à l'urbex. La pratique n'est ni autorisée ni interdite en tant que telle : ce sont les règles générales du droit — propriété, domicile, dégradations, sécurité — qui s'appliquent à ce que vous faites sur place. Voici les grands principes à connaître, présentés de façon générale.",
   sections: [
     {
