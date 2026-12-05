@@ -34,27 +34,27 @@
 }
 
 :root {
-  --radius: 10px;
-  --background: oklch(0.16 0.012 240);
-  --foreground: oklch(0.96 0.005 240);
-  --card: oklch(0.2 0.015 240);
-  --card-foreground: oklch(0.96 0.005 240);
-  --popover: oklch(0.2 0.015 240);
-  --popover-foreground: oklch(0.96 0.005 240);
-  --primary: oklch(0.8 0.16 75);
-  --primary-foreground: oklch(0.16 0.012 240);
-  --secondary: oklch(0.24 0.015 240);
-  --secondary-foreground: oklch(0.96 0.005 240);
-  --muted: oklch(0.22 0.014 240);
-  --muted-foreground: oklch(0.72 0.015 240);
-  --accent: oklch(0.27 0.02 240);
-  --accent-foreground: oklch(0.96 0.005 240);
-  --gold: oklch(0.8 0.16 75);
-  --destructive: oklch(0.6 0.2 27);
+  --radius: 0.65rem;
+  --background: oklch(0.985 0.006 90);
+  --foreground: oklch(0.2 0.02 245);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.02 245);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.02 245);
+  --primary: oklch(0.22 0.025 245);
+  --primary-foreground: oklch(0.98 0.005 90);
+  --secondary: oklch(0.95 0.008 90);
+  --secondary-foreground: oklch(0.22 0.025 245);
+  --muted: oklch(0.95 0.008 90);
+  --muted-foreground: oklch(0.46 0.02 245);
+  --accent: oklch(0.92 0.018 80);
+  --accent-foreground: oklch(0.22 0.025 245);
+  --gold: oklch(0.68 0.12 72);
+  --destructive: oklch(0.58 0.18 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.3 0.015 240);
-  --input: oklch(0.3 0.015 240);
-  --ring: oklch(0.8 0.16 75);
+  --border: oklch(0.87 0.012 245);
+  --input: oklch(0.87 0.012 245);
+  --ring: oklch(0.68 0.12 72);
 }
 
 @layer base {
@@ -77,18 +77,20 @@
 
 @utility btn-primary {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0; font-weight: 700; font-size: 0.95rem; border-radius: var(--radius); text-align: center;
+  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.95rem; letter-spacing: -0.01em; font-weight: 700; border-radius: var(--radius); text-align: center;
   background: var(--color-primary); color: var(--color-primary-foreground);
-  transition: background 0.3s;
-  &:hover { background: color-mix(in oklab, var(--color-primary) 85%, var(--color-gold)); }
+  transition: background 0.25s, transform 0.25s;
+  &:hover { background: color-mix(in oklab, var(--color-primary) 88%, var(--color-gold)); transform: translateY(-1px); }
+  &:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
 }
 
 @utility btn-outline {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0; font-weight: 700; font-size: 0.95rem; border-radius: var(--radius); text-align: center;
+  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.95rem; letter-spacing: -0.01em; font-weight: 700; border-radius: var(--radius); text-align: center;
   border: 1px solid var(--color-foreground); color: var(--color-foreground);
-  transition: all 0.3s;
-  &:hover { background: var(--color-foreground); color: var(--color-background); }
+  transition: all 0.25s, transform 0.25s;
+  &:hover { background: var(--color-foreground); color: var(--color-background); transform: translateY(-1px); }
+  &:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
 }
 
 @utility gold-rule {
@@ -103,10 +105,11 @@
 
 @utility btn-gold {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.78rem; letter-spacing: 0; font-weight: 700; font-size: 0.95rem; border-radius: var(--radius);
+  min-height: 3.25rem; padding: 0.9rem 1.75rem; font-size: 0.95rem; letter-spacing: -0.01em; font-weight: 700; border-radius: var(--radius);
   background: var(--color-gold); color: var(--color-primary-foreground);
-  transition: filter 0.3s;
-  &:hover { filter: brightness(1.06); }
+  transition: filter 0.25s, transform 0.25s;
+  &:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  &:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
 }
 
 @utility section-y {
@@ -115,8 +118,35 @@
 }
 
 @utility hero-overlay {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--color-background) 55%, transparent) 0%, color-mix(in oklab, var(--color-background) 92%, transparent) 100%);
+  background: linear-gradient(180deg, rgb(8 18 30 / 20%) 0%, rgb(8 18 30 / 84%) 100%);
 }
 
 html { -webkit-tap-highlight-color: transparent; }
 body { -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+.home-page { background: var(--color-background); color: var(--color-foreground); }
+.home-hero-overlay { background: linear-gradient(180deg, rgb(8 18 30 / 12%) 0%, rgb(8 18 30 / 86%) 100%); }
+.home-kicker, .home-kicker-dark, .home-card-label, .home-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+.home-kicker { color: rgb(255 255 255 / 78%); }
+.home-kicker-dark, .home-card-label, .home-label { color: var(--color-gold); }
+.home-label { font-size: 0.62rem; }
+.home-button-light { display: inline-flex; min-height: 3.25rem; align-items: center; justify-content: center; border: 1px solid rgb(255 255 255 / 72%); border-radius: var(--radius); padding: 0.9rem 1.75rem; color: white; font-size: 0.95rem; font-weight: 700; transition: background 0.25s, color 0.25s, transform 0.25s; }
+.home-button-light:hover { background: white; color: var(--color-primary); transform: translateY(-1px); }
+.home-button-light:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
+.home-section { padding-block: 5rem; }
+.home-section-muted { background: var(--color-muted); }
+.home-section-heading { max-width: 46rem; margin-inline: auto; }
+.home-photo-card, .home-price-card { overflow: hidden; border: 1px solid var(--color-border); border-radius: calc(var(--radius) + 0.2rem); background: var(--color-card); box-shadow: 0 12px 30px rgb(17 31 48 / 6%); transition: transform 0.25s, box-shadow 0.25s; }
+.home-photo-card:hover, .home-price-card:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgb(17 31 48 / 10%); }
+.home-photo-card > img, .home-price-card > img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; }
+.home-principle { border-top: 1px solid var(--color-border); padding: 1.5rem 0 0; }
+.home-icon { display: inline-flex; height: 2.5rem; width: 2.5rem; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-primary); color: var(--color-primary-foreground); }
+.home-text-link { color: var(--color-foreground); font-size: 0.85rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.home-text-link:hover { color: var(--color-gold); }
+.home-territory-link { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-border); padding-block: 0.9rem; transition: color 0.2s; }
+.home-territory-link:hover { color: var(--color-gold); }
+.home-territory-link span:last-child { flex-shrink: 0; color: var(--color-muted-foreground); font-size: 0.8rem; }
+.home-final-cta { color: white; }
+@media (min-width: 768px) { .home-section { padding-block: 7rem; } }
+@media (prefers-reduced-motion: reduce) { .home-photo-card, .home-price-card, .btn-primary, .btn-outline, .btn-gold, .home-button-light { transition: none; } }
+

@@ -3,7 +3,7 @@ import { getTerritoryCatalog } from "@/lib/catalog.functions";
 
 export const catalogQuery = queryOptions({
   queryKey: ["public-territory-catalog"],
-  queryFn: () => getTerritoryCatalog(),
+  queryFn: getTerritoryCatalog,
   staleTime: 60_000,
 });
 
