@@ -22,7 +22,7 @@ describe.skipIf(!url || !key)("Public catalogue privacy and purchasable territor
     expect(error).toBeNull();
     expect(data.length).toBeGreaterThan(0);
     for (const row of data) {
-      expect(Object.keys(row).sort()).toEqual(["id", "kind", "name", "code", "country", "spot_count", "latest_spot_at"].sort());
+      expect(Object.keys(row).sort()).toEqual(["id", "kind", "name", "code", "country", "spot_count", "latest_spot_at", "verified_count", "to_check_count", "closed_count"].sort());
       expect(Number(row.spot_count)).toBeGreaterThanOrEqual(0);
     }
     const result = await client.from("spots").select("id,lat,lng").limit(1);
