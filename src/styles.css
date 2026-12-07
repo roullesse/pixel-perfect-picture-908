@@ -1,13 +1,12 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "@fontsource-variable/manrope";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-serif: "Manrope Variable", system-ui, sans-serif;
-  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-serif: "Manrope", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -150,3 +149,5 @@ body { -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 @media (min-width: 768px) { .home-section { padding-block: 7rem; } }
 @media (prefers-reduced-motion: reduce) { .home-photo-card, .home-price-card, .btn-primary, .btn-outline, .btn-gold, .home-button-light { transition: none; } }
 
+
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/fonts/manrope-latin.woff2") format("woff2"); }

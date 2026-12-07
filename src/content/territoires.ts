@@ -166,3 +166,4 @@ export function editorialText(slug: string): string[] {
   const entry = TERRITORY_TEXTS[slug];
   return entry && !entry.draft ? entry.paragraphs : [];
 }
+

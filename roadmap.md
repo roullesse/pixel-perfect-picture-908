@@ -36,3 +36,5 @@
 - [x] 15 spots documentés ajoutés (à vérifier) — en ajouter via import CSV
 - [x] Proposition de spots par les membres + cagnotte 0,50 € par spot validé, publié.
 - [ ] Mentions légales : « à compléter » volontairement conservés (nom/raison sociale + adresse) à la demande du propriétaire, rien d'inventé ; logo pour les données structurées à fournir.
+- [ ] Export du code + base de données (demande 2026-12-07)
+- [ ] Icônes et manifest : attend le logo
