@@ -35,5 +35,6 @@
 - [x] Vérifier le parcours PayPal (lien OK, PayPal bloque les robots : test réel à faire par l'utilisateur)
 - [x] 15 spots documentés ajoutés (à vérifier) — en ajouter via import CSV
 - [x] Proposition de spots par les membres + cagnotte 0,50 € par spot validé, publié.
-- [ ] Mentions légales : « à compléter » volontairement conservés (nom/raison sociale + adresse) à la demande du propriétaire, rien d'inventé ; logo pour les données structurées à fournir.
+- [ ] Mentions légales : nom d’éditeur « roullesse » ajouté ; seule la ville Lyon est fournie, l’adresse complète reste « à compléter » sans rien inventer ; logo pour les données structurées à fournir.
+- [x] Refonte fournie : style Apple sombre et lien « Carte gratuite » appliqués, affichage et parcours vérifiés sur ordinateur et mobile.
 - [ ] Icônes et manifest : attend le logo

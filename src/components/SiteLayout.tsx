@@ -11,6 +11,7 @@ import { catalogQuery } from "@/lib/catalog";
 import { territorySlugs } from "@/lib/territories";
 
 const nav = [
+  { to: "/carte", label: "Carte gratuite", free: true },
   { to: "/cartes/$type", params: { type: "region" }, label: "Cartes Région" },
   { to: "/cartes/$type", params: { type: "departement" }, label: "Cartes Département" },
   { to: "/cartes/$type", params: { type: "pays" }, label: "Cartes Pays" },
@@ -21,14 +22,18 @@ const nav = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
-  const links = user ? [...nav, { to: "/carte", label: "Ma carte" } as const] : nav;
+  const links = nav.map((n) =>
+    "free" in n && n.free && !user
+      ? { to: "/auth" as const, search: { redirect: "/carte" }, label: n.label }
+      : n
+  );
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 md:px-6 md:py-4">
         <Link to="/" className="shrink-0 font-serif text-2xl tracking-wide">
           Urbex<span className="italic text-gold">Maps</span>
