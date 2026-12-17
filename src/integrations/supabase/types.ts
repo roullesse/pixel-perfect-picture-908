@@ -29,6 +29,7 @@ export type Database = {
           id: string
           max_uses: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           ambassador_email?: string | null
@@ -71,6 +72,7 @@ export type Database = {
           partner: string | null
           percent_off: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           clicks?: number
@@ -102,6 +104,7 @@ export type Database = {
           spot_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -139,6 +142,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           created_at?: string
@@ -193,6 +197,7 @@ export type Database = {
           user_id: string
           validated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           access_granted_at?: string | null
           ambassador_code_id?: string | null
@@ -272,6 +277,7 @@ export type Database = {
           lng: number | null
           postal_code: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -301,6 +307,7 @@ export type Database = {
           max_uses: number | null
           percent_off: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -334,6 +341,7 @@ export type Database = {
           territory_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -390,6 +398,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_tips?: string | null
           country?: string
@@ -452,6 +461,7 @@ export type Database = {
           status: Database["public"]["Enums"]["spot_status"]
           title: string
         }
+        ComputedFields: never
         Insert: {
           access_tips?: string | null
           country?: string
@@ -495,6 +505,7 @@ export type Database = {
           postal_code: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active_until: string
           created_at?: string
@@ -527,6 +538,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["territory_kind"]
           name: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code?: string | null
@@ -553,6 +565,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -574,6 +587,7 @@ export type Database = {
           suggestion_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -621,7 +635,7 @@ export type Database = {
       coupon_click: { Args: { _code: string }; Returns: undefined }
       coupon_discount: { Args: { _code: string }; Returns: number }
       coupon_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
           clicks: number
@@ -687,7 +701,7 @@ export type Database = {
         }[]
       }
       promo_sales: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           ambassador_code_id: string
           ambassador_email: string
@@ -709,7 +723,7 @@ export type Database = {
         }[]
       }
       promo_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
           ambassador_email: string
@@ -739,7 +753,7 @@ export type Database = {
         Returns: undefined
       }
       territory_catalog: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           closed_count: number
           code: string
