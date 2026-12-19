@@ -12,11 +12,10 @@ import { territorySlugs } from "@/lib/territories";
 
 const nav = [
   { to: "/carte", label: "Carte gratuite", free: true },
-  { to: "/cartes/$type", params: { type: "region" }, label: "Cartes Région" },
-  { to: "/cartes/$type", params: { type: "departement" }, label: "Cartes Département" },
-  { to: "/cartes/$type", params: { type: "pays" }, label: "Cartes Pays" },
+  { to: "/tarifs", label: "Cartes & tarifs" },
   { to: "/abonnement", label: "Abonnement local" },
-  { to: "/urbex", label: "Lieux abandonnés par région" },
+  { to: "/urbex", label: "Territoires" },
+  { to: "/blog", label: "Guides" },
 ] as const;
 
 export function SiteHeader() {
@@ -34,19 +33,19 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 md:px-6 md:py-4">
-        <Link to="/" className="shrink-0 font-serif text-2xl tracking-wide">
-          Urbex<span className="italic text-gold">Maps</span>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-2 md:px-6">
+        <Link to="/" className="shrink-0 text-lg font-semibold tracking-tight">
+          UrbexMaps
         </Link>
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {links.map((n) => (
-            <Link key={n.label} {...(n as any)} className="text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground">
+            <Link key={n.label} {...(n as any)} className="text-xs text-muted-foreground transition-colors hover:text-foreground">
               {n.label}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link to={user ? "/compte" : "/auth"} className="btn-primary hidden !min-h-11 sm:inline-flex">
+          <Link to={user ? "/compte" : "/auth"} className="apple-account-link hidden sm:inline-flex">
             {user ? "Mon espace" : "Connexion"}
           </Link>
           <button
@@ -61,7 +60,7 @@ export function SiteHeader() {
         </div>
       </div>
       {open && createPortal(
-        <div className="fixed inset-x-0 bottom-0 top-[69px] z-[60] flex flex-col overflow-y-auto bg-background px-6 pb-10 pt-6 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 top-[64px] z-[60] flex flex-col overflow-y-auto bg-background px-6 pb-10 pt-6 lg:hidden">
           <nav className="flex flex-col">
             {links.map((n) => (
               <Link key={n.label} {...(n as any)} onClick={() => setOpen(false)} className="border-b border-border py-5 font-serif text-3xl">
@@ -89,7 +88,7 @@ export function SiteFooter() {
     <footer className="mt-20 border-t border-border md:mt-32">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-3 md:py-16">
         <div>
-          <p className="font-serif text-2xl">Urbex<span className="italic text-gold">Maps</span></p>
+          <p className="font-serif text-2xl">UrbexMaps</p>
           <p className="mt-3 text-sm text-muted-foreground">L'exploration, avec discrétion.</p>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block py-1.5 text-sm text-muted-foreground underline">Instagram @urbex.maps.fr</a>
         </div>

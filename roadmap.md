@@ -38,3 +38,5 @@
 - [ ] Mentions légales : nom d’éditeur « roullesse » ajouté ; seule la ville Lyon est fournie, l’adresse complète reste « à compléter » sans rien inventer ; logo pour les données structurées à fournir.
 - [x] Refonte fournie : style Apple sombre et lien « Carte gratuite » appliqués, affichage et parcours vérifiés sur ordinateur et mobile.
 - [ ] Icônes et manifest : attend le logo
+
+- [ ] Intégrer la maquette HTML : accueil centré, navigation compacte, cartes d’accès reliées aux offres réelles, aucun pack personnalisé ou par type de spot et parcours de vente préservé ; vérifier sur ordinateur et mobile.

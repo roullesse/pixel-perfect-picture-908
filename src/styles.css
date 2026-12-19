@@ -151,3 +151,49 @@ body { -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 
 
 @font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/fonts/manrope-latin.woff2") format("woff2"); }
+
+/* Presentation from the owner's Apple-style HTML; real offers and routes retained. */
+.apple-home { background: var(--background); color: var(--foreground); font-size: 17px; line-height: 1.47; letter-spacing: -0.022em; }
+.apple-home h1 { font-size: clamp(44px, 6.3vw, 80px); line-height: 1.05; letter-spacing: -0.035em; }
+.apple-home h2 { font-size: clamp(32px, 4.4vw, 56px); line-height: 1.07; letter-spacing: -0.03em; }
+.apple-home h3 { font-size: 28px; line-height: 1.14; }
+.apple-hero { min-height: 88svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 24px; text-align: center; }
+.apple-hero h1 { margin-top: 14px; }
+.apple-subtitle { color: var(--muted-foreground); font-size: 21px; max-width: 640px; margin: 20px auto 28px; }
+.apple-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.apple-hero .apple-actions { justify-content: center; }
+.apple-home .btn-primary { min-height: 44px; padding: 11px 22px; font-size: 16px; font-weight: 400; }
+.apple-link-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 11px 22px; color: var(--gold); border-radius: 999px; }
+.apple-link-button:hover { text-decoration: underline; }
+.apple-link-button:focus-visible, .apple-account-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.apple-account-link { align-items: center; min-height: 44px; color: var(--foreground); font-size: 12px; }
+.apple-glass { display: inline-flex; gap: 20px; align-items: center; background: color-mix(in oklab, var(--accent) 80%, transparent); backdrop-filter: blur(20px); border-radius: 999px; padding: 10px 10px 10px 24px; margin-top: 40px; font-size: 14px; }
+.apple-section { max-width: 1200px; margin-inline: auto; padding: 80px 24px; scroll-margin-top: 72px; }
+.apple-section-eyebrow, .apple-card-eyebrow { color: var(--muted-foreground); margin-bottom: 10px; }
+.apple-card-eyebrow { font-size: 13px; }
+.apple-access-grid, .apple-territory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.apple-territory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.apple-card { min-width: 0; background: var(--card); border-radius: 28px; padding: 28px; display: flex; flex-direction: column; align-items: flex-start; transition: background-color .3s, transform .3s; }
+.apple-card:hover { background: color-mix(in oklab, var(--card) 80%, var(--accent)); transform: translateY(-3px); }
+.apple-price { font-size: 40px; font-weight: 600; line-height: 1.2; margin-top: 16px; letter-spacing: -0.04em; }
+.apple-price small { font-size: 17px; font-weight: 400; color: var(--muted-foreground); letter-spacing: -0.022em; white-space: nowrap; }
+.apple-card-copy { color: var(--muted-foreground); margin: 16px 0 24px; flex: 1; }
+.apple-product-details { width: 100%; margin-top: 16px; font-size: 14px; }
+.apple-product-details summary { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; border-radius: 999px; padding: 8px 18px; background: var(--accent); color: var(--foreground); }
+.apple-product-details summary::after { content: "+"; margin-left: 10px; }
+.apple-product-details[open] summary::after { content: "−"; }
+.apple-product-details div { color: var(--muted-foreground); padding-top: 18px; }
+.apple-product-details ul { list-style: disc; padding-left: 18px; }
+.apple-product-details li { margin-bottom: 8px; }
+.apple-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 56px; text-align: center; gap: 16px; }
+.apple-stats strong { display: block; font-size: clamp(32px, 4vw, 48px); font-weight: 600; }
+.apple-stats span { color: var(--muted-foreground); font-size: 14px; }
+.apple-faq { border-bottom: 1px solid var(--border); padding: 20px 0; }
+.apple-faq summary { cursor: pointer; font-weight: 600; }
+.apple-faq p { margin-top: 12px; color: var(--muted-foreground); }
+.apple-contribution { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: center; }
+.apple-home section[aria-label], .apple-home .section-y > div > div.overflow-hidden { border-radius: 28px; }
+@media (max-width: 1023px) { .apple-territory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .apple-hero { min-height: 80svh; padding-block: 64px; } .apple-section { padding-block: 56px; } .apple-subtitle { font-size: 19px; } .apple-access-grid, .apple-contribution { grid-template-columns: minmax(0, 1fr); } .apple-contribution { gap: 28px; } }
+@media (max-width: 479px) { .apple-territory-grid { grid-template-columns: minmax(0, 1fr); } .apple-glass { gap: 12px; padding-left: 16px; } .apple-glass .btn-primary { padding-inline: 18px; } .apple-stats { gap: 10px; } .apple-stats span { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .apple-card { transition: none; } .apple-card:hover { transform: none; } }

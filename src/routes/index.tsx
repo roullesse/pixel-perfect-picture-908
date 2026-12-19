@@ -3,158 +3,131 @@ import shareImage from "@/assets/hero-share.webp.asset.json";
 import { pageHead, assetURL, faqSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/SiteLayout";
-import { Faq, Scarcity, SubscriptionBlock, Testimonials } from "@/components/Sales";
-import { PRODUCTS, formatPrice } from "@/lib/products";
+import { PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQuery, additionDate } from "@/lib/catalog";
 import { territorySlugs } from "@/lib/territories";
 import { POSTS } from "@/content/blog";
-import { ProductPreview, AccessComparison } from "@/components/ProductPreview";
+import { ProductPreview } from "@/components/ProductPreview";
 import { GuestSpotForm } from "@/components/GuestSpotForm";
-import { Compass, LockKeyhole, ShieldCheck } from "lucide-react";
-import heroAsset from "@/assets/hero.webp.asset.json";
-import hero640 from "@/assets/hero-640.webp.asset.json";
-import hero1024 from "@/assets/hero-1024.webp.asset.json";
-import chateauAsset from "@/assets/chateau.webp.asset.json";
-import orangerieAsset from "@/assets/orangerie.webp.asset.json";
-import escalierAsset from "@/assets/escalier.webp.asset.json";
-import chapelleAsset from "@/assets/chapelle.webp.asset.json";
-import sanatoriumAsset from "@/assets/sanatorium.webp.asset.json";
-import carteAncienneAsset from "@/assets/carte-ancienne.webp.asset.json";
-
-const hero = heroAsset.url;
-const heroSrcSet = `${hero640.url} 640w, ${hero1024.url} 1024w, ${hero} 1600w`;
-const chateau = chateauAsset.url;
-const orangerie = orangerieAsset.url;
-const escalier = escalierAsset.url;
-const chapelle = chapelleAsset.url;
-const sanatorium = sanatoriumAsset.url;
-const carteAncienne = carteAncienneAsset.url;
-
-const FEATURED_CARDS = [
-  { image: chateau, alt: "Salon d’un château abandonné", eyebrow: "Demeures oubliées", title: "L’élégance figée", text: "Châteaux, demeures et architectures patrimoniales à retrouver dans votre collection." },
-  { image: escalier, alt: "Escalier monumental dans un bâtiment abandonné", eyebrow: "Patrimoine bâti", title: "Des traces du passé", text: "Des lieux documentés avec un statut clair avant de préparer une exploration." },
-  { image: orangerie, alt: "Orangerie abandonnée reprise par la végétation", eyebrow: "Nature reconquise", title: "Quand la nature reprend ses droits", text: "Des ambiances urbex variées, accessibles selon votre carte ou votre abonnement." },
-] as const;
+import { useAuth } from "@/hooks/use-auth";
+import { Compass, LockKeyhole, ShieldCheck, ArrowRight } from "lucide-react";
 
 const PRINCIPLES = [
-  { icon: LockKeyhole, title: "Une collection confidentielle", text: "Les localisations restent invisibles sans l’accès correspondant. Vos lieux débloqués vous attendent dans votre espace membre." },
-  { icon: ShieldCheck, title: "Un statut avant de partir", text: "Vérifié, À vérifier ou Fermé : consultez l’information disponible avant de préparer votre sortie." },
-  { icon: Compass, title: "Explorer avec respect", text: "Une fiche n’est jamais une autorisation. Demandez l’accord du propriétaire et ne forcez aucun accès." },
-] as const;
-
-const EXCEPTION_CARDS = [
-  { image: chapelle, alt: "Intérieur d’une chapelle abandonnée", label: "Patrimoine religieux", title: "Silence et lumière", text: "Une sélection d’ambiances urbex illustratives, sans localisation publique." },
-  { image: sanatorium, alt: "Couloir lumineux d’un sanatorium abandonné", label: "Architecture délaissée", title: "Les couloirs du temps", text: "Des images d’inspiration pour découvrir l’esprit de la collection." },
-  { image: carteAncienne, alt: "Carte ancienne et objets d’exploration", label: "Carnet d’exploration", title: "Préparer avant de partir", text: "Statut, accès et discrétion : les repères essentiels d’UrbexMaps." },
+  { icon: LockKeyhole, title: "Vos spots restent privés.", text: "Les lieux non débloqués sont totalement invisibles. Vos accès vous attendent dans votre espace membre." },
+  { icon: ShieldCheck, title: "Un statut, pas une promesse.", text: "Vérifié, À vérifier ou Fermé : consultez le statut disponible avant chaque sortie. Les informations peuvent évoluer." },
+  { icon: Compass, title: "Explorer avec respect.", text: "Une fiche n’est jamais une autorisation d’entrer. Demandez l’accord du propriétaire et ne forcez aucun accès." },
 ] as const;
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
-  head: () => pageHead({ path: "/", title: "Carte urbex France & francophonie – UrbexMaps", description: "Découvrez des lieux abandonnés géolocalisés en France et en francophonie. Abonnement local à 5,50 €/mois sur 50 km ou cartes à vie dès 15 €.", image: assetURL(shareImage.url), preload: hero, preloadSrcSet: heroSrcSet, schemas: [faqSchema(FAQS.home)] }),
+  head: () => pageHead({ path: "/", title: "Carte urbex France & francophonie – UrbexMaps", description: "Découvrez des lieux abandonnés en France et en francophonie. 5 spots offerts à l’inscription, cartes à vie dès 15 € ou abonnement local à 5,50 €/mois.", image: assetURL(shareImage.url), schemas: [faqSchema(FAQS.home)] }),
   component: Index,
 });
 
-const IMG: Record<string, string> = { region: chateau, departement: escalier, pays: carteAncienne };
-
 function Index() {
+  const { user } = useAuth();
   const { data: catalog } = useSuspenseQuery(catalogQuery);
   const countries = catalog.items.filter(i => i.kind === "pays");
   const spotCount = countries.reduce((n, i) => n + Number(i.spot_count), 0);
   const latest = countries.map(i => i.latest_spot_at).filter(Boolean).sort().at(-1);
   const slugs = territorySlugs(catalog.items);
-  const regions = catalog.items
-    .filter(i => i.kind === "region" && Number(i.spot_count) > 0)
-    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  const topDepartments = catalog.items
-    .filter(i => i.kind === "departement" && Number(i.spot_count) > 0)
-    .sort((a, b) => Number(b.spot_count) - Number(a.spot_count) || a.name.localeCompare(b.name, "fr"))
-    .slice(0, 12);
+  const regions = catalog.items.filter(i => i.kind === "region" && Number(i.spot_count) > 0).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const topDepartments = catalog.items.filter(i => i.kind === "departement" && Number(i.spot_count) > 0).sort((a, b) => Number(b.spot_count) - Number(a.spot_count) || a.name.localeCompare(b.name, "fr")).slice(0, 12);
+  const freeLink = user ? { to: "/carte" as const } : { to: "/auth" as const, search: { redirect: "/carte" } };
 
   return (
-    <PageShell mobileCta>
-      <div className="home-page">
-        <section className="home-hero relative isolate flex min-h-[78svh] items-center overflow-hidden md:min-h-[720px]">
-          <img src={hero} srcSet={heroSrcSet} sizes="100vw" alt="Grand salon d’un château abandonné baigné de lumière" width={1600} height={1008} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-          <div className="home-hero-overlay absolute inset-0 -z-10" />
-          <div className="relative mx-auto w-full max-w-6xl px-6 py-24 md:py-32">
-            <div className="max-w-2xl">
-              <p className="home-kicker">Collection privée · France & francophonie</p>
-              <h1 className="mt-5 max-w-2xl text-5xl leading-[1.04] text-white md:text-7xl">Vos lieux oubliés, <em className="text-gold">à portée de carte.</em></h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-white/80 md:text-lg">Châteaux, friches, sanatoriums et patrimoines délaissés : retrouvez les lieux abandonnés de votre territoire, avec un statut à consulter avant chaque sortie.</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/paiement" search={{ produit: "subscription" }} className="btn-gold">S’abonner — 5,50 €/mois</Link>
-                <Link to="/tarifs" className="home-button-light">Voir les cartes à vie</Link>
-              </div>
-              <p className="mt-5 text-xs tracking-wide text-white/65">Accès privé · Paiement sécurisé · Exploration responsable</p>
-            </div>
+    <PageShell>
+      <div className="apple-home">
+        <section className="apple-hero">
+          <p className="text-muted-foreground">UrbexMaps</p>
+          <h1>Marre de galérer<br />à trouver des spots ?</h1>
+          <p className="apple-subtitle">Des lieux abandonnés en France et en francophonie. Une carte privée, un statut à consulter, votre prochaine exploration à préparer.</p>
+          <div className="apple-actions">
+            <a href="#acces" className="btn-primary">Choisissez votre carte</a>
+            <Link {...freeLink} className="apple-link-button">Voir la carte gratuite <span aria-hidden="true">›</span></Link>
+          </div>
+          <div className="apple-glass"><span>Carte Région · 25 € à vie</span><Link to="/cartes/$type" params={{ type: "region" }} className="btn-primary">Acheter</Link></div>
+        </section>
+
+        <section id="acces" className="apple-section">
+          <h2 className="text-center">Choisissez votre accès.</h2>
+          <p className="apple-subtitle text-center">Quelques spots pour commencer. Un territoire pour aller plus loin.</p>
+          <div className="apple-access-grid">
+            <article className="apple-card">
+              <p className="apple-card-eyebrow">Pour découvrir</p><h3>Gratuit</h3><p className="apple-price">0 €</p>
+              <p className="apple-card-copy">5 spots offerts à l’inscription. Un compte gratuit, sans carte bancaire.</p>
+              <Link {...freeLink} className="btn-primary">Commencer</Link>
+            </article>
+            <article className="apple-card">
+              <p className="apple-card-eyebrow">Pour explorer à vie</p><h3>Territoire</h3><p className="apple-price"><small>dès </small>15 €</p>
+              <p className="apple-card-copy">Département, région ou pays. Un paiement unique, les nouveaux spots inclus.</p>
+              <a href="#territoires" className="btn-primary">Voir les cartes</a>
+            </article>
+            <article className="apple-card">
+              <p className="apple-card-eyebrow">Pour rester près de chez vous</p><h3>Abonnement local</h3><p className="apple-price">5,50 €<small> /mois</small></p>
+              <p className="apple-card-copy">Les spots dans un rayon de {SUBSCRIPTION.radiusKm} km autour de votre code postal exact.</p>
+              <Link to="/abonnement" className="btn-primary">Découvrir</Link>
+            </article>
           </div>
         </section>
 
-        <section className="home-stats border-b border-border">
-          <div className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-border px-4 py-8 text-center md:py-10">
-            {[["15 €", "cartes dès"], [catalog.error ? "—" : spotCount.toLocaleString("fr-FR"), "spots répertoriés"], [catalog.error ? "—" : String(countries.length), "pays couverts"]].map(([number, label]) => (
-              <div key={label} className="px-2"><p className="font-serif text-3xl md:text-5xl">{number}</p><p className="home-label mt-2">{label}</p></div>
-            ))}
+        <section id="territoires" className="apple-section">
+          <p className="apple-section-eyebrow">Un territoire. Toutes ses découvertes.</p><h2>Cartes territoire.</h2>
+          <div className="apple-territory-grid">
+            {[...PRODUCTS].sort((a, b) => a.price - b.price).map(product => <article key={product.id} className="apple-card">
+              <h3>{product.name.replace("Carte ", "")}</h3><p className="apple-price">{formatPrice(product.price)}<small> à vie</small></p>
+              <p className="apple-card-copy">{product.desc}</p>
+              <div className="apple-actions justify-start"><Link to="/cartes/$type" params={{ type: product.id }} className="btn-primary">Acheter</Link></div>
+              <details className="apple-product-details"><summary>Consulter</summary><div><p>Un territoire au choix, un accès à vie.</p><ul><li>Spots actuels et futurs inclus</li><li>Carte et fiches dans votre espace membre</li><li>PayPal : accès dès votre déclaration, sous réserve de vérification</li><li>SOL : accès après validation du paiement</li></ul></div></details>
+            </article>)}
+            <article className="apple-card">
+              <h3>Abonnement local</h3><p className="apple-price">5,50 €<small> /mois</small></p>
+              <p className="apple-card-copy">Spots dans {SUBSCRIPTION.radiusKm} km autour de votre code postal.</p>
+              <div className="apple-actions justify-start"><Link to="/paiement" search={{ produit: "subscription" }} className="btn-primary">S’abonner</Link></div>
+              <details className="apple-product-details"><summary>Consulter</summary><div><ul><li>Rayon de 50 km autour du code postal exact</li><li>Sans carte de territoire préalable</li><li>Accès après validation du paiement</li><li>Résiliable à tout moment</li></ul><Link to="/abonnement" className="text-gold">En savoir plus ›</Link></div></details>
+            </article>
           </div>
-          {latest && <p className="pb-5 text-center text-xs text-muted-foreground">Dernier ajout à la collection : {additionDate(latest)} · Consultez le statut de chaque lieu.</p>}
+          <p className="mt-6 text-sm text-muted-foreground">PayPal en priorité · Solana (SOL) avec validation manuelle. <Link to="/tarifs" className="text-gold">Comparer les tarifs ›</Link></p>
         </section>
 
-        <section className="home-section">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="home-section-heading text-center">
-              <p className="home-kicker-dark">La collection UrbexMaps</p>
-              <h2 className="mt-3 text-4xl md:text-5xl">Vos spots préférés, à portée de carte</h2>
-              <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">Une collection privée de lieux abandonnés, à consulter avec discrétion et à explorer uniquement avec les autorisations nécessaires.</p>
-            </div>
-            <div className="mt-12 grid gap-5 md:grid-cols-3">
-              {FEATURED_CARDS.map(card => <article key={card.title} className="home-photo-card"><img src={card.image} alt={card.alt} width={1200} height={800} loading="lazy" /><div className="p-5"><p className="home-card-label">{card.eyebrow}</p><h3 className="mt-2 text-2xl">{card.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{card.text}</p></div></article>)}
-            </div>
+        <section className="apple-section">
+          <h2 className="text-center">L’exploration, en confiance.</h2>
+          <div className="apple-access-grid">
+            {PRINCIPLES.map(({ icon: Icon, title, text }) => <article key={title} className="apple-card"><Icon className="mb-6 size-7 text-gold" /><h3>{title}</h3><p className="mt-4 text-muted-foreground">{text}</p></article>)}
           </div>
+          <div className="apple-stats">
+            <div><strong>{catalog.error ? "—" : spotCount.toLocaleString("fr-FR")}</strong><span>spots répertoriés</span></div>
+            <div><strong>{catalog.error ? "—" : countries.length}</strong><span>pays couverts</span></div>
+            <div><strong>5</strong><span>spots offerts à l’inscription</span></div>
+          </div>
+          {latest && <p className="mt-6 text-center text-xs text-muted-foreground">Dernier ajout : {additionDate(latest)}. Consultez le statut de chaque lieu avant de partir.</p>}
         </section>
 
-        <section className="home-section home-section-muted">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="home-section-heading text-center"><p className="home-kicker-dark">Les repères UrbexMaps</p><h2 className="mt-3 text-4xl md:text-5xl">Pourquoi choisir UrbexMaps ?</h2><p className="mx-auto mt-4 max-w-2xl text-muted-foreground">Une approche simple pour préparer une exploration plus informée, plus discrète et plus respectueuse.</p></div>
-            <div className="mt-12 grid gap-5 md:grid-cols-3">
-              {PRINCIPLES.map(({ icon: Icon, title, text }) => <article key={title} className="home-principle"><div className="home-icon"><Icon className="size-5" /></div><h3 className="mt-5 text-xl">{title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
-            </div>
-          </div>
-        </section>
-
-        <section className="home-section">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><p className="home-kicker-dark">Aperçu de la collection</p><h2 className="mt-3 text-4xl md:text-5xl">Des ambiances d’exception</h2><p className="mt-4 max-w-xl text-muted-foreground">Des images urbex pour découvrir l’univers de la collection, sans exposer de localisation privée.</p></div><Link to="/urbex" className="home-text-link">Explorer les territoires</Link></div>
-            <div className="mt-12 grid gap-5 md:grid-cols-3">
-              {EXCEPTION_CARDS.map(card => <article key={card.title} className="home-photo-card"><img src={card.image} alt={card.alt} width={1200} height={900} loading="lazy" /><div className="p-5"><p className="home-card-label">{card.label}</p><h3 className="mt-2 text-2xl">{card.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{card.text}</p></div></article>)}
-            </div>
-          </div>
-        </section>
-
-        <section className="home-section home-section-muted home-territories">
-          <div className="mx-auto max-w-6xl px-6">
-            <p className="home-kicker-dark">Les territoires</p><h2 className="mt-3 text-4xl md:text-5xl">Des lieux abandonnés par région</h2>
-            <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">{regions.map(region => { const slug = slugs.get(region.id); return slug ? <li key={region.id}><Link to="/urbex/$slug" params={{ slug }} className="home-territory-link"><span>{region.name}</span><span>{Number(region.spot_count).toLocaleString("fr-FR")} spots</span></Link></li> : null; })}</ul>
-            {topDepartments.length > 0 && <><h3 className="mt-12 text-2xl md:text-3xl">Les départements les plus fournis</h3><ul className="mt-5 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">{topDepartments.map(department => { const slug = slugs.get(department.id); return slug ? <li key={department.id}><Link to="/urbex/$slug" params={{ slug }} className="home-territory-link"><span>{department.name}{department.code ? ` (${department.code})` : ""}</span><span>{Number(department.spot_count).toLocaleString("fr-FR")} spots</span></Link></li> : null; })}</ul></>}
-            <Link to="/urbex" className="home-text-link mt-6 inline-block">Voir tous les territoires</Link>
-          </div>
-        </section>
-
-        <Testimonials />
         <ProductPreview />
-        <SubscriptionBlock image={sanatorium} />
 
-        <section className="home-section home-section-muted">
-          <div className="mx-auto max-w-6xl px-6"><div className="home-section-heading text-center"><p className="home-kicker-dark">Accès à vie · paiement unique</p><h2 className="mt-3 text-4xl md:text-5xl">Choisissez votre territoire</h2><div className="mx-auto mt-6 max-w-2xl"><Scarcity /></div></div><div className="mt-10 grid gap-5 md:grid-cols-3">{PRODUCTS.map(product => <article key={product.id} className="home-price-card"><img src={IMG[product.id]} alt={product.id === "region" ? "Salon d’un château abandonné" : product.id === "departement" ? "Escalier d’un manoir abandonné" : "Carte ancienne et objets d’exploration"} width={1200} height={800} loading="lazy" /><div className="flex flex-1 flex-col p-6"><h3 className="text-2xl">{product.name}</h3><p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{product.desc}</p><p className="mt-6 font-serif text-4xl">{formatPrice(product.price)}</p><Link to="/cartes/$type" params={{ type: product.id }} className="btn-primary mt-6 w-full">Choisir ma carte</Link></div></article>)}</div></div>
+        <section className="apple-section home-territories">
+          <p className="apple-section-eyebrow">Trouvez votre territoire</p><h2>Des lieux abandonnés<br />par région.</h2>
+          <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">{regions.map(region => { const slug = slugs.get(region.id); return slug ? <li key={region.id}><Link to="/urbex/$slug" params={{ slug }} className="home-territory-link"><span>{region.name}</span><span>{Number(region.spot_count).toLocaleString("fr-FR")} spots</span></Link></li> : null; })}</ul>
+          {topDepartments.length > 0 && <><h3 className="mt-12 text-2xl">Les départements les plus fournis</h3><ul className="mt-5 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">{topDepartments.map(department => { const slug = slugs.get(department.id); return slug ? <li key={department.id}><Link to="/urbex/$slug" params={{ slug }} className="home-territory-link"><span>{department.name}{department.code ? ` (${department.code})` : ""}</span><span>{Number(department.spot_count).toLocaleString("fr-FR")} spots</span></Link></li> : null; })}</ul></>}
+          <Link to="/urbex" className="mt-8 inline-flex items-center gap-2 text-gold">Voir tous les territoires <ArrowRight className="size-4" /></Link>
         </section>
 
-        <AccessComparison />
+        <section className="apple-section">
+          <p className="apple-section-eyebrow">Avant de partir</p><h2>Préparez votre exploration.</h2>
+          <div className="apple-access-grid">{POSTS.map(post => <article key={post.slug} className="apple-card"><h3>{post.title}</h3><p className="apple-card-copy">{post.description}</p><Link to="/blog/$slug" params={{ slug: post.slug }} className="inline-flex items-center gap-2 text-gold">Lire le guide <ArrowRight className="size-4" /></Link></article>)}</div>
+        </section>
 
-        <section className="home-section home-section-muted"><div className="mx-auto max-w-xl px-6"><div className="home-section-heading text-center"><p className="home-kicker-dark">Contribuer</p><h2 className="mt-3 text-4xl md:text-5xl">Vous connaissez un lieu oublié ?</h2><p className="mt-4 text-sm leading-relaxed text-muted-foreground">Proposez-le sans créer de compte. S’il est validé, il rejoindra la collection — et avec un compte, vous recevez 0,50 € dans votre cagnotte.</p></div><div className="mt-10 rounded-xl border border-border bg-background p-7 shadow-sm md:p-9"><GuestSpotForm /></div></div></section>
-        <Faq items={FAQS.home} />
+        <section className="apple-section max-w-3xl">
+          <h2>Questions fréquentes.</h2><div className="mt-8">{FAQS.home.map(([question, answer]) => <details key={question} className="apple-faq"><summary>{question}</summary><p>{answer}</p></details>)}</div>
+        </section>
 
-        <section className="home-final-cta relative isolate overflow-hidden"><img src={chateau} alt="" width={1600} height={1008} loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" /><div className="home-hero-overlay absolute inset-0 -z-10" /><div className="mx-auto max-w-3xl px-6 py-24 text-center md:py-32"><p className="home-kicker">Votre prochaine exploration commence ici</p><h2 className="mt-4 text-4xl text-white md:text-6xl">Les lieux oubliés autour de votre code postal.</h2><div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row"><Link to="/paiement" search={{ produit: "subscription" }} className="btn-gold">Commencer — 5,50 €/mois</Link><Link to="/tarifs" className="home-button-light">Voir les cartes</Link></div></div></section>
+        <section className="apple-section">
+          <div className="apple-contribution"><div><p className="apple-section-eyebrow">Contribuer</p><h2>Vous connaissez<br />un lieu oublié ?</h2><p className="mt-6 max-w-md text-muted-foreground">Proposez-le sans créer de compte. S’il est validé, il rejoindra la collection. Avec un compte, vous recevez 0,50 € dans votre cagnotte.</p></div><div className="apple-card"><GuestSpotForm /></div></div>
+        </section>
+
+        <section className="apple-section text-center"><h2>Votre prochaine découverte<br />commence ici.</h2><p className="apple-subtitle">5 spots offerts. Sans carte bancaire.</p><Link {...freeLink} className="btn-primary">Ouvrir la carte gratuite</Link><p className="mx-auto mt-10 max-w-2xl text-xs leading-relaxed text-muted-foreground">UrbexMaps fournit des informations, pas une autorisation d’accès. Respectez la propriété privée, la loi et votre sécurité. <Link to="/disclaimer" className="text-gold">Lire notre charte ›</Link></p></section>
       </div>
     </PageShell>
   );
