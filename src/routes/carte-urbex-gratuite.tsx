@@ -44,7 +44,7 @@ function FreeMap() {
             </ul>
           </div>
         </div>
-        <Link to="/auth" className="btn-gold mt-8">Créer mon compte gratuit</Link>
+        <Link to="/auth" search={{ redirect: "/carte", mode: "signup" }} className="btn-gold mt-8">Créer mon compte gratuit</Link>
 
         <h2 className="mt-16 text-3xl">Les lieux de la sélection</h2>
         {FREE_SPOTS.length === 0

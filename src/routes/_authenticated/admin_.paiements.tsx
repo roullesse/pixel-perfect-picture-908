@@ -17,8 +17,11 @@ export const Route = createFileRoute("/_authenticated/admin_/paiements")({
 
 type O = { id: string; user_id: string; kind: string; amount: number; method: string; status: string; reference: string | null; access_granted_at: string | null; created_at: string; territories: { name: string } | null };
 
+import { paidStats } from "@/lib/funnel";
+
 function AdminPaiements() {
   const [orders, setOrders] = useState<O[]>([]);
+  const stats = paidStats(orders);
   const [emails, setEmails] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState("pending");
   const [msg, setMsg] = useState<string | null>(null);
@@ -50,6 +53,12 @@ function AdminPaiements() {
         <Link to="/admin" className="eyebrow">← Administration</Link>
         <h1 className="mt-4 text-5xl">Paiements</h1>
         <div className="gold-rule mt-8" />
+        {(filter === "all" || filter === "paid") && stats.count > 0 && (
+          <section aria-label="Ventes validées" className="mt-6 border border-border p-5">
+            <h2 className="text-xl">Ventes validées dans la liste chargée</h2>
+            <p className="mt-2">{stats.count} paiement(s) · Total brut {formatPrice(stats.total)} · Panier moyen {formatPrice(stats.average ?? 0)}</p>
+          </section>
+        )}
         <div className="mt-8 flex flex-wrap gap-3">
           {[["pending", "En attente"], ["paid", "Validés"], ["rejected", "Refusés"], ["all", "Tous"]].map(([k, v]) => (
             <button key={k} onClick={() => setFilter(k ?? "pending")} className={filter === k ? "btn-primary" : "btn-outline"}>{v}</button>
