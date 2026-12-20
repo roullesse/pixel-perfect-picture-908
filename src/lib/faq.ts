@@ -11,7 +11,8 @@ const STATUS: FaqItem = ["Les spots sont-ils vérifiés ?", "Chaque lieu porte u
 /** FAQ propre à chaque page : le schéma FAQPage de la page reprend exactement la même liste. */
 export const FAQS = {
   home: [
-    ["Qu'est-ce qu'UrbexMaps ?", "Une collection de lieux abandonnés géolocalisés en France, Belgique, Suisse, Luxembourg, Monaco et au Québec. Les spots restent invisibles tant que vous n'avez pas l'accès correspondant."],
+    ["Les 5 spots gratuits sont-ils près de chez moi ?", "La proximité n’est pas garantie. Sans localisation enregistrée à la création du compte, les spots sont choisis au hasard. Pour choisir une zone précise, comparez les cartes par territoire."],
+
     ["Quelle formule choisir ?", `L'abonnement local (${sub} par mois) couvre ${SUBSCRIPTION.radiusKm} km autour de votre code postal. Les cartes à vie couvrent un département (${price("departement")}), une région (${price("region")}) ou un pays (${price("pays")}).`],
     ["Que contient une fiche spot ?", "Une fiche peut présenter une description, un statut, une difficulté de 1 à 5, des photos et des conseils d’accès. Ces champs peuvent être incomplets, notamment pour les lieux importés. L’aperçu public est fictif."],
     STATUS,

@@ -1,6 +1,8 @@
+import { orderTotal } from "@/lib/checkout";
+import { measure } from "@/lib/funnel";
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { applyPromo, discountLabel, getStoredCoupon, storeCoupon, type DiscountType } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/SiteLayout";
@@ -41,6 +43,8 @@ function Paiement() {
   const [err, setErr] = useState<string | null>(null);
   const [ref, setRef] = useState("");
   const [sent, setSent] = useState(false);
+  const creating = useRef(false);
+  const [starting, setStarting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [accessGranted, setAccessGranted] = useState(false);
   const [solRate, setSolRate] = useState<number | null>(null);
@@ -68,11 +72,26 @@ function Paiement() {
   }, [produit, territoire]);
 
   useEffect(() => {
+    if (order?.method !== "sol") return;
     fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=eur")
       .then((r) => r.json()).then((j) => setSolRate(j?.solana?.eur ?? null)).catch(() => {});
-  }, []);
+  }, [order?.method]);
 
   const start = async (method: string) => {
+    if (creating.current || order) return;
+    creating.current = true;
+    setStarting(true);
+    try {
+      await createOrder(method);
+    } catch {
+      setErr("Commande non confirmée. Vérifiez votre espace avant de réessayer.");
+    } finally {
+      creating.current = false;
+      setStarting(false);
+    }
+  };
+
+  const createOrder = async (method: string) => {
     setErr(null);
     if (produit !== "subscription" && !territories.some(t => t.id === territory)) { setErr("Choisissez d'abord un territoire disponible."); return; }
     // Un code venu d'un lien ambassadeur doit être rattaché à la commande même si l'acheteur clique vite.
@@ -99,7 +118,13 @@ function Paiement() {
     });
     if (error) { setErr(error.message); return; }
     const { data: o } = await supabase.from("orders").select("amount").eq("id", data as string).single();
-    setOrder({ id: data as string, amount: Number(o?.amount ?? PRICE[produit]), method });
+    const amount = orderTotal(o?.amount);
+    if (amount === null) {
+      setErr("Total indisponible. Ne payez pas et vérifiez votre commande dans votre espace.");
+      return;
+    }
+    setOrder({ id: data as string, amount, method });
+    measure("add_payment_info");
   };
 
   const confirm = async () => {
@@ -131,7 +156,7 @@ function Paiement() {
         <h1 className="mt-3 text-4xl md:text-5xl">{LABEL[produit]}{selectedName ? ` — ${selectedName}` : ""}</h1>
         <p className="mt-4 font-serif text-4xl">
           {promoDeal && <span className="mr-3 text-2xl text-muted-foreground line-through">{formatPrice(PRICE[produit])}</span>}
-          {formatPrice(finalPrice)}{produit === "subscription" ? <span className="text-lg text-muted-foreground"> / mois</span> : <span className="text-lg text-muted-foreground"> · à vie</span>}
+          {formatPrice(order?.amount ?? finalPrice)}{produit === "subscription" ? <span className="text-lg text-muted-foreground"> / mois</span> : <span className="text-lg text-muted-foreground"> · à vie</span>}
         </p>
         <div className="gold-rule mt-6" />
         <div className="mt-6 border-y border-border py-5 text-sm">
@@ -166,7 +191,7 @@ function Paiement() {
             {produit !== "subscription" && (
               <label className="mt-10 block">
                 <span className="eyebrow">Votre territoire</span>
-                <select value={territory} onChange={(e) => setTerritory(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-3 font-serif text-xl outline-none">
+                <select disabled={starting} value={territory} onChange={(e) => setTerritory(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-3 font-serif text-xl outline-none">
                   <option value="">Choisir…</option>
                   {territories.map((t) => <option key={t.id} value={t.id}>{t.name} — {t.spot_count} spots</option>)}
                 </select>
@@ -179,30 +204,31 @@ function Paiement() {
             <div className="mt-10">
               <span className="eyebrow">Code promo</span>
               <div className="mt-2 flex gap-3">
-                <input value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoDeal(null); setPromoMsg(null); }} placeholder="Facultatif"
+                <input aria-label="Code promo" disabled={starting} value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoDeal(null); setPromoMsg(null); }} placeholder="Facultatif"
                   className="min-h-12 min-w-0 flex-1 border-b border-input bg-transparent py-2 font-serif text-xl uppercase outline-none" />
-                <button type="button" onClick={() => applyPromoCode()} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
+                <button type="button" onClick={() => applyPromoCode()} disabled={starting || !promo.trim()} className="btn-primary">Appliquer</button>
               </div>
               {promoMsg && <p className={`mt-2 text-sm ${promoDeal ? "text-gold" : "text-destructive"}`}>{promoMsg}{promoDeal ? ` — vous payez ${formatPrice(finalPrice)}` : ""}</p>}
             </div>
             <p className="eyebrow mt-12">Moyen de paiement</p>
             <div className="mt-4 flex flex-col gap-3">
               {PAYMENT_METHODS.map((m) => (
-                <button key={m.id} disabled={m.id === "stripe"} onClick={() => start(m.id)}
+                <button key={m.id} disabled={starting || m.id === "stripe"} onClick={() => start(m.id)}
                   className="flex min-h-16 items-center justify-between border border-border bg-card px-5 py-4 text-left transition hover:border-gold disabled:opacity-50 disabled:hover:border-border">
                   <span className="font-serif text-xl">{m.label}</span>
                   <span className="eyebrow">{m.id === "stripe" ? "Bientôt" : "Choisir"}</span>
                 </button>
               ))}
             </div>
-            {err && <p className="mt-6 text-sm text-destructive">{err}</p>}
+            {starting && <p role="status">Préparation de votre commande…</p>}
+            {err && <p role="alert" className="mt-6 text-sm text-destructive">{err}</p>}
           </>
         ) : order.method === "paypal" ? (
           <div className="mt-10 space-y-6">
             <p className="text-muted-foreground">Réglez {formatPrice(order.amount)} à @{PAYPAL_HANDLE} via PayPal, puis revenez confirmer votre paiement ici.</p>
             <p className="text-sm break-all">Référence à ajouter au paiement : <span className="select-all">{order.id}</span></p>
             <a href={paypalUrl || undefined} target="_blank" rel="noreferrer" className="btn-primary w-full">Payer avec PayPal</a>
-            <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="N° de transaction PayPal (facultatif)" className="w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
+            <input aria-label="Numéro de transaction PayPal facultatif" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="N° de transaction PayPal (facultatif)" className="w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
             <Button onClick={confirm} disabled={confirming} variant="outline" className="btn-outline h-auto w-full">{confirming ? "Confirmation…" : "J'ai payé"}</Button>
             {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
           </div>
@@ -214,7 +240,7 @@ function Paiement() {
               <p className="mt-2 break-all font-mono text-sm">{SOL_ADDRESS}</p>
               <button onClick={() => navigator.clipboard.writeText(SOL_ADDRESS)} className="mt-3 text-xs underline">Copier</button>
             </div>
-            <input required value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Signature de la transaction" className="w-full border-b border-input bg-transparent py-2 font-mono text-sm outline-none focus:border-gold" />
+            <input aria-label="Signature de la transaction Solana" required value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Signature de la transaction" className="w-full border-b border-input bg-transparent py-2 font-mono text-sm outline-none focus:border-gold" />
             <Button onClick={confirm} disabled={confirming || ref.trim().length < 20} className="btn-primary h-auto w-full">{confirming ? "Envoi…" : "Envoyer pour validation"}</Button>
             {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
           </div>
