@@ -1,5 +1,6 @@
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { measure } from "@/lib/funnel";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteLayout";
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/_authenticated/carte")({
 });
 
 function Carte() {
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [spots, setSpots] = useState<Spot[] | null>(null);
   const [sel, setSel] = useState<Spot | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -43,17 +46,21 @@ function Carte() {
     } finally { setExporting(false); }
   };
   useEffect(() => {
+    let active = true;
     (async () => {
       const all: Spot[] = [];
       for (let from = 0; ; from += 1000) {
         const { data, error } = await supabase.from("spots").select("*").order("id").range(from, from + 999);
-        if (error || !data) break;
+        if (!active) return;
+        if (error || !data) throw new Error("map-load");
         all.push(...(data as Spot[]));
         if (data.length < 1000) break;
       }
       setSpots(all);
-    })();
-  }, []);
+      measure("map_view");
+    })().catch(() => { if (active) setLoadError(true); });
+    return () => { active = false; };
+  }, [attempt]);
   const onSelect = useCallback((s: Spot) => setSel(s), []);
 
   return (
@@ -70,7 +77,11 @@ function Carte() {
         </Button>
       </div>
       <div className="relative min-h-0 flex-1">
-        {spots === null && <div className="absolute inset-x-0 top-6 z-10 mx-auto w-fit border border-border bg-card px-5 py-3 text-sm">Chargement des spots…</div>}
+        {loadError && <div role="alert" className="absolute inset-x-4 top-24 z-10 mx-auto max-w-md bg-card p-5 text-center">
+          Impossible de charger la carte. Vos droits d’accès restent inchangés.
+          <button className="btn-primary mt-3" onClick={() => { setLoadError(false); setAttempt(n => n + 1); }}>Réessayer</button>
+        </div>}
+        {!loadError && spots === null && <div className="absolute inset-x-0 top-6 z-10 mx-auto w-fit border border-border bg-card px-5 py-3 text-sm">Chargement des spots…</div>}
         <SpotsMap spots={spots ?? []} onSelect={onSelect} />
         {spots && spots.length === 0 && (
           <div className="absolute inset-x-6 top-6 mx-auto max-w-md border border-border bg-card p-6 text-center">

@@ -1,0 +1,12 @@
+# Référencement • 20 décembre 2026
+
+Base 190115f. Relevé HTTP public sans authentification. Sur /, /tarifs, /abonnement, /urbex, /blog, /auth, /paiement et /carte-urbex-gratuite, HTTP 200, un H1 et une canonique dans la réponse HTML. Les trois dernières portent noindex, follow. Une URL fictive renvoie 404. robots.txt et sitemap.xml répondent 200. 122 URL distinctes dont 107 territoriales, aucune entrée auth, compte, admin, paiement ou sélection gratuite. Ce décompte ne mesure pas l’indexation Google.
+
+React 19 et TanStack Start rendent les pages publiques côté serveur. Configuration Vite Lovable, Nitro/Cloudflare, Tailwind, TanStack Query, Supabase et Drizzle. Espace privé sans SSR, sous-arbre exclu du sitemap. Garder ce rendu. src/lib/seo.ts centralise canonical, partage, Organization, WebSite, Article, BreadcrumbList, Product et offres. Le sitemap suit les routes et le catalogue agrégé. Vérifier la disponibilité déclarée des offres quand la couverture manque. Aucun besoin démontré de redirection ou de nouvelle pile.
+
+## Priorités
+
+1. H1 descriptif en accueil et FAQ synchronisée avec le JSON-LD. Conserver la carte publique vide hors index. Distinguer clairement les cinq fiches membres. Vérifier le résultat enrichi et les aperçus sociaux en préproduction.
+2. Dix entrées éditoriales actives dans src/content/territoires.ts, en complément des agrégats. Pilote sur Hauts-de-France et Île-de-France. Examiner les autres pages par impressions, texte distinct, utilité et statut d’indexation avant extension. Ne pas dupliquer une page départementale pour une ville. Aucun nom de spot dans les métadonnées.
+3. Vérifier les liens depuis les guides, balises alt, 404 profondes et redirections de variantes avec un contrôle de liens en préproduction. L’échantillon ne constitue pas un crawl exhaustif.
+4. Le build initial produit notamment index 319,63 ko et territories 294,48 ko avant compression, Leaflet 148,81 ko chargé dynamiquement. Ce sont des fichiers émis, pas le poids effectivement téléchargé. Images WebP et police locale présentes, regroupement des marqueurs Leaflet, cache Query de 60 s pour le catalogue. Profiler les requêtes des grands comptes, le temps de rendu des marqueurs et les images LCP avant d’ajouter des dépendances. Aucun cache public de données membres. Comparer à froid et à chaud sur mobile, trois passages par route, puis suivre au 75e percentile LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. Aucune mesure terrain disponible.

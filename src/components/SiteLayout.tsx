@@ -2,7 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/hooks/use-auth";
-import { VisitorOfferPopup } from "@/components/VisitorOfferPopup";
+import { measure } from "@/lib/funnel";
 import { discountLabel, getStoredCoupon } from "@/lib/coupon";
 import { supabase } from "@/integrations/supabase/client";
 import { INSTAGRAM_URL } from "@/lib/seo";
@@ -23,7 +23,7 @@ export function SiteHeader() {
   const { user } = useAuth();
   const links = nav.map((n) =>
     "free" in n && n.free && !user
-      ? { to: "/auth" as const, search: { redirect: "/carte" }, label: n.label }
+      ? { to: "/auth" as const, search: { redirect: "/carte", signup: true }, label: n.label }
       : n
   );
   useEffect(() => {
@@ -154,6 +154,13 @@ export function PromoBanner() {
 }
 
 export function PageShell({ children, mobileCta = false }: { children: ReactNode; mobileCta?: boolean }) {
+  const path = useLocation({ select: l => l.pathname });
+  useEffect(() => {
+    measure("page_view");
+    if (path === "/tarifs") measure("view_item_list");
+    if (path === "/abonnement" || path.startsWith("/cartes/")) measure("view_item");
+    if (path === "/paiement") measure("begin_checkout");
+  }, [path]);
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -161,7 +168,6 @@ export function PageShell({ children, mobileCta = false }: { children: ReactNode
       <main>{children}</main>
       <SiteFooter />
       {mobileCta && <MobileCta />}
-      <VisitorOfferPopup />
     </div>
   );
 }

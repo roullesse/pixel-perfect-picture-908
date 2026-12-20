@@ -39,7 +39,7 @@ export function territoryText(t: CatalogItem, parent: { name: string; kind: stri
     `Répartition par statut ${where} : ${plural(v, "lieu vérifié", "lieux vérifiés")}, ${plural(a, "lieu à vérifier", "lieux à vérifier")} et ${plural(c, "lieu signalé fermé", "lieux signalés fermés")}. Un lieu « À vérifier » provient d’un signalement que nous n’avons pas encore contrôlé sur place : il peut avoir été démoli, muré ou réhabilité. Consultez toujours le statut avant de préparer une sortie.`,
     `La carte ${kind} ${t.name} donne un accès à vie à tous ces spots, y compris ceux ajoutés plus tard, pour ${formatPrice(priceOf(t.kind))} en paiement unique. Si vous préférez explorer autour de chez vous, l’abonnement local couvre ${SUBSCRIPTION.radiusKm} km autour de votre code postal pour ${formatPrice(SUBSCRIPTION.price)} par mois.`,
   ];
-  if (siblings.length) out.push(`Autour ${where}, la même région compte aussi ${siblings.length} autre${siblings.length > 1 ? "s" : ""} département${siblings.length > 1 ? "s" : ""} couvert${siblings.length > 1 ? "s" : ""} par UrbexMaps : ${siblings.map(x => x.name).join(", ")}.`);
+  if (siblings.length) out.push(`La même région compte aussi ${siblings.length} autre${siblings.length > 1 ? "s" : ""} département${siblings.length > 1 ? "s" : ""} couvert${siblings.length > 1 ? "s" : ""} par UrbexMaps : ${siblings.map(x => x.name).join(", ")}.`);
   out.push("Une fiche n’est jamais une autorisation d’entrer : respectez la propriété privée, demandez les autorisations nécessaires, ne forcez aucun accès et lisez notre charte avant toute sortie.");
   return out;
 }
