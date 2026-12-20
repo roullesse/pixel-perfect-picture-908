@@ -1,3 +1,4 @@
+import { track } from "@/lib/funnel";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { pageHead, assetURL, breadcrumbSchema, faqSchema } from "@/lib/seo";
 import { catalogQuery, additionDate } from "@/lib/catalog";
@@ -138,7 +139,7 @@ function TerritoryPage() {
           <h2 className="font-serif text-2xl">Carte {KIND_LABEL[kind]} {t.name}</h2>
           <p className="mt-2 text-sm text-muted-foreground">Accès à vie, nouveaux spots inclus.</p>
           {count > 0
-            ? <Button asChild className="mt-5 min-h-12 w-full"><Link to="/paiement" search={{ produit: kind, territoire: t.id }}>Acheter · {formatPrice(priceOf(kind))}</Link></Button>
+            ? <Button asChild className="mt-5 min-h-12 w-full"><Link to="/paiement" search={{ produit: kind, territoire: t.id }} onClick={() => track("select_item", kind)}>Acheter · {formatPrice(priceOf(kind))}</Link></Button>
             : <p className="mt-5 text-sm text-muted-foreground">À venir — achat non proposé pour le moment.</p>}
           <ul className="mt-6 space-y-2 text-sm">
             <li><Link to="/cartes/$type" params={{ type: kind }} className="underline">Toutes les cartes {KIND_LABEL[kind]}</Link></li>

@@ -23,7 +23,7 @@ export function SiteHeader() {
   const { user } = useAuth();
   const links = nav.map((n) =>
     "free" in n && n.free && !user
-      ? { to: "/auth" as const, search: { redirect: "/carte" }, label: n.label }
+      ? { to: "/auth" as const, search: { redirect: "/carte", mode: "signup" as const }, label: n.label }
       : n
   );
   useEffect(() => {

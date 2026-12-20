@@ -1,3 +1,4 @@
+import { track } from "@/lib/funnel";
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -10,7 +11,7 @@ import heroAsset from "@/assets/hero.webp.asset.json";
 const hero = heroAsset.url;
 import sanatoriumAsset from "@/assets/sanatorium.webp.asset.json";
 const sanatorium = sanatoriumAsset.url;
-import { PAYMENT_METHODS, PAYPAL_HANDLE, SOL_ADDRESS, formatPrice } from "@/lib/products";
+import { ACCEPTED_PAYMENT_METHODS, PAYPAL_HANDLE, SOL_ADDRESS, formatPrice } from "@/lib/products";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQuery } from "@/lib/catalog";
 
@@ -72,9 +73,23 @@ function Paiement() {
       .then((r) => r.json()).then((j) => setSolRate(j?.solana?.eur ?? null)).catch(() => {});
   }, []);
 
+  const [starting, setStarting] = useState(false);
   const start = async (method: string) => {
+    if (starting || order) return;
+    setStarting(true);
+    try {
+      await createOrder(method);
+    } catch {
+      setErr("Commande non confirmée. Vérifiez votre espace avant de réessayer.");
+    } finally {
+      setStarting(false);
+    }
+  };
+
+  const createOrder = async (method: string) => {
     setErr(null);
     if (produit !== "subscription" && !territories.some(t => t.id === territory)) { setErr("Choisissez d'abord un territoire disponible."); return; }
+    track("begin_checkout", produit);
     // Un code venu d'un lien ambassadeur doit être rattaché à la commande même si l'acheteur clique vite.
     let code = promoDeal ? promo.trim() : "";
     if (!code) {
@@ -99,7 +114,12 @@ function Paiement() {
     });
     if (error) { setErr(error.message); return; }
     const { data: o } = await supabase.from("orders").select("amount").eq("id", data as string).single();
-    setOrder({ id: data as string, amount: Number(o?.amount ?? PRICE[produit]), method });
+    if (o?.amount == null || !Number.isFinite(Number(o.amount)) || Number(o.amount) < 0) {
+      setErr("Montant de la commande indisponible. Ne payez pas et vérifiez votre espace membre.");
+      return;
+    }
+    setOrder({ id: data as string, amount: Number(o.amount), method });
+    track("order_created", produit);
   };
 
   const confirm = async () => {
@@ -110,9 +130,11 @@ function Paiement() {
     setConfirming(false);
     if (error || !data) { setErr(error?.message ?? "Confirmation impossible. Réessayez."); return; }
     setAccessGranted(Boolean(data.access_granted_at));
+    track("payment_declared", produit);
     setSent(true);
   };
 
+  const checkoutPath = "/paiement?" + new URLSearchParams({ produit, ...(territoire ? { territoire } : {}) }).toString();
   const selectedName = territories.find((t) => t.id === territory)?.name;
   const paypalUrl = order && `https://paypal.me/${PAYPAL_HANDLE}/${order.amount.toFixed(2)}EUR`;
   const solAmount = solRate ? ((order?.amount ?? PRICE[produit]) / solRate).toFixed(4) : null;
@@ -131,7 +153,7 @@ function Paiement() {
         <h1 className="mt-3 text-4xl md:text-5xl">{LABEL[produit]}{selectedName ? ` — ${selectedName}` : ""}</h1>
         <p className="mt-4 font-serif text-4xl">
           {promoDeal && <span className="mr-3 text-2xl text-muted-foreground line-through">{formatPrice(PRICE[produit])}</span>}
-          {formatPrice(finalPrice)}{produit === "subscription" ? <span className="text-lg text-muted-foreground"> / mois</span> : <span className="text-lg text-muted-foreground"> · à vie</span>}
+          {formatPrice(order?.amount ?? finalPrice)}{produit === "subscription" ? <span className="text-lg text-muted-foreground"> / mois</span> : <span className="text-lg text-muted-foreground"> · à vie</span>}
         </p>
         <div className="gold-rule mt-6" />
         <div className="mt-6 border-y border-border py-5 text-sm">
@@ -148,9 +170,10 @@ function Paiement() {
         {catalog.error && produit !== "subscription" && <div role="alert" className="mt-4"><p>Le choix des territoires n’a pas pu être chargé.</p><Button variant="outline" onClick={() => refetch()} className="mt-2">Réessayer</Button></div>}
         {!loading && !user ? (
           <div className="mt-8 border border-border bg-card p-6">
-            <p className="font-serif text-2xl">Une dernière étape</p>
+            <p className="font-serif text-2xl">Retrouvez votre sélection après connexion</p>
             <p className="mt-2 text-sm text-muted-foreground">Connectez-vous ou créez votre compte pour que vos spots soient rattachés à votre espace.</p>
-            <Link to="/auth" search={{ redirect: typeof window !== "undefined" ? window.location.pathname + window.location.search : "/paiement" }} className="btn-primary mt-5 w-full">Continuer</Link>
+            <Link to="/auth" search={{ redirect: checkoutPath }} className="btn-primary mt-5 w-full">Se connecter</Link>
+            <Link to="/auth" search={{ redirect: checkoutPath, mode: "signup" }} className="mt-4 block text-center underline">Créer un compte gratuit</Link>
           </div>
         ) : null}
         {user && (<>
@@ -166,7 +189,7 @@ function Paiement() {
             {produit !== "subscription" && (
               <label className="mt-10 block">
                 <span className="eyebrow">Votre territoire</span>
-                <select value={territory} onChange={(e) => setTerritory(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-3 font-serif text-xl outline-none">
+                <select disabled={starting} value={territory} onChange={(e) => setTerritory(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-3 font-serif text-xl outline-none">
                   <option value="">Choisir…</option>
                   {territories.map((t) => <option key={t.id} value={t.id}>{t.name} — {t.spot_count} spots</option>)}
                 </select>
@@ -179,23 +202,23 @@ function Paiement() {
             <div className="mt-10">
               <span className="eyebrow">Code promo</span>
               <div className="mt-2 flex gap-3">
-                <input value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoDeal(null); setPromoMsg(null); }} placeholder="Facultatif"
+                <input aria-label="Code promo" disabled={starting} value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoDeal(null); setPromoMsg(null); }} placeholder="Facultatif"
                   className="min-h-12 min-w-0 flex-1 border-b border-input bg-transparent py-2 font-serif text-xl uppercase outline-none" />
-                <button type="button" onClick={() => applyPromoCode()} disabled={!promo.trim()} className="btn-primary">Appliquer</button>
+                <button type="button" onClick={() => applyPromoCode()} disabled={starting || !promo.trim()} className="btn-primary">Appliquer</button>
               </div>
               {promoMsg && <p className={`mt-2 text-sm ${promoDeal ? "text-gold" : "text-destructive"}`}>{promoMsg}{promoDeal ? ` — vous payez ${formatPrice(finalPrice)}` : ""}</p>}
             </div>
             <p className="eyebrow mt-12">Moyen de paiement</p>
             <div className="mt-4 flex flex-col gap-3">
-              {PAYMENT_METHODS.map((m) => (
-                <button key={m.id} disabled={m.id === "stripe"} onClick={() => start(m.id)}
+              {ACCEPTED_PAYMENT_METHODS.map((m) => (
+                <button key={m.id} disabled={starting} onClick={() => start(m.id)}
                   className="flex min-h-16 items-center justify-between border border-border bg-card px-5 py-4 text-left transition hover:border-gold disabled:opacity-50 disabled:hover:border-border">
                   <span className="font-serif text-xl">{m.label}</span>
-                  <span className="eyebrow">{m.id === "stripe" ? "Bientôt" : "Choisir"}</span>
+                  <span className="eyebrow">{starting ? "Patientez…" : "Choisir"}</span>
                 </button>
               ))}
             </div>
-            {err && <p className="mt-6 text-sm text-destructive">{err}</p>}
+            {err && <p role="alert" className="mt-6 text-sm text-destructive">{err}</p>}
           </>
         ) : order.method === "paypal" ? (
           <div className="mt-10 space-y-6">

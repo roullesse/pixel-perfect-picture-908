@@ -1,3 +1,4 @@
+import { track } from "@/lib/funnel";
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
@@ -7,9 +8,9 @@ import { PageShell } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
-  validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined } => {
+  validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined; mode?: "signup" | undefined } => {
     const r = s["redirect"];
-    return { redirect: typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? r : undefined };
+    return { mode: s["mode"] === "signup" ? "signup" : undefined, redirect: typeof r === "string" && r.startsWith("/") && !r.startsWith("//") && !r.includes("\\") && !/\s/.test(r) ? r : undefined };
   },
   head: () => pageHead({ path: "/auth", title: "Connexion à votre espace membre – UrbexMaps", description: "Connectez-vous ou créez votre compte UrbexMaps pour retrouver vos cartes et votre abonnement.", noindex: true }),
   component: AuthPage,
@@ -17,13 +18,13 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { redirect: back } = Route.useSearch();
+  const { redirect: back, mode: initialMode } = Route.useSearch();
   const goBack = () => { if (back) window.location.assign(back); else navigate({ to: "/compte" }); };
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => { if (data.user) goBack(); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "reset">(initialMode ?? "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -37,7 +38,9 @@ function AuthPage() {
       if (error) setMsg("Identifiants incorrects ou e-mail non confirmé.");
       else goBack();
     } else if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + (back ?? "/compte") } });
+      track("sign_up_start");
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + (back ?? "/compte") } });
+      if (data?.session) { goBack(); return; }
       setMsg(error ? error.message : "Un e-mail de confirmation vous a été envoyé. Cliquez sur le lien pour activer votre compte.");
     } else {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/reset-password" });
@@ -60,16 +63,17 @@ function AuthPage() {
       <section className="mx-auto max-w-md px-6 py-24">
         <p className="eyebrow text-center">Espace membre</p>
         <h1 className="mt-4 text-center text-5xl">{title}</h1>
+        {mode === "signup" && back === "/carte" && <p className="mt-4 text-center">5 spots offerts à l’inscription, sans carte bancaire.</p>}
         <div className="gold-rule mx-auto mt-8" />
         <form onSubmit={submit} className="mt-10 space-y-5">
           <label className="block">
             <span className="eyebrow">E-mail</span>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
+            <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
           </label>
           {mode !== "reset" && (
             <label className="block">
-              <span className="eyebrow">Mot de passe</span>
-              <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
+              <span className="eyebrow">Mot de passe{mode === "signup" ? " (8 caractères minimum)" : ""}</span>
+              <input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={mode === "signup" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
             </label>
           )}
           <button disabled={busy} className="btn-primary w-full">{busy ? "…" : title}</button>
@@ -77,11 +81,11 @@ function AuthPage() {
         {mode !== "reset" && (
           <button onClick={google} className="btn-outline mt-4 w-full">Continuer avec Google</button>
         )}
-        {msg && <p className="mt-6 text-center text-sm text-muted-foreground">{msg}</p>}
+        {msg && <p role="status" className="mt-6 text-center text-sm text-muted-foreground">{msg}</p>}
         <div className="mt-8 flex flex-col items-center gap-2 text-sm text-muted-foreground">
-          {mode !== "login" && <button onClick={() => setMode("login")}>J'ai déjà un compte</button>}
-          {mode !== "signup" && <button onClick={() => setMode("signup")}>Créer un compte</button>}
-          {mode !== "reset" && <button onClick={() => setMode("reset")}>Mot de passe oublié ?</button>}
+          {mode !== "login" && <button onClick={() => { setMsg(null); setMode("login"); }}>J'ai déjà un compte</button>}
+          {mode !== "signup" && <button onClick={() => { setMsg(null); setMode("signup"); }}>Créer un compte</button>}
+          {mode !== "reset" && <button onClick={() => { setMsg(null); setMode("reset"); }}>Mot de passe oublié ?</button>}
         </div>
       </section>
     </PageShell>
