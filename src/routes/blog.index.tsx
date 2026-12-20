@@ -19,7 +19,7 @@ function BlogIndex() {
       <section className="mx-auto max-w-4xl px-6 py-16 md:py-24">
         <p className="eyebrow">Le journal</p>
         <h1 className="mt-4 text-5xl md:text-6xl">Blog urbex</h1>
-        <p className="mt-6 leading-relaxed text-muted-foreground">Des guides pour explorer avec prudence, discrétion et respect de la loi. Aucun article ne révèle la localisation d’un lieu.</p>
+        <p className="mt-6 leading-relaxed text-muted-foreground">Des guides pour explorer avec prudence, discrétion et respect de la loi. Les exemples de visites concernent uniquement des sites accueillant du public.</p>
         <ul className="mt-12 border-t border-border">
           {POSTS.map(p => (
             <li key={p.slug} className="border-b border-border py-8">

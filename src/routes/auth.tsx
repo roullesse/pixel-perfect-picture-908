@@ -33,6 +33,7 @@ function AuthPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true); setMsg(null);
+    try {
     if (mode === "login") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg("Identifiants incorrects ou e-mail non confirmé.");
@@ -40,20 +41,29 @@ function AuthPage() {
     } else if (mode === "signup") {
       track("sign_up_start");
       const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + (back ?? "/compte") } });
-      if (data?.session) { goBack(); return; }
+      if (error) track("sign_up_error");
+      if (data?.session) { track("sign_up_session"); goBack(); return; }
+      if (!error) track("sign_up_pending");
       setMsg(error ? error.message : "Un e-mail de confirmation vous a été envoyé. Cliquez sur le lien pour activer votre compte.");
     } else {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/reset-password" });
       setMsg(error ? error.message : "Si ce compte existe, un lien de réinitialisation vous a été envoyé.");
     }
-    setBusy(false);
+    } catch {
+      if (mode === "signup") track("sign_up_error");
+      setMsg("Connexion au service impossible. Vérifiez votre réseau puis réessayez.");
+    } finally { setBusy(false); }
   };
 
   const google = async () => {
+    setBusy(true); setMsg(null);
+    try {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" + (back ? `?redirect=${encodeURIComponent(back)}` : "") });
     if (r.error) { setMsg("Connexion Google impossible."); return; }
     if (r.redirected) return;
     goBack();
+    } catch { setMsg("Connexion Google impossible. Réessayez ou utilisez votre e-mail."); }
+    finally { setBusy(false); }
   };
 
   const title = mode === "login" ? "Connexion" : mode === "signup" ? "Créer un compte" : "Mot de passe oublié";
@@ -63,7 +73,7 @@ function AuthPage() {
       <section className="mx-auto max-w-md px-6 py-24">
         <p className="eyebrow text-center">Espace membre</p>
         <h1 className="mt-4 text-center text-5xl">{title}</h1>
-        {mode === "signup" && back === "/carte" && <p className="mt-4 text-center">5 spots offerts à l’inscription, sans carte bancaire.</p>}
+        {mode === "signup" && <p className="mt-4 text-center">5 spots offerts à l’inscription, sans carte bancaire.</p>}
         <div className="gold-rule mx-auto mt-8" />
         <form onSubmit={submit} className="mt-10 space-y-5">
           <label className="block">
@@ -79,7 +89,7 @@ function AuthPage() {
           <button disabled={busy} className="btn-primary w-full">{busy ? "…" : title}</button>
         </form>
         {mode !== "reset" && (
-          <button onClick={google} className="btn-outline mt-4 w-full">Continuer avec Google</button>
+          <button disabled={busy} onClick={google} className="btn-outline mt-4 w-full">Continuer avec Google</button>
         )}
         {msg && <p role="status" className="mt-6 text-center text-sm text-muted-foreground">{msg}</p>}
         <div className="mt-8 flex flex-col items-center gap-2 text-sm text-muted-foreground">

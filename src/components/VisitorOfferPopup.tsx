@@ -48,14 +48,14 @@ export function VisitorOfferPopup() {
 
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-background/80 p-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="offer-title">
-      <div className="w-full max-w-md rounded-[28px] border border-border bg-card p-8 text-center shadow-2xl md:p-10">
+      <div className="w-full max-w-md rounded-[28px] border border-border bg-card max-h-[90dvh] overflow-y-auto p-8 text-center shadow-2xl md:p-10">
         <p className="eyebrow">Offre de bienvenue</p>
-        <h2 id="offer-title" className="mt-4 font-serif text-4xl">5 spots gratuits pour toi</h2>
+        <h2 id="offer-title" className="mt-4 font-serif text-4xl">Vos 5 spots gratuits</h2>
         <div className="gold-rule mx-auto mt-6" />
         <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-          Crée ton compte maintenant et reçois immédiatement 5 spots gratuits.
+          Créez votre compte sans carte bancaire pour découvrir vos premiers spots.
         </p>
-        <Link to="/auth" onClick={dismiss} className="btn-gold mt-8 w-full">Créer mon compte</Link>
+        <Link to="/auth" search={{ mode: "signup", redirect: "/carte" }} onClick={dismiss} className="btn-gold mt-8 w-full">Créer mon compte</Link>
         <button onClick={dismiss} className="mt-4 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
           Non merci
         </button>

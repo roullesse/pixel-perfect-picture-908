@@ -23,7 +23,7 @@ export function SiteHeader() {
   const { user } = useAuth();
   const links = nav.map((n) =>
     "free" in n && n.free && !user
-      ? { to: "/auth" as const, search: { redirect: "/carte", mode: "signup" as const }, label: n.label }
+      ? { to: "/carte-urbex-gratuite" as const, label: n.label }
       : n
   );
   useEffect(() => {
@@ -154,6 +154,7 @@ export function PromoBanner() {
 }
 
 export function PageShell({ children, mobileCta = false }: { children: ReactNode; mobileCta?: boolean }) {
+  const { pathname } = useLocation();
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -161,7 +162,7 @@ export function PageShell({ children, mobileCta = false }: { children: ReactNode
       <main>{children}</main>
       <SiteFooter />
       {mobileCta && <MobileCta />}
-      <VisitorOfferPopup />
+      {pathname === "/" && <VisitorOfferPopup />}
     </div>
   );
 }

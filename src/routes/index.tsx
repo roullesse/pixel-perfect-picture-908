@@ -7,7 +7,9 @@ import { PRODUCTS, SUBSCRIPTION, formatPrice } from "@/lib/products";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQuery, additionDate } from "@/lib/catalog";
 import { territorySlugs } from "@/lib/territories";
-import { POSTS } from "@/content/blog";
+import { urbexEtLoi } from "@/content/blog/urbex-et-loi";
+import { materielPremiereSortie } from "@/content/blog/materiel-premiere-sortie-urbex";
+import { trouverSpotPres } from "@/content/blog/trouver-spot-urbex-pres-de-chez-soi";
 import { ProductPreview } from "@/components/ProductPreview";
 import { GuestSpotForm } from "@/components/GuestSpotForm";
 import { useAuth } from "@/hooks/use-auth";
@@ -116,7 +118,8 @@ function Index() {
 
         <section className="apple-section">
           <p className="apple-section-eyebrow">Avant de partir</p><h2>Préparez votre exploration.</h2>
-          <div className="apple-access-grid">{POSTS.map(post => <article key={post.slug} className="apple-card"><h3>{post.title}</h3><p className="apple-card-copy">{post.description}</p><Link to="/blog/$slug" params={{ slug: post.slug }} className="inline-flex items-center gap-2 text-gold">Lire le guide <ArrowRight className="size-4" /></Link></article>)}</div>
+          <div className="apple-access-grid">{[urbexEtLoi, materielPremiereSortie, trouverSpotPres].map(post => <article key={post.slug} className="apple-card"><h3>{post.title}</h3><p className="apple-card-copy">{post.description}</p><Link to="/blog/$slug" params={{ slug: post.slug }} className="inline-flex items-center gap-2 text-gold">Lire le guide <ArrowRight className="size-4" /></Link></article>)}</div>
+          <Link to="/blog" className="mt-6 inline-block text-gold">Tous les guides ›</Link>
         </section>
 
         <section className="apple-section max-w-3xl">

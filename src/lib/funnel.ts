@@ -1,6 +1,9 @@
 type Product = "region" | "departement" | "pays" | "subscription";
 type Step =
   | "sign_up_start"
+  | "sign_up_error"
+  | "sign_up_session"
+  | "sign_up_pending"
   | "select_item"
   | "begin_checkout"
   | "order_created"

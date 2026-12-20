@@ -20,6 +20,8 @@ export const Route = createFileRoute("/_authenticated/carte")({
 function Carte() {
   const [spots, setSpots] = useState<Spot[] | null>(null);
   const [sel, setSel] = useState<Spot | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [kml, setKml] = useState<string | null>(null);
   const [exportError, setExportError] = useState("");
@@ -43,23 +45,28 @@ function Carte() {
     } finally { setExporting(false); }
   };
   useEffect(() => {
+    let active = true;
+    setFailed(false);
     (async () => {
       const all: Spot[] = [];
       for (let from = 0; ; from += 1000) {
         const { data, error } = await supabase.from("spots").select("*").order("id").range(from, from + 999);
-        if (error || !data) break;
+        if (!active) return;
+        if (error || !data) throw new Error("map-load");
         all.push(...(data as Spot[]));
         if (data.length < 1000) break;
       }
-      setSpots(all);
-    })();
-  }, []);
+      if (active) setSpots(all);
+    })().catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
   const onSelect = useCallback((s: Spot) => setSel(s), []);
 
   return (
     <div className="flex h-[100dvh] flex-col">
       <SiteHeader />
       <div className="flex flex-wrap items-center justify-end gap-3 border-b border-border bg-card px-4 py-2">
+        <Link to="/urbex" className="mr-auto text-sm text-gold">Comparer les territoires ›</Link>
         {exportError && <p role="alert" className="text-sm text-destructive">{exportError}</p>}
         <Button variant="outline" className="min-h-11" disabled={exporting || !spots?.length} onClick={() => {
           if (kml) { void downloadKml(kml).catch(() => setExportError("Le téléchargement a échoué. Réessayez.")); }
@@ -70,7 +77,8 @@ function Carte() {
         </Button>
       </div>
       <div className="relative min-h-0 flex-1">
-        {spots === null && <div className="absolute inset-x-0 top-6 z-10 mx-auto w-fit border border-border bg-card px-5 py-3 text-sm">Chargement des spots…</div>}
+        {failed && <div role="alert" className="absolute inset-x-4 top-6 z-[500] mx-auto max-w-md border border-border bg-card p-5 text-center">Impossible de charger la carte complète. <button className="underline" onClick={() => retry(n => n + 1)}>Réessayer</button></div>}
+        {!failed && spots === null && <div className="absolute inset-x-0 top-6 z-10 mx-auto w-fit border border-border bg-card px-5 py-3 text-sm">Chargement des spots…</div>}
         <SpotsMap spots={spots ?? []} onSelect={onSelect} />
         {spots && spots.length === 0 && (
           <div className="absolute inset-x-6 top-6 mx-auto max-w-md border border-border bg-card p-6 text-center">

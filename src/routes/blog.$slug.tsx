@@ -1,14 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { pageHead, breadcrumbSchema, articleSchema } from "@/lib/seo";
-import { findPost, POSTS } from "@/content/blog";
 import { PageShell } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/blog/$slug")({
   staticData: { sitemap: true },
   loader: async ({ params }) => {
+    const { findPost, POSTS } = await import("@/content/blog");
     const post = findPost(params.slug);
     if (!post) throw notFound();
-    return post;
+    const related = POSTS.filter(r => r.slug !== post.slug && !post.links.some(l => l.to === `/blog/${r.slug}`)).slice(0, 3).map(({slug,title}) => ({slug,title}));
+    return { ...post, related };
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) return pageHead({ path: `/blog/${encodeURIComponent(params.slug)}`, title: "Article indisponible – UrbexMaps", description: "Cet article n’est pas disponible.", noindex: true });
@@ -27,7 +28,7 @@ const frDate = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "nu
 
 function Article() {
   const p = Route.useLoaderData();
-  const related = POSTS.filter(r => r.slug !== p.slug);
+  const related = p.related;
   return (
     <PageShell>
       <article className="mx-auto max-w-3xl px-6 py-16 md:py-24">
@@ -40,12 +41,16 @@ function Article() {
           {p.sections.map(s => (
             <section key={s.h2}>
               <h2>{s.h2}</h2>
-              {s.paragraphs?.map(t => <p key={t.slice(0, 30)}>{t}</p>)}
-              {s.h3?.map(h => <div key={h.title}><h3>{h.title}</h3>{h.paragraphs.map(t => <p key={t.slice(0, 30)}>{t}</p>)}</div>)}
+              {s.paragraphs?.map(t => <p key={t}>{t}</p>)}
+              {s.h3?.map(h => <div key={h.title}><h3>{h.title}</h3>{h.paragraphs.map(t => <p key={t}>{t}</p>)}</div>)}
               {s.list && <ul>{s.list.map(i => <li key={i}>{i}</li>)}</ul>}
             </section>
           ))}
         </div>
+        {p.sources?.length ? <aside className="mt-8 text-sm text-muted-foreground">
+          <h2 className="font-serif text-xl">Sources et visites</h2>
+          <ul>{p.sources.map(source => <li key={source.url}><a href={source.url} className="underline" rel="noreferrer">{source.label} ↗</a></li>)}</ul>
+        </aside> : null}
         <aside className="mt-12 border-t border-border pt-8">
           <h2 className="font-serif text-2xl">Pour aller plus loin</h2>
           <ul className="mt-4 space-y-2">{p.links.map(l => <li key={l.to}>{l.to.startsWith("/blog/")

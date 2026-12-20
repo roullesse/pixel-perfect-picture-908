@@ -56,5 +56,5 @@ describe("Structured data and territory pages", () => {
     expect(d).toContain("15,00");
     expect(d).toContain("1\u202f234");
   });
-  it("publishes exactly the 3 requested articles", () => { expect(POSTS).toHaveLength(3); });
+  it("keeps the original guides and ten new articles", () => { expect(new Set(POSTS.map(p => p.slug)).size).toBeGreaterThanOrEqual(13); });
 });
