@@ -10,7 +10,7 @@ import heroAsset from "@/assets/hero.webp.asset.json";
 const hero = heroAsset.url;
 import sanatoriumAsset from "@/assets/sanatorium.webp.asset.json";
 const sanatorium = sanatoriumAsset.url;
-import { PAYMENT_METHODS, PAYPAL_EMAIL, SOL_ADDRESS, formatPrice } from "@/lib/products";
+import { PAYMENT_METHODS, PAYPAL_HANDLE, SOL_ADDRESS, formatPrice } from "@/lib/products";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQuery } from "@/lib/catalog";
 
@@ -114,8 +114,7 @@ function Paiement() {
   };
 
   const selectedName = territories.find((t) => t.id === territory)?.name;
-  const itemName = `UrbexMaps - ${LABEL[produit]}${territory ? " " + (territories.find((t) => t.id === territory)?.name ?? "") : ""}`;
-  const paypalUrl = order && `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(PAYPAL_EMAIL)}&item_name=${encodeURIComponent(itemName)}&amount=${order.amount.toFixed(2)}&currency_code=EUR&invoice=${order.id}&no_shipping=1`;
+  const paypalUrl = order && `https://paypal.me/${PAYPAL_HANDLE}/${order.amount.toFixed(2)}EUR`;
   const solAmount = solRate ? ((order?.amount ?? PRICE[produit]) / solRate).toFixed(4) : null;
 
   return (
@@ -200,7 +199,8 @@ function Paiement() {
           </>
         ) : order.method === "paypal" ? (
           <div className="mt-10 space-y-6">
-            <p className="text-muted-foreground">Réglez {formatPrice(order.amount)} via PayPal, puis revenez confirmer votre paiement ici.</p>
+            <p className="text-muted-foreground">Réglez {formatPrice(order.amount)} à @{PAYPAL_HANDLE} via PayPal, puis revenez confirmer votre paiement ici.</p>
+            <p className="text-sm break-all">Référence à ajouter au paiement : <span className="select-all">{order.id}</span></p>
             <a href={paypalUrl || undefined} target="_blank" rel="noreferrer" className="btn-primary w-full">Payer avec PayPal</a>
             <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="N° de transaction PayPal (facultatif)" className="w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
             <Button onClick={confirm} disabled={confirming} variant="outline" className="btn-outline h-auto w-full">{confirming ? "Confirmation…" : "J'ai payé"}</Button>

@@ -19,7 +19,7 @@ export const PAYMENT_METHODS = [
 export const ACCEPTED_PAYMENT_METHODS = PAYMENT_METHODS.filter((m) => m.id !== "stripe");
 
 export const SOL_ADDRESS = "7k766gsXGeyfk8ModL45HyZ6BjAWbgpZ9qTmYYoEf5e3";
-export const PAYPAL_EMAIL = "pub.phantomblack@gmail.com";
+export const PAYPAL_HANDLE = "roullesse";
 
 export const formatPrice = (n: number) =>
   n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
