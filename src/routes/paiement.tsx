@@ -69,9 +69,17 @@ function Paiement() {
   }, [produit, territoire]);
 
   useEffect(() => {
-    fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=eur")
-      .then((r) => r.json()).then((j) => setSolRate(j?.solana?.eur ?? null)).catch(() => {});
-  }, []);
+    if (order?.method !== "sol" || sent) return;
+    const controller = new AbortController();
+    fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=eur", { signal: controller.signal })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        const rate = data?.solana?.eur;
+        if (!controller.signal.aborted && Number.isFinite(rate) && rate > 0) setSolRate(rate);
+      })
+      .catch(() => { if (!controller.signal.aborted) setSolRate(null); });
+    return () => controller.abort();
+  }, [order, sent]);
 
   const [starting, setStarting] = useState(false);
   const start = async (method: string) => {
@@ -126,12 +134,18 @@ function Paiement() {
     if (!order || confirming) return;
     setConfirming(true);
     setErr(null);
-    const { data, error } = await supabase.from("orders").update({ reference: ref.trim() || "déclaré payé" }).eq("id", order.id).select("access_granted_at").single();
-    setConfirming(false);
-    if (error || !data) { setErr(error?.message ?? "Confirmation impossible. Réessayez."); return; }
-    setAccessGranted(Boolean(data.access_granted_at));
-    track("payment_declared", produit);
-    setSent(true);
+    try {
+      const { data, error } = await supabase.from("orders").update({ reference: ref.trim() || "déclaré payé" }).eq("id", order.id).select("access_granted_at").single();
+      if (error || !data) throw new Error("Unconfirmed declaration");
+      setAccessGranted(Boolean(data.access_granted_at));
+      track("payment_declared", produit);
+      setSent(true);
+    } catch {
+      setErr("Confirmation non reçue. Ne payez pas une seconde fois. Vérifiez le statut dans votre espace membre avant de réessayer.");
+      track("payment_declaration_error", produit);
+    } finally {
+      setConfirming(false);
+    }
   };
 
   const checkoutPath = "/paiement?" + new URLSearchParams({ produit, ...(territoire ? { territoire } : {}) }).toString();
@@ -225,9 +239,9 @@ function Paiement() {
             <p className="text-muted-foreground">Réglez {formatPrice(order.amount)} à @{PAYPAL_HANDLE} via PayPal, puis revenez confirmer votre paiement ici.</p>
             <p className="text-sm break-all">Référence à ajouter au paiement : <span className="select-all">{order.id}</span></p>
             <a href={paypalUrl || undefined} target="_blank" rel="noreferrer" className="btn-primary w-full">Payer avec PayPal</a>
-            <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="N° de transaction PayPal (facultatif)" className="w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
+            <input value={ref} onChange={(e) => setRef(e.target.value)} aria-label="N° de transaction PayPal (facultatif)" placeholder="N° de transaction PayPal (facultatif)" className="w-full border-b border-input bg-transparent py-2 outline-none focus:border-gold" />
             <Button onClick={confirm} disabled={confirming} variant="outline" className="btn-outline h-auto w-full">{confirming ? "Confirmation…" : "J'ai payé"}</Button>
-            {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+            {err && <p role="alert" className="text-sm text-destructive">{err} <Link to="/compte" className="underline">Mon espace</Link></p>}
           </div>
         ) : (
           <div className="mt-10 space-y-6">
@@ -237,9 +251,9 @@ function Paiement() {
               <p className="mt-2 break-all font-mono text-sm">{SOL_ADDRESS}</p>
               <button onClick={() => navigator.clipboard.writeText(SOL_ADDRESS)} className="mt-3 text-xs underline">Copier</button>
             </div>
-            <input required value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Signature de la transaction" className="w-full border-b border-input bg-transparent py-2 font-mono text-sm outline-none focus:border-gold" />
+            <input required value={ref} onChange={(e) => setRef(e.target.value)} aria-label="Signature de la transaction" placeholder="Signature de la transaction" className="w-full border-b border-input bg-transparent py-2 font-mono text-sm outline-none focus:border-gold" />
             <Button onClick={confirm} disabled={confirming || ref.trim().length < 20} className="btn-primary h-auto w-full">{confirming ? "Envoi…" : "Envoyer pour validation"}</Button>
-            {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+            {err && <p role="alert" className="text-sm text-destructive">{err} <Link to="/compte" className="underline">Mon espace</Link></p>}
           </div>
         )}
         </>)}

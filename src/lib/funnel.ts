@@ -7,6 +7,7 @@ type Step =
   | "select_item"
   | "begin_checkout"
   | "order_created"
+  | "payment_declaration_error"
   | "payment_declared";
 
 // Local only. No cookie, URL, account, reference, location or third-party SDK.
